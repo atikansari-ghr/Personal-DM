@@ -74,6 +74,36 @@ inside the card instead of fitting it). The layout audit did not look inside car
 | Same after the fix (fresh database; flow, accessibility, parity, layout: 29 screens × 7 viewports, 6 zoom levels and 4 installed-app devices, plus the Share dialog and phone menu) | **35 PASS, 0 FAIL**; no serious or critical accessibility violations. Two check refinements on the way (not layout changes): items in the self-scrolling sidebar are judged by the sidebar's scroll end, and the dialog is measured after its 140 ms pop-in animation |
 | Not covered | Chromium in this container cannot switch real `display-mode` media queries, so the app's own standalone detection is stubbed; not run on a physical iPhone/Android device |
 
+## Change set AC: Face ID / fingerprint, protected folders, app lock, sealed offline copies {#change-set-ac}
+
+Acceptance tests **AT-501…AT-512** (this change set had no prompt numbering). Per-scenario status:
+[TRACEABILITY.md](TRACEABILITY.md#change-set-ac). Design: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md#change-set-ac),
+[ADR 0026](adr/0026-protected-folders-app-lock-sealed-offline.md).
+
+**Environment.** Development container (Ubuntu 24.04, PostgreSQL 16, Python 3.13, Node 22). Browser tests in Chrome
+for Testing 158 with the **WebAuthn virtual authenticator** (CDP): an internal (platform) authenticator with user
+verification and the **PRF** extension — the stand-in for Face ID / Touch ID / Android fingerprint. Passkeys in the
+backend tests use the software authenticator (`tests/soft_authenticator.py`, genuine WebAuthn responses verified by
+py_webauthn) with and without the user-verification flag.
+
+| Check | Result |
+|---|---|
+| `tests/test_change_ac.py` (fresh test database) | **21 passed** |
+| `tests/e2e/protected.mjs` after `flow.mjs` on a fresh instance (5 consecutive runs) | **9 PASS, 0 FAIL** each run |
+| Full `pytest` in this container | 2 regressions found and fixed (an in-process request without a session; see below). Remaining failures — `test_ai.py` at35/at36, `test_ai_intelligence.py` at444, `test_change_aa.py` at464, `test_offline_sync.py` at259, `test_pdfa.py` (2), `test_processing.py` at07, `test_selective_ocr.py` at106/at108 — **fail identically on an unchanged checkout of `main`** in this container (OCR/AI tooling of the container); CI is the reference run |
+| `flow.mjs` in this container | 2 OCR steps time out (Manual passport type, confirm dates); not compared with `main` here — CI is the reference run |
+| `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `scripts/check_docs.py`, `scripts/privacy_check.sh`, `manage.py check`, migrations, settings reference | clean / 17 passed / built / OK / OK |
+
+**Defects found while testing (fixed):** the security center's in-process authorization probe has no session and
+crashed the unlock lookup (protection now treats a missing session as "nothing unlocked"); the Offline page could not
+tell that protected copies were set up while the device was offline; the unlock button overflowed its panel with long
+device labels.
+
+**Not tested here (honestly):** real Face ID / Touch ID / Android fingerprint hardware and the PRF support of real
+iCloud Keychain and Google Password Manager passkeys (BLOCKED: no physical devices in the container; the virtual
+authenticator implements the same WebAuthn protocol); `display-mode: standalone` is stubbed in the layout audit
+(Change Set AB follow-up).
+
 ## Change set AB: Maintenance & Operations in the web interface, Active Sessions {#change-set-ab}
 
 **Numbering.** Prompt AT-456…AT-475 → **AT-481…AT-500** (the prompt's numbers are taken). Per-scenario status:

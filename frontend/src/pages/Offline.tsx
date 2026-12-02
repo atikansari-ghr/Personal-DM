@@ -148,7 +148,7 @@ export default function OfflinePage() {
                 : <FileTypeIcon kind={kindFromMime(metas[it.documentId]?.mime ?? it.mime, metas[it.documentId]?.name ?? it.name)} size="sm" />}
               <div className="grow">
                 <div style={{ fontWeight: 600 }}>{titleOf(it)}</div>
-                <div className="doc-meta small muted">{(metas[it.documentId]?.path ?? it.path) && <span>{metas[it.documentId]?.path ?? it.path}</span>}<span>{metas[it.documentId]?.name ?? it.name}</span><span>{formatBytes(it.size)}</span>{it.versionNumber ? <span>v{it.versionNumber}</span> : null}{it.savedAt && <span>saved {formatDateTime(it.savedAt)}</span>}</div>
+                <div className="doc-meta small muted">{(metas[it.documentId]?.path ?? it.path) && <span>{metas[it.documentId]?.path ?? it.path}</span>}{(metas[it.documentId]?.name ?? it.name) && <span>{metas[it.documentId]?.name ?? it.name}</span>}<span>{formatBytes(it.size)}</span>{it.versionNumber ? <span>v{it.versionNumber}</span> : null}{it.savedAt && <span>saved {formatDateTime(it.savedAt)}</span>}</div>
                 {it.error && <div className="small error-text">{it.error}</div>}
               </div>
               <OfflineBadge docId={it.documentId} />

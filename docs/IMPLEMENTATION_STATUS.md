@@ -81,6 +81,19 @@ are not reported as passed. AT-194 is counted from the parity steps of the brows
 - New migrations: `security.0001_initial`, `ai.0001_initial`, `accounts.0003_profile_photo`, `accounts.0004_passkeys`, `library.0004_ocr_quality_no_expiry`, `library.0005_subfolder_default_icon` (data: automatic sub-folder icons → 📁), `core.0002_public_title` (data: old default name → new title), `library.0006_selective_ocr`, `library.0007_selective_ocr_defaults` (data: existing installations keep automatic OCR with AI allowed; new installations Manual), `core.0003_overview` (weather cache, holiday corrections), `accounts.0005_administrator_role`, `accounts.0006_external_identity` (authentik links), `library.0008_antivirus` (data: existing files marked Not scanned), `security.0002_antivirus`, `security.0003_security_center`, `library.0009_document_type_templates` (data: templates for every type, typed documents confirmed as migrated), `notify.0002_rich_notifications` (data: existing in-app notifications classified by kind, text unchanged), `accounts.0007_passkey_mode` (data: explicit passwordless choice kept, passwordless on for discoverable passkeys), `notify.0003_template_brand_footer` — applied by `personaldocs upgrade`.
 - Documentation: 38 bundled guides (new in change set P: password reset; in change set O: notifications; in change set N: document types; in change set M: antivirus, authentik, security center), `docs/USER_GUIDE.md`, `docs/ADMIN_GUIDE.md`, README, CONTRIBUTING, SECURITY (`docs/guides/`), requirements, traceability, architecture and 15 ADRs, generated settings reference, test report, release checklist, changelog.
 
+## Change set AC: Face ID / fingerprint, protected folders, app lock, sealed offline copies {#change-set-ac}
+
+Tests AT-501…AT-512 ([TRACEABILITY.md](TRACEABILITY.md#change-set-ac)). **Migration:** `library.0014_protected_folders`
+(additive: `Folder.protected/_at/_by`, `OfflineDevice.protected_credential/_enabled_at`). Decision record:
+[ADR 0026](adr/0026-protected-folders-app-lock-sealed-offline.md).
+
+| Area | What was built | Files |
+|---|---|---|
+| Passkeys | User verification required for Confirm it's you, step-up, folder unlock, app lock; Face ID offer | `accounts/passkeys.py`, `BiometricOffer.tsx`, `webauthn.ts` |
+| Protected folders | Lock in the central access context (default locked; `system=True` only where rules decide recipients); unlock/lock/protect API; generic notifications; share/export/offline exclusions; owner notified on others' unlocks | `library/permissions.py`, `protection.py`, `views_protect.py`, `notify/rich.py`, `ProtectedFolder.tsx`, `Folders.tsx` |
+| App lock | Per-user setting; middleware returns 423 `app_locked`; presence ping; lock screen; privacy curtain | `accounts/applock.py`, `AppLock.tsx`, `api.ts` |
+| Sealed offline | Device enrolment with a UV passkey; PRF-derived key wraps an RSA-OAEP private key; per-copy AES-GCM; ids-only while locked | `library/offline.py`, `sealed.ts`, `offline.ts`, `Offline.tsx` |
+
 ## Change set AB: WebGUI maintenance operations, persistent diagnostics, Active Sessions {#change-set-ab}
 
 **Numbering.** Prompt AT-456…AT-475 → **AT-481…AT-500**; see [TRACEABILITY.md](TRACEABILITY.md#change-set-ab).

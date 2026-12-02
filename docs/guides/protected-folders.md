@@ -67,7 +67,7 @@ New copies are downloaded (and sealed) while the folder is unlocked online; whil
 learns which copies to keep — never their titles. Removing the passkey, turning the feature off or signing out with
 **remove offline copies** deletes the sealed copies and the key ([Offline access](offline-export.md#protected)).
 
-![Sealed offline copies, unlocked with Face ID](../images/screenshots/protected-offline.png)
+![Offline access with a sealed copy: it shows only "Protected document" until Face ID or fingerprint opens it](../images/screenshots/protected-offline.png)
 
 ## What it is not {#limits}
 
