@@ -428,3 +428,33 @@ def test_ac_removing_the_passkey_ends_sealed_offline_copies(family, clients, fin
     WebAuthnCredential.objects.filter(user=family["mom"]).update(revoked_at=timezone.now())
     s = _sync(c, dev, have=ids)
     assert s["protected_offline"] is False and set(s["remove"]) == ids
+
+
+def test_ac_device_passkey_is_the_only_one_requested(family, clients, finance):
+    """With passkeys in two managers (iCloud Keychain and Bitwarden), the phone sends the one it used last and only
+    that one is requested — iOS then goes straight to Face ID instead of asking which passkey to use."""
+    from soft_authenticator import b64u
+
+    folder, _ = finance
+    c = clients["mom"]
+    icloud, bitwarden = SoftAuthenticator(ORIGIN, RP), SoftAuthenticator(ORIGIN, RP)
+    register(c, icloud)
+    register(c, bitwarden)
+    _protect(c, folder)
+    mine = b64u(icloud.cred_id)
+    for url in (f"/api/folders/{folder.id}/unlock", "/api/auth/applock", "/api/auth/reauth/passkey"):
+        both = c.post(url, {"step": "options"}, format="json").json()["allowCredentials"]
+        assert len(both) == 2, url
+        one = c.post(url, {"step": "options"}, format="json", HTTP_X_PD_PASSKEY=mine).json()["allowCredentials"]
+        assert [x["id"] for x in one] == [mine], url
+        # an id that is not one of this account's passkeys (removed, or another person's) is ignored
+        assert len(c.post(url, {"step": "options"}, format="json", HTTP_X_PD_PASSKEY="bm90LWEtcGFzc2tleQ").json()["allowCredentials"]) == 2
+    # and the requested passkey unlocks
+    opts = c.post(f"/api/folders/{folder.id}/unlock", {"step": "options"}, format="json", HTTP_X_PD_PASSKEY=mine).json()
+    assert c.post(f"/api/folders/{folder.id}/unlock", {"credential": icloud.assert_(opts)}, format="json").status_code == 200
+    # passwordless sign-in is not narrowed: a shared tablet lists everyone's passkeys
+    from rest_framework.test import APIClient
+
+    config.set_value("auth.passkey_mode", "passwordless")
+    r = APIClient().post("/api/auth/passkey/options", {"purpose": "passwordless"}, format="json", HTTP_X_PD_PASSKEY=mine)
+    assert r.status_code != 200 or not r.json().get("allowCredentials")

@@ -202,7 +202,7 @@ def device_protected(request, pk):
         return Response({"error": reason}, status=403)
     if request.data.get("step") == "options":
         try:
-            return Response(PK.authentication_options(request.session, user=request.user, purpose="unlock"))
+            return Response(PK.authentication_options(request.session, user=request.user, purpose="unlock", prefer=PK.preferred(request)))
         except PK.PasskeyError as exc:
             return Response({"error": str(exc), "code": "no_passkey"}, status=400)
     try:

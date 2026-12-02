@@ -60,7 +60,7 @@ def stepup_options(request):
     from apps.accounts import passkeys
 
     try:
-        return Response(passkeys.authentication_options(request.session, user=request.user, purpose="stepup"))
+        return Response(passkeys.authentication_options(request.session, user=request.user, purpose="stepup", prefer=passkeys.preferred(request)))
     except passkeys.PasskeyError as exc:
         return _err(str(exc))
 

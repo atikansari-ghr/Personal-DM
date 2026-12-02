@@ -89,7 +89,7 @@ def folder_unlock(request, pk):
     data = request.data
     if data.get("step") == "options":
         try:
-            return Response(PK.authentication_options(request.session, user=user, purpose="unlock"))
+            return Response(PK.authentication_options(request.session, user=user, purpose="unlock", prefer=PK.preferred(request)))
         except PK.PasskeyError as exc:
             return _err(str(exc))
     method = ""
