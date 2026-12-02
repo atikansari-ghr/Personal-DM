@@ -217,7 +217,7 @@ def _check_access_control(f: _Findings):
     members = list(User.objects.filter(is_active=True, is_main_admin=False, is_admin=False)[:5])
     tested, problems = 0, []
     for m in members:
-        ctx = P.AccessContext.build(m)
+        ctx = P.AccessContext.build(m, system=True)
         other = Document.objects.filter(archived_at__isnull=True).exclude(owner=m).order_by("created_at")[:20]
         for d in other:
             if ctx.doc_caps(d):

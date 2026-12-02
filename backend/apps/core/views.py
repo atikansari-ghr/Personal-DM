@@ -216,7 +216,7 @@ HELP_CATEGORIES = [
     ("Documents", ["originals-versions", "search", "sharing", "archive", "folder-imports", "offline-export", "document-types",
                    "ocr-corrections", "ocr-engines", "office-dicom", "expiry-rules", "extended-family", "local-ai"]),
     ("Backup & Recovery", ["backup-restore", "disaster-recovery"]),
-    ("Security & sign-in", ["security-map", "passkeys", "totp-recovery", "password-reset", "security-access", "security-center",
+    ("Security & sign-in", ["security-map", "passkeys", "protected-folders", "app-lock", "totp-recovery", "password-reset", "security-access", "security-center",
                             "active-sessions", "antivirus", "google", "authentik", "login-designs"]),
     ("Notifications", ["notifications", "smtp", "telegram", "discord", "whatsapp-personal"]),
     ("Installation & operations", ["installation", "upgrades", "maintenance", "performance", "reverse-proxy", "settings", "troubleshooting", "private-github"]),

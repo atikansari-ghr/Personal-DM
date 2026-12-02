@@ -1,3 +1,6 @@
+import AppLock from "./AppLock";
+import BiometricOffer from "./BiometricOffer";
+import { useAutoLock } from "./ProtectedFolder";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
@@ -87,6 +90,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, [loc.pathname, offline]);
 
   useEffect(() => (user ? startAutoSync(user.id) : undefined), [user?.id]);
+  useAutoLock(!!user); // protected folders lock again when the app goes to the background (sign-out ends them too)
 
   const signOut = async () => {
     if (user) await onSignOut(user.id);
@@ -151,9 +155,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         {offline && <div className="alert warn" style={{ margin: "0.8rem 1.4rem 0" }}>You are offline. Only files you saved for offline use on this device are available.</div>}
-        <main className="content" id="main">{user && !offline && <NotificationBanners userId={user.id} onUnread={setUnread} />}{children}</main>
+        <main className="content" id="main">{user && !offline && <NotificationBanners userId={user.id} onUnread={setUnread} />}{user && !offline && <BiometricOffer />}{children}</main>
       </div>
       {open && <div className="modal-backdrop" style={{ zIndex: 50, background: "rgba(0,0,0,.25)" }} onClick={() => setOpen(false)} />}
+      <AppLock />
     </div>
   );
 }

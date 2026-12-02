@@ -105,6 +105,19 @@ The browser keeps four things apart:
 
 API answers, previews and public share pages are never cached.
 
+### Protected folders offline {#protected}
+
+[Protected folders](protected-folders.md) are kept offline only on a device set up for it: **Offline access →
+Protected folders offline → Set up with Face ID** (iOS/iPadOS 18+, Android with Google Password Manager, recent
+Chrome, Edge, Safari). Their copies are **sealed on the device**: the file and its title, file name and folder path
+are encrypted (AES-GCM, a key per copy, wrapped with an RSA-OAEP key pair made on the device whose private half is
+encrypted with a key derived from your passkey's PRF secret). The local index shows only *Protected document*.
+Opening a sealed copy asks for Face ID, fingerprint or the device PIN — also offline — and the copies close again
+after a few minutes or when the app goes to the background. Recognised text of protected documents is never cached.
+New copies arrive while the folder is unlocked online; while it is locked the server only tells the device which ids
+to keep. **Turn off**, removing that passkey, or a sign-out that removes offline copies deletes the sealed copies and
+the key.
+
 Selections, device names and sync reports (counts and sizes only, no titles or text) are kept on the server. Saving,
 updating and removing copies is recorded in the audit log.
 

@@ -316,7 +316,7 @@ def check_membership_escalation(actor: User, group: FamilyGroup) -> None:
     from apps.library.models import AccessRule
     from apps.library.permissions import AccessContext
 
-    ctx = AccessContext.build(actor)
+    ctx = AccessContext.build(actor, system=True)
     for rule in AccessRule.objects.filter(group=group).select_related("document"):
         held = ctx.folder_caps(rule.folder_id) if rule.folder_id else ctx.doc_caps(rule.document)
         if rule.caps & ~held:

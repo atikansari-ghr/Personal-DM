@@ -68,3 +68,32 @@ export function passkeyErrorMessage(e: any): string {
   if (e?.name === "SecurityError") return "Passkeys need the secure HTTPS address of this app.";
   return e?.message || "The passkey could not be used.";
 }
+
+/** True when this device has a built-in authenticator that verifies the person (Face ID, Touch ID, fingerprint,
+ * face unlock, Windows Hello). */
+export async function platformAuthenticatorAvailable(): Promise<boolean> {
+  try {
+    const PKC: any = window.PublicKeyCredential;
+    return passkeysSupported() && !!PKC?.isUserVerifyingPlatformAuthenticatorAvailable && (await PKC.isUserVerifyingPlatformAuthenticatorAvailable());
+  } catch {
+    return false;
+  }
+}
+
+/** What the person will see when the device asks for verification: "Face ID", "fingerprint or face unlock" ... */
+export function biometricLabel(ua: string = navigator.userAgent): string {
+  if (/iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "Face ID or Touch ID";
+  if (/Android/.test(ua)) return "fingerprint or face unlock";
+  if (/Windows/.test(ua)) return "Windows Hello";
+  if (/Mac OS X/.test(ua)) return "Touch ID";
+  return "fingerprint, face or PIN";
+}
+
+/** The installed app (home-screen PWA) rather than a browser tab. */
+export function runningInstalled(): boolean {
+  try {
+    return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  } catch {
+    return false;
+  }
+}

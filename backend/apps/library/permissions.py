@@ -9,6 +9,11 @@ Rules (deterministic, default deny):
    effective capabilities of its folder.
 4. Archived folders/documents are invisible to everyone except the main administrator.
 5. Kinship, role labels, folder names, and reminder recipient status never grant access.
+6. Protected folders (Change Set AC) are locked for everyone, the main administrator included, until the person
+   unlocks them on that device (session): a locked protected folder keeps only VIEW (it shows as locked, with no
+   content), everything below it — sub-folders and documents — has no capability at all. Request contexts carry the
+   session's unlocks (``context_for``); contexts built without a request are locked too, unless they are system
+   contexts (``system=True``) that decide who may receive something, never what is shown.
 
 Every API endpoint, preview, thumbnail, text, search snippet, count, export and job uses this module.
 """
@@ -85,6 +90,7 @@ class _FolderNode:
     archived: bool
     owner_id: object
     name: str
+    protected: bool = False
 
 
 @dataclass
@@ -96,6 +102,7 @@ class AccessContext:
     folder_rules: dict = field(default_factory=dict)  # folder_id -> [(caps, source)]
     doc_rules: dict = field(default_factory=dict)  # document_id -> [(caps, source)]
     delegated_owner_caps: dict = field(default_factory=dict)  # owner_id -> [(caps, source)]
+    unlocked: frozenset | None = frozenset()  # protected folder ids unlocked in this session; None = system context
     _cache: dict = field(default_factory=dict)
 
     @property
@@ -103,17 +110,17 @@ class AccessContext:
         return bool(getattr(self.user, "is_main_admin", False))
 
     @classmethod
-    def build(cls, user) -> "AccessContext":
+    def build(cls, user, *, unlocked=(), system: bool = False) -> "AccessContext":
         from apps.accounts.models import Delegation, GroupMembership
 
         from .models import AccessRule, Folder
 
-        ctx = cls(user=user)
+        ctx = cls(user=user, unlocked=None if system else frozenset(unlocked or ()))
         if not (user and user.is_authenticated and user.is_active):
             return ctx
-        for f in Folder.objects.values("id", "parent_id", "inherit_permissions", "archived_at", "owner_id", "name"):
+        for f in Folder.objects.values("id", "parent_id", "inherit_permissions", "archived_at", "owner_id", "name", "protected"):
             ctx.folders[f["id"]] = _FolderNode(f["id"], f["parent_id"], f["inherit_permissions"], f["archived_at"] is not None,
-                                               f["owner_id"], f["name"])
+                                               f["owner_id"], f["name"], f["protected"])
         if ctx.is_admin:
             return ctx
         group_ids = list(GroupMembership.objects.filter(user=user).values_list("group_id", flat=True))
@@ -136,8 +143,43 @@ class AccessContext:
                 ctx.delegated_owner_caps.setdefault(mid, []).append((caps, f"delegation:{d.group.name}", None))
         return ctx
 
+    # ---- protected folders
+    def protection_chain(self, folder_id) -> list:
+        """Protected folders from ``folder_id`` up to the root (nearest first), whatever the inheritance setting."""
+        out, node, seen = [], self.folders.get(folder_id), 0
+        while node is not None and seen < 256:
+            if node.protected:
+                out.append(node.id)
+            node = self.folders.get(node.parent_id)
+            seen += 1
+        return out
+
+    def locked_root(self, folder_id):
+        """The outermost protected folder above (or at) ``folder_id`` that is still locked here, else None."""
+        if self.unlocked is None:
+            return None
+        key = ("lock", folder_id)
+        if key not in self._cache:
+            locked = [r for r in self.protection_chain(folder_id) if r not in self.unlocked]
+            self._cache[key] = locked[-1] if locked else None
+        return self._cache[key]
+
+    def is_locked(self, folder_id) -> bool:
+        return self.locked_root(folder_id) is not None
+
+    def locked_folder_ids(self) -> set:
+        return {fid for fid in self.folders if self.is_locked(fid)}
+
     # ---- folders
     def folder_caps(self, folder_id) -> int:
+        caps = self.base_folder_caps(folder_id)
+        root = self.locked_root(folder_id)
+        if root is None:
+            return caps
+        return caps & VIEW if root == folder_id else 0
+
+    def base_folder_caps(self, folder_id) -> int:
+        """Capabilities from rules alone, before protected-folder locks (who may unlock or protect a folder)."""
         if self.is_admin:
             return ALL
         key = ("f", folder_id)
@@ -154,7 +196,7 @@ class AccessContext:
         for c, _s, _id in self.delegated_owner_caps.get(node.owner_id, []) if node.owner_id is not None else []:
             caps |= c
         if node.inherit and node.parent_id is not None:
-            caps |= self.folder_caps(node.parent_id)
+            caps |= self.base_folder_caps(node.parent_id)
         self._cache[key] = caps
         return caps
 
@@ -173,6 +215,8 @@ class AccessContext:
 
     # ---- documents
     def doc_caps(self, doc) -> int:
+        if self.is_locked(doc.folder_id):
+            return 0
         if self.is_admin:
             return ALL
         if doc.archived_at is not None:
@@ -181,7 +225,7 @@ class AccessContext:
         for c, _s, _id in self.doc_rules.get(doc.id, []):
             caps |= c
         if doc.inherit_permissions:
-            caps |= self.folder_caps(doc.folder_id)
+            caps |= self.base_folder_caps(doc.folder_id)
         return caps
 
     def can(self, doc_or_folder, cap: int) -> bool:
@@ -196,6 +240,9 @@ class AccessContext:
         from .models import Document
 
         qs = Document.objects.all()
+        locked = self.locked_folder_ids()
+        if locked:
+            qs = qs.exclude(folder_id__in=locked)
         if self.is_admin:
             return qs if include_archived else qs.filter(archived_at__isnull=True)
         folder_ids = self.folder_ids_with(cap)
@@ -239,9 +286,11 @@ class AccessContext:
 
 
 def context_for(request) -> AccessContext:
+    from . import protection
+
     ctx = getattr(request, "_pd_access", None)
     if ctx is None or ctx.user != request.user:
-        ctx = AccessContext.build(request.user)
+        ctx = AccessContext.build(request.user, unlocked=protection.unlocked_ids(request))
         request._pd_access = ctx
     return ctx
 
@@ -252,7 +301,7 @@ def users_with_view(doc) -> list:
 
     result = []
     for u in User.objects.filter(is_active=True):
-        if AccessContext.build(u).can(doc, VIEW):
+        if AccessContext.build(u, system=True).can(doc, VIEW):
             result.append(u)
     return result
 

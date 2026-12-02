@@ -105,7 +105,7 @@ class Scope:
 
         self.user = user
         self.P = P
-        self.ctx = P.AccessContext.build(user)
+        self.ctx = P.AccessContext.build(user, system=True)  # rules decide what may be restored; locks are per device
         self.main = bool(user.is_main_admin)
         cat = data["catalog"]
         self.folders = {f["id"]: f for f in cat["folders"]}

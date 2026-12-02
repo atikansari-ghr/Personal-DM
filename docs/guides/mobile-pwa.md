@@ -50,6 +50,14 @@ A missing icon path answers 404, never the app page. In the past `/apple-touch-i
 HTML, which iOS cannot use.
 <!-- /audience-section -->
 
+## Face ID, fingerprint and app lock {#face-id}
+
+In the installed app, signing in, *Confirm it's you* and opening [protected folders](protected-folders.md) can use
+**Face ID / Touch ID** or **fingerprint** — accept **Unlock with Face ID next time?** after signing in, or add a
+passkey in **My account → Security** ([Passkeys](passkeys.md#face-id)). The [app lock](app-lock.md) asks for it when
+you come back to the app after a few minutes; while the app is in the background its window is covered, so the app
+switcher does not show your documents.
+
 ## Upload from your phone {#upload}
 
 In **Upload**, choose *Choose files* (Files or Photos) or *Take photo* to use the camera. There is no built-in scanner or cropping; use your phone's scanner app for multi-page scans and upload the PDF.

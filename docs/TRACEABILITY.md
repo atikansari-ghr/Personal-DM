@@ -508,6 +508,25 @@ numbers. Root causes per defect: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATU
 Not run (needs real accounts or environments, never reported as passed): a real WhatsApp phone scanning a real QR,
 a real Discord server, real OpenStreetMap / MapTiler / Stadia tiles from a production address, Firefox and Safari.
 
+## Change set AC (2026-12): Face ID / fingerprint, protected folders, app lock, sealed offline copies {#change-set-ac}
+
+Tests in `tests/test_change_ac.py` and `tests/e2e/protected.mjs`. Evidence: [TEST_REPORT.md](TEST_REPORT.md#change-set-ac).
+
+| ID | Scenario | Code | Tests | Docs | Status |
+|---|---|---|---|---|---|
+| AT-501 | Confirm it's you, step-up, folder unlock and app lock require user verification; a touch-only key is refused, Face ID accepted | `passkeys.UV_REQUIRED` | `test_ac_touch_only_key_cannot_confirm_identity_but_face_id_can`; e2e AT-AC1 (touch-only) | passkeys.md#face-id | Passed (virtual/soft authenticator; real devices BLOCKED) |
+| AT-502 | One-time "Unlock with Face ID next time?" offer creates a passkey on the device | `BiometricOffer.tsx` | e2e AT-AC1 (registration with a platform authenticator) | passkeys.md#face-id | Passed (registration path); offer banner shown only on phones/installed app — not exercised in the desktop e2e |
+| AT-503 | Protect a folder: locked at once; tree, lists, counts, search, autocomplete, preview, download, text, thumbnail, sub-folders and uploads hidden/refused | `permissions.AccessContext` (locks), `views_protect.py` | `test_ac_locked_folder_hides_content_everywhere`; e2e AT-AC2 | protected-folders.md#what-is-hidden | Passed |
+| AT-504 | Unlock with password (+TOTP code) on this device only; expiry; Lock now / background lock | `protection.py`, `ProtectedFolder.tsx` | `test_ac_unlock_with_password_opens_it_on_this_device_only`, `test_ac_unlock_expires`, `test_ac_totp_accounts_need_the_code_with_the_password`; e2e AT-AC2 | protected-folders.md#unlock | Passed |
+| AT-505 | Unlock with Face ID passkey (user verification required) | `views_protect.folder_unlock` | `test_ac_unlock_with_face_id_passkey_requires_user_verification`; e2e AT-AC2 | protected-folders.md#unlock | Passed |
+| AT-506 | Main administrator locked out too; unlock audited, owner notified; people without access cannot unlock or protect; whole areas cannot be protected | `views_protect.py`, `security.protected_folder_opened` | `test_ac_main_admin_is_locked_out_too_until_unlocking_audited_and_owner_told`, `test_ac_people_without_access_cannot_unlock_or_protect` | protected-folders.md#administrator | Passed |
+| AT-507 | Removing protection needs the folder unlocked | `folder_protection` | `test_ac_removing_protection_needs_the_folder_unlocked` | protected-folders.md#protect | Passed |
+| AT-508 | No public share links; existing links stop; ZIP export and non-enrolled offline devices leave protected folders out | `views_share.py`, `export._export_ctx`, `offline.sync` | `test_ac_share_links_refused_and_existing_ones_stop`, `test_ac_offline_and_zip_export_never_include_protected_folders` | protected-folders.md#what-is-hidden | Passed |
+| AT-509 | Reminders about protected documents are generic on every channel | `rich.protected_variant`, `expiry.dispatch`, `events.safe_title` | `test_ac_expiry_reminder_for_a_protected_document_is_generic` | protected-folders.md#what-is-hidden | Passed |
+| AT-510 | App lock: off by default; locks after time in the background; presence keeps a visible app open, background polls do not; installed-only mode; Face ID / password unlock; sign-out while locked | `applock.py`, `AppLock.tsx` | `test_ac_app_lock_*` (5), `test_ac_app_unlock_with_face_id_requires_user_verification`, `test_ac_sign_out_works_while_locked`; e2e AT-AC3 | app-lock.md | Passed |
+| AT-511 | Sealed offline copies: enrolment needs user verification; locked folder sends ids only; unlocked sends protected items without text; turn off / passkey removal removes them; other devices never get them | `offline.device_protected`, `offline.sync`, `sealed.ts` | `test_ac_sealed_offline_copies_of_a_protected_folder`, `test_ac_removing_the_passkey_ends_sealed_offline_copies`; e2e AT-AC4 (no clear-text title in the index, cache content not a PDF) | offline-export.md#protected | Passed (virtual authenticator with PRF; real iOS/Android PRF BLOCKED) |
+| AT-512 | Offline: sealed copies open only after Face ID with the network off | `sealed.unlockSealed`, `openOffline` | e2e AT-AC4 (offline) | protected-folders.md#offline | Passed (virtual authenticator) |
+
 ## Change set AB (2026-10): WebGUI maintenance operations, persistent diagnostics, Active Sessions {#change-set-ab}
 
 The change prompt numbered these AT-456…AT-475; those are taken. Here they are **AT-481…AT-500**: prompt AT-n →

@@ -94,6 +94,19 @@ Comma separated extensions that are refused at upload (they would never execute 
 - **Learn more:** [office-dicom#formats](guides/office-dicom.md#formats)
 - **Example:** exe,bat
 
+### Protected folder unlock time (minutes) (`documents.protected_unlock_minutes`)
+
+How long a protected folder stays open on a device after the person unlocks it with Face ID, fingerprint or their password. It locks earlier when the app goes to the background or the person signs out.
+
+- **Default:** `5`
+- **Allowed values:** 1–60
+- **Scope:** global · **Editable by:** main administrator
+- **Depends on:** nothing
+- **Effect of changing:** Applies to the next unlock.
+- **Restart needed:** no
+- **Learn more:** [protected-folders#unlock](guides/protected-folders.md#unlock)
+- **Example:** 5
+
 ### Suggest folder emoji (`documents.emoji_suggestions`)
 
 Suggest an icon from the name (Travel ✈️, Passport 🛂 …) for folders created directly in a person's or the family area. Deeper sub-folders get the standard 📁 icon; anyone can choose another icon.
@@ -479,8 +492,8 @@ Channels people cannot turn off for expiry reminders. In-app is always on.
 
 Events people cannot turn off. They always arrive in-app and on the critical channels below.
 
-- **Default:** `['security.password_reset_requested', 'security.password_admin_reset', 'security.temporary_password', 'security.password_changed', 'security.account_locked', 'security.passkey_added', 'security.passkey_removed', 'security.totp_enabled', 'security.totp_disabled', 'security.recovery_codes', 'security.passwordless', 'security.admin_recovery', 'security.new_country', 'security.risky_signin', 'security.device_unrecognized', 'security.failed_logins', 'security.authentik', 'security.google', 'security.policy_exception', 'security.policy_change', 'security.auth_policy', 'antivirus.threat', 'antivirus.released', 'antivirus.unavailable', 'antivirus.definitions', 'security.operations', 'backup.failed', 'backup.partial', 'backup.verification', 'backup.destination', 'backup.pre_change_blocked', 'backup.config_changed', 'backup.deleted', 'backup.downloaded', 'recovery.key_revealed', 'recovery.key_rotated', 'recovery.emergency', 'recovery.full', 'recovery.compromise', 'whatsapp.relink_required', 'whatsapp.incompatible', 'maintenance.upgrade_failed', 'maintenance.recovery_required', 'maintenance.rollback', 'maintenance.repair_failed', 'maintenance.doctor_critical', 'security.session_terminated', 'security.session_high_risk', 'integrity.failed']`
-- **Allowed values:** security.password_reset_requested, security.password_admin_reset, security.temporary_password, security.password_changed, security.account_locked, security.passkey_added, security.passkey_removed, security.totp_enabled, security.totp_disabled, security.recovery_codes, security.passwordless, security.admin_recovery, security.new_country, security.new_ip, security.risky_signin, security.device_unrecognized, account.login, security.failed_logins, security.authentik, security.google, security.policy_exception, security.policy_change, security.auth_policy, security.health, antivirus.threat, antivirus.released, antivirus.unavailable, antivirus.definitions, security.operations, backup.failed, backup.succeeded, backup.partial, backup.verification, backup.destination, backup.retention, backup.pre_change, backup.pre_change_blocked, backup.config_changed, backup.deleted, backup.downloaded, recovery.key_revealed, recovery.key_rotated, recovery.emergency, recovery.restore, recovery.full, recovery.compromise, recovery.validation, whatsapp.relink_required, whatsapp.incompatible, maintenance.upgrade_completed, maintenance.upgrade_failed, maintenance.recovery_required, maintenance.rollback, maintenance.repair_failed, maintenance.doctor_critical, security.session_terminated, security.session_high_risk, integrity.failed, expiry.reminder, document.added, document.archived, document.shared, document.changed, import.finished, processing.completed, processing.failed
+- **Default:** `['security.password_reset_requested', 'security.password_admin_reset', 'security.temporary_password', 'security.password_changed', 'security.account_locked', 'security.passkey_added', 'security.passkey_removed', 'security.totp_enabled', 'security.totp_disabled', 'security.recovery_codes', 'security.passwordless', 'security.protected_folder_opened', 'security.protected_folder_changed', 'security.admin_recovery', 'security.new_country', 'security.risky_signin', 'security.device_unrecognized', 'security.failed_logins', 'security.authentik', 'security.google', 'security.policy_exception', 'security.policy_change', 'security.auth_policy', 'antivirus.threat', 'antivirus.released', 'antivirus.unavailable', 'antivirus.definitions', 'security.operations', 'backup.failed', 'backup.partial', 'backup.verification', 'backup.destination', 'backup.pre_change_blocked', 'backup.config_changed', 'backup.deleted', 'backup.downloaded', 'recovery.key_revealed', 'recovery.key_rotated', 'recovery.emergency', 'recovery.full', 'recovery.compromise', 'whatsapp.relink_required', 'whatsapp.incompatible', 'maintenance.upgrade_failed', 'maintenance.recovery_required', 'maintenance.rollback', 'maintenance.repair_failed', 'maintenance.doctor_critical', 'security.session_terminated', 'security.session_high_risk', 'integrity.failed']`
+- **Allowed values:** security.password_reset_requested, security.password_admin_reset, security.temporary_password, security.password_changed, security.account_locked, security.passkey_added, security.passkey_removed, security.totp_enabled, security.totp_disabled, security.recovery_codes, security.passwordless, security.protected_folder_opened, security.protected_folder_changed, security.admin_recovery, security.new_country, security.new_ip, security.risky_signin, security.device_unrecognized, account.login, security.failed_logins, security.authentik, security.google, security.policy_exception, security.policy_change, security.auth_policy, security.health, antivirus.threat, antivirus.released, antivirus.unavailable, antivirus.definitions, security.operations, backup.failed, backup.succeeded, backup.partial, backup.verification, backup.destination, backup.retention, backup.pre_change, backup.pre_change_blocked, backup.config_changed, backup.deleted, backup.downloaded, recovery.key_revealed, recovery.key_rotated, recovery.emergency, recovery.restore, recovery.full, recovery.compromise, recovery.validation, whatsapp.relink_required, whatsapp.incompatible, maintenance.upgrade_completed, maintenance.upgrade_failed, maintenance.recovery_required, maintenance.rollback, maintenance.repair_failed, maintenance.doctor_critical, security.session_terminated, security.session_high_risk, integrity.failed, expiry.reminder, document.added, document.archived, document.shared, document.changed, import.finished, processing.completed, processing.failed
 - **Scope:** global · **Editable by:** main administrator
 - **Depends on:** nothing
 - **Effect of changing:** Applies to the next notification; people see these locked on.
@@ -2515,6 +2528,35 @@ Channels you want reminders on. Required channels stay on.
 - **Effect of changing:** Takes effect immediately.
 - **Restart needed:** no
 - **Learn more:** [expiry-rules#channels](guides/expiry-rules.md#channels)
+
+## Section: my_security
+
+### App lock (`me.app_lock`)
+
+Ask for Face ID, fingerprint or your password when you come back to the app after it was in the background (or unused) for a while.
+
+- **Default:** `'off'`
+- **Allowed values:** off, installed, all
+- **Scope:** user · **Editable by:** each user
+- **Depends on:** nothing
+- **Effect of changing:** Applies from the next time the app is reopened on each of your devices.
+- **Restart needed:** no
+- **Learn more:** [app-lock#settings](guides/app-lock.md#settings)
+
+### Lock after (minutes) (`me.app_lock_minutes`)
+
+How long the app may be in the background or unused before it locks.
+
+- **Default:** `5`
+- **Allowed values:** 1–60
+- **Scope:** user · **Editable by:** each user
+- **Depends on:** nothing
+- **Effect of changing:** Applies to all your devices.
+- **Restart needed:** no
+- **Learn more:** [app-lock#settings](guides/app-lock.md#settings)
+- **Example:** 5
+
+## Section: my_notifications
 
 ### Notification detail (`me.notification_detail`)
 

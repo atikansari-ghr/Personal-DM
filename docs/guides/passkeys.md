@@ -126,6 +126,18 @@ Existing accounts keep their current sign-in requirements after an upgrade until
 command `sudo personaldocs recover-admin USERNAME` keep working whichever mode is chosen.
 <!-- /audience-section -->
 
+## Face ID and fingerprint on phones and computers {#face-id}
+
+In the installed app on iPhone and iPad a passkey is unlocked with **Face ID or Touch ID**, on Android with
+**fingerprint or face unlock**, on Windows with **Windows Hello** and on a Mac with **Touch ID**. After you sign in
+on a phone (or in the installed app), Personal DM offers once: **Unlock with Face ID next time?** — **Set up** creates
+a passkey on that device. Signing in, *Confirm it's you*, [protected folders](protected-folders.md) and the
+[app lock](app-lock.md) then use Face ID or your fingerprint instead of the password.
+
+For *Confirm it's you*, backup step-up, protected folders and the app lock the passkey must **verify you** (user
+verification: face, fingerprint or the device/security-key PIN). A security key that is only touched, without a PIN,
+still works as the second step after your password, but not for these.
+
 ## Re-confirming for sensitive changes {#recent-auth}
 
 These changes need a confirmation within the re-confirmation window, using your password (plus code) or a passkey:

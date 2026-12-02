@@ -144,7 +144,56 @@ def session_state(request):
         data["timezone"] = config.get("general.timezone")
         data["delegations"] = [{"group": d.group.name, "group_id": str(d.group_id), "scopes": d.scopes}
                                for d in Delegation.objects.filter(delegate=u).select_related("group")]
+        from . import applock
+
+        data["app_lock"] = {"mode": applock.mode(u), "minutes": applock.minutes(u), "applies": applock.applies(request),
+                            "locked": applock.applies(request) and applock.is_locked(request)}
     return Response(data)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsActiveAuthenticated])
+def applock_view(request):
+    """App lock (Change Set AC). GET: state (the open app's presence ping). POST: unlock with
+    {"step": "options"} / {"credential": ...} (passkey, user verification required) or {"password", "code"}."""
+    from . import applock
+
+    if request.method == "GET":
+        return Response({"locked": applock.applies(request) and applock.is_locked(request), "mode": applock.mode(request.user)})
+    user = request.user
+    bucket = f"applock:{user.pk}"
+    if ratelimit.too_many(bucket, 8, 900):
+        return _fail("Too many attempts. Please wait a few minutes.", 429)
+    data = request.data
+    if data.get("step") == "options":
+        try:
+            return Response(PK.authentication_options(request.session, user=user, purpose="applock"))
+        except PK.PasskeyError as exc:
+            return _fail(str(exc))
+    if data.get("credential"):
+        try:
+            PK.authenticate(request.session, data["credential"], purpose="applock", user=user)
+        except PK.PasskeyError as exc:
+            ratelimit.hit(bucket)
+            return _fail(str(exc))
+        method = "passkey"
+    elif data.get("password"):
+        if not user.has_usable_password() or not user.check_password(data["password"]):
+            ratelimit.hit(bucket)
+            audit.record("auth.app_unlock", request=request, outcome="failure", method="password")
+            return _fail("Verification failed.")
+        if user.totp_enabled and not S.verify_second_factor(user, data.get("code", ""), data.get("recovery_code", "")):
+            return _fail("Enter the code from your authenticator app.", 400, code="totp_required")
+        method = "password"
+    else:
+        return _fail("Confirm it's you with Face ID, fingerprint or your password.")
+    applock.unlock(request)
+    request.session["reauth_at"] = timezone.now().isoformat()
+    audit.record("auth.app_unlock", request=request, method=method)
+    return Response({"locked": False})
+
+
+applock_view.cls.allow_2fa_setup_pending = True
 
 
 # ------------------------------------------------------------------ login / logout / 2FA

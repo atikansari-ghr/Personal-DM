@@ -30,6 +30,11 @@ class Folder(models.Model):
     archived_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     created_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
+    # Change Set AC: a protected folder (and everything below it) stays locked until the person confirms it's them
+    # again (Face ID / fingerprint passkey or password) on that device; see permissions.AccessContext.
+    protected = models.BooleanField(default=False)
+    protected_at = models.DateTimeField(null=True, blank=True)
+    protected_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         ordering = ["sort_order", "name"]
@@ -431,6 +436,11 @@ class OfflineDevice(models.Model):
     reported_failures = models.PositiveIntegerField(default=0)
     wipe_requested_at = models.DateTimeField(null=True, blank=True,
                                              help_text="Remove all protected offline data at the next sync")
+    # Change Set AC: protected folders offline. The device sealed its copies with a key that only this passkey's
+    # PRF secret (Face ID / fingerprint on the device) can open; the server never sees that secret or the key.
+    protected_credential = models.ForeignKey("accounts.WebAuthnCredential", null=True, blank=True, on_delete=models.SET_NULL,
+                                             related_name="+", help_text="Passkey that unlocks protected offline copies")
+    protected_enabled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-last_sync_at", "-created_at"]

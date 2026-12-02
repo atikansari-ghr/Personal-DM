@@ -161,7 +161,7 @@ def _tree(paths: list[str], limit: int = 4000) -> list:
 
 
 def validate_mapping(session: ImportSession, mapping: dict, actor) -> dict:
-    ctx = P.AccessContext.build(actor)
+    ctx = P.AccessContext.build(actor, system=True)
     tops = set(session.scan.get("tops", {}).keys())
     clean = {}
     for top in tops:
@@ -335,7 +335,7 @@ def import_item(session: ImportSession, item: ImportItem, staged: storage.Staged
             locked.save(update_fields=["status"])
             return locked
         # Permission re-checked at execution time (the mapping may be stale).
-        ctx = P.AccessContext.build(session.created_by)
+        ctx = P.AccessContext.build(session.created_by, system=True)
         if not session.created_by.is_active or not ctx.folder_caps(folder.id) & P.UPLOAD:
             staged.path.unlink(missing_ok=True)
             raise S.DomainError("Upload permission for the destination has been removed.")

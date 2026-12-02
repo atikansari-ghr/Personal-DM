@@ -10,7 +10,16 @@ export class ApiError extends Error {
   }
 }
 
-function csrf(): string {
+/** The home-screen app (PWA) rather than a browser tab. */
+export function installedApp(): boolean {
+  try {
+    return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  } catch {
+    return false;
+  }
+}
+
+export function csrf(): string {
   const m = document.cookie.match(/(?:^|;\s*)pd_csrftoken=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : "";
 }
@@ -68,6 +77,7 @@ export async function api<T = any>(path: string, opts: ApiOpts = {}): Promise<T>
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET") headers["X-CSRFToken"] = csrf();
   if (opts.background) headers["X-PD-Background"] = "1";
+  if (installedApp()) headers["X-PD-Display"] = "standalone"; // Change Set AC: "Installed app only" app lock
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
   else if (opts.body !== undefined) {
@@ -103,6 +113,7 @@ export async function api<T = any>(path: string, opts: ApiOpts = {}): Promise<T>
     const err = new ApiError(res.status, data);
     if (res.status === 403 && data?.code === "password_change_required") window.dispatchEvent(new Event("pd:password-change"));
     if (res.status === 403 && data?.code === "two_factor_setup_required") window.dispatchEvent(new Event("pd:2fa-setup"));
+    if (res.status === 423 && data?.code === "app_locked") window.dispatchEvent(new Event("pd:app-locked"));
     if (res.status === 401 || (res.status === 403 && /sign in/i.test(err.message))) window.dispatchEvent(new Event("pd:signed-out"));
     throw err;
   }

@@ -385,7 +385,7 @@ export default function AccountSettings() {
     <div>
       <nav className="tabs" aria-label="My account">{SUB.map(([k, l]) => <button key={k} className={tab === k ? "active" : ""} aria-current={tab === k} onClick={() => setParams({ tab: k })}>{l}</button>)}</nav>
       {tab === "profile" && <Profile />}
-      {tab === "security" && <><Security /><AuthentikLink /></>}
+      {tab === "security" && <><Security /><SettingsForm section="my_security" title="App lock" /><AuthentikLink /></>}
       {tab === "linked" && <Linked />}
       {tab === "appearance" && <div className="stack"><ThemeGallery /><SettingsForm section="appearance" title="Layout and views" exclude={["me.theme"]} /></div>}
       {tab === "notifications" && <><Channels /><MyDeliveries /></>}

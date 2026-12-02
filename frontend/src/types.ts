@@ -34,6 +34,7 @@ export interface Session {
   authentik?: { enabled: boolean; label: string; show_logo: boolean };
   pending_2fa: boolean;
   pending_methods?: string[];
+  app_lock?: { mode: "off" | "installed" | "all"; minutes: number; applies: boolean; locked: boolean };
   passkeys_enabled?: boolean;
   passwordless_enabled?: boolean;
   totp_allowed?: boolean;
@@ -169,6 +170,9 @@ export interface FolderNode {
   archived: boolean;
   owner_user: UserMini | null;
   suggested_type?: { id: number; name: string } | null;
+  protected?: boolean; // Change Set AC: opens only after Face ID / fingerprint or the password on this device
+  locked?: boolean; // protected and locked here: nothing inside is listed
+  can_protect?: boolean;
 }
 export interface Group {
   id: string;

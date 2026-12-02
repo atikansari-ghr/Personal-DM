@@ -5,11 +5,16 @@
 //   * protected originals                        -> Cache "pd-offline-<account>", keys /offline/<version>;
 //   * recognised text (only if the admin allows) -> Cache "pd-offline-text-<account>", keys /offline-text/<document>;
 //   * the index (titles, sizes, status)          -> localStorage "pd-offline-index-<account>".
+//   * protected folders (Change Set AC)          -> the same caches, but sealed: file and metadata encrypted on this
+//     device (sealed.ts); the index only says "Protected document". Opening needs Face ID / fingerprint / PIN.
 // Nothing is cached merely because it was viewed, and API responses are never cached. The server decides at every
 // sync what this device may hold (download permission is re-checked); anything else is deleted here. Policy:
 // docs/guides/offline-export.md.
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import { forgetSealing, openSealedData, seal, sealingReady, type Sealed } from "./sealed";
+
+export const PROTECTED_TITLE = "Protected document";
 
 export type OfflineStatus = "available" | "downloading" | "update_available" | "updating" | "outdated" | "failed" | "locked" | "none";
 
@@ -31,9 +36,10 @@ export interface OfflineItem {
   error?: string;
   text?: string | null;       // hash of the offline text held (null: none)
   stale?: boolean;            // legacy field (pre-Change Set S index)
+  sealed?: Sealed;            // protected folder copy: encrypted; title/name/path live inside (Change Set AC)
 }
 
-export interface Selection { id: number; kind: "folder" | "document"; folder?: string; document?: string; recursive?: boolean; name: string; available: boolean }
+export interface Selection { id: number; kind: "folder" | "document"; folder?: string; document?: string; recursive?: boolean; name: string; available: boolean; protected?: boolean }
 
 export interface OfflinePolicy {
   enabled: boolean; auto_update: boolean; cache_text: boolean; logout_policy: "user_choice" | "always_clear";
@@ -244,8 +250,7 @@ async function doSync(uid: string, opts: { force?: string[] | "all" }): Promise<
     const bytes = Object.values(st.items).reduce((n, i) => n + (i.size || 0), 0);
     const failures = Object.values(st.items).filter((i) => i.status === "failed").length;
     const res = await api<{ known_device: boolean; allowed: boolean; reason: string; wipe: boolean; policy: OfflinePolicy; selections: Selection[];
-      items: { document: string; version: string; version_number: number; title: string; name: string; mime: string; size: number; folder: string; path: string; selections: number[]; text: string | null }[];
-      remove: string[]; server_time: string }>("offline/sync", { body: { device, have, report: { items: have.length, bytes, failures } } });
+      items: SyncItem[]; remove: string[]; keep?: string[]; protected_offline?: boolean; server_time: string }>("offline/sync", { body: { device, have, report: { items: have.length, bytes, failures } } });
     if (res.wipe || !res.known_device) {
       await clearAll(uid, { keepDevice: res.known_device });
       out.wiped = true;
@@ -262,7 +267,10 @@ async function doSync(uid: string, opts: { force?: string[] | "all" }): Promise<
     const force = opts.force;
     for (const it of res.items) {
       const local = current(uid).items[it.document];
-      const meta = { title: it.title, name: it.name, mime: it.mime, folder: it.folder, path: it.path, selections: it.selections, versionNumber: it.version_number };
+      // protected copies never write their title, file name or path to the index in clear text
+      const meta = it.protected
+        ? { title: PROTECTED_TITLE, name: "", mime: "", folder: it.protected_root, path: "", selections: it.selections, versionNumber: it.version_number }
+        : { title: it.title, name: it.name, mime: it.mime, folder: it.folder, path: it.path, selections: it.selections, versionNumber: it.version_number };
       if (!local || local.status === "failed" && local.versionId === it.version && !(await hasBlob(uid, it.version))) {
         const ok = await download(uid, it, "downloading", meta);
         ok ? out.downloaded++ : out.failed++;
@@ -297,12 +305,16 @@ async function hasBlob(uid: string, versionId: string) {
   return !!(await (await caches.open(cacheName(uid))).match(`/offline/${versionId}`));
 }
 
-async function download(uid: string, it: { document: string; version: string; size: number; title: string }, phase: "downloading" | "updating",
+type SyncItem = { document: string; version: string; version_number: number; title: string; name: string; mime: string; size: number; folder: string;
+  path: string; selections: number[]; text: string | null; protected?: boolean; protected_root?: string };
+
+async function download(uid: string, it: SyncItem, phase: "downloading" | "updating",
   meta: Partial<OfflineItem>): Promise<boolean> {
   const prev = current(uid).items[it.document];
   const base: OfflineItem = prev ? { ...prev, ...meta } : { documentId: it.document, versionId: it.version, size: it.size, savedAt: "", title: it.title, name: "", mime: "", ...meta, status: phase } as OfflineItem;
   patch(uid, (s) => ({ ...s, items: { ...s.items, [it.document]: { ...base, status: phase, progress: 0, error: undefined } } }));
   try {
+    if (it.protected && !sealingReady(uid)) throw new Error("Set up protected folders offline on this device (Offline access).");
     const info = await storageInfo();
     if (info.quota !== undefined && info.usage !== undefined && info.quota - info.usage < it.size * 1.1)
       throw new Error("Not enough browser storage on this device.");
@@ -326,11 +338,17 @@ async function download(uid: string, it: { document: string; version: string; si
     } else {
       blob = await res.blob();
     }
+    let sealed: Sealed | undefined;
+    if (it.protected) { // encrypted here, before anything is written to the device
+      const out = await seal(uid, await blob.arrayBuffer(), { title: it.title, name: it.name, mime: it.mime, path: it.path, folder: it.folder });
+      sealed = out.sealed;
+      blob = new Blob([out.blob]);
+    }
     const cache = await caches.open(cacheName(uid));
-    await cache.put(`/offline/${it.version}`, new Response(blob, { headers: { "Content-Type": base.mime || "application/octet-stream" } }));
+    await cache.put(`/offline/${it.version}`, new Response(blob, { headers: { "Content-Type": sealed ? "application/octet-stream" : base.mime || "application/octet-stream" } }));
     if (prev && prev.versionId !== it.version) await cache.delete(`/offline/${prev.versionId}`);
-    patch(uid, (s) => ({ ...s, items: { ...s.items, [it.document]: { ...base, versionId: it.version, latestVersionId: undefined, size: blob.size || it.size,
-      savedAt: new Date().toISOString(), status: "available", progress: undefined, error: undefined } } }));
+    patch(uid, (s) => ({ ...s, items: { ...s.items, [it.document]: { ...base, versionId: it.version, latestVersionId: undefined, size: it.size || blob.size,
+      savedAt: new Date().toISOString(), status: "available", progress: undefined, error: undefined, sealed } } }));
     api("offline/audit", { body: { action: prev ? "update" : "save", documents: [it.document] } }).catch(() => undefined);
     return true;
   } catch (e: any) {
@@ -372,10 +390,15 @@ async function deleteCopy(uid: string, docId: string) {
 }
 
 // ------------------------------------------------------------------ reading copies
-export async function openOffline(uid: string, item: OfflineItem): Promise<string | null> {
+export async function openOffline(uid: string, item: OfflineItem, mime?: string): Promise<string | null> {
   if (!offlineSupported() || isLocked(current(uid))) return null;
   const res = await (await caches.open(cacheName(uid))).match(`/offline/${item.versionId}`);
-  return res ? URL.createObjectURL(await res.blob()) : null;
+  if (!res) return null;
+  if (item.sealed) { // throws when protected copies are not unlocked (Face ID / fingerprint / PIN)
+    const data = await openSealedData(uid, item.sealed, await res.arrayBuffer());
+    return URL.createObjectURL(new Blob([data], { type: mime || "application/octet-stream" }));
+  }
+  return URL.createObjectURL(await res.blob());
 }
 
 export async function offlineText(uid: string, docId: string): Promise<string | null> {
@@ -389,6 +412,7 @@ export const keepAfterSignOut = (uid: string) => { try { return localStorage.get
 export const setKeepAfterSignOut = (uid: string, keep: boolean) => { try { localStorage.setItem(keepKey(uid), keep ? "1" : "0"); } catch { /* ignore */ } };
 
 async function clearAll(uid: string, { keepDevice = true } = {}) {
+  forgetSealing(uid); // the sealing key goes with the copies; set up again after signing in
   if (offlineSupported()) {
     await caches.delete(cacheName(uid));
     await caches.delete(textCacheName(uid));
