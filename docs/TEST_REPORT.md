@@ -97,7 +97,10 @@ py_webauthn) with and without the user-verification flag.
 **Defects found while testing (fixed):** the security center's in-process authorization probe has no session and
 crashed the unlock lookup (protection now treats a missing session as "nothing unlocked"); the Offline page could not
 tell that protected copies were set up while the device was offline; the unlock button overflowed its panel with long
-device labels.
+device labels; the first CI run of `protected.mjs` failed the sealed-offline step (2 of 9): the test navigated away
+right after *Make available offline* and aborted the in-flight selection request now and then. Reproduced locally
+with network tracing (1 failure in 2 runs), fixed in the test (it waits for the dialog to close, as a person would),
+then 6 of 6 runs passed.
 
 **Not tested here (honestly):** real Face ID / Touch ID / Android fingerprint hardware and the PRF support of real
 iCloud Keychain and Google Password Manager passkeys (BLOCKED: no physical devices in the container; the virtual
