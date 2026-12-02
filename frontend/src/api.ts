@@ -1,4 +1,5 @@
 // Same-origin API client: session cookie + CSRF header, JSON errors normalised to ApiError.
+import { devicePasskey } from "./webauthn";
 
 export class ApiError extends Error {
   status: number;
@@ -78,6 +79,8 @@ export async function api<T = any>(path: string, opts: ApiOpts = {}): Promise<T>
   if (method !== "GET") headers["X-CSRFToken"] = csrf();
   if (opts.background) headers["X-PD-Background"] = "1";
   if (installedApp()) headers["X-PD-Display"] = "standalone"; // Change Set AC: "Installed app only" app lock
+  const pk = method === "POST" ? devicePasskey() : ""; // passkey challenges are POSTs: ask for this device's passkey
+  if (pk) headers["X-PD-Passkey"] = pk;
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
   else if (opts.body !== undefined) {

@@ -122,15 +122,30 @@ def register(session, user: User, credential: dict, name: str) -> WebAuthnCreden
 
 # ------------------------------------------------------------------ authentication
 
-def authentication_options(session, *, user: User | None, purpose: str) -> dict:
+def preferred(request) -> str:
+    """The passkey this device used last (the app sends it as X-PD-Passkey; an id, not a secret)."""
+    return str(request.META.get("HTTP_X_PD_PASSKEY") or "")[:400]
+
+
+def _descriptor(c) -> PublicKeyCredentialDescriptor:
+    return PublicKeyCredentialDescriptor(id=base64url_to_bytes(c.credential_id), transports=_transports(c.transports))
+
+
+def authentication_options(session, *, user: User | None, purpose: str, prefer: str = "") -> dict:
     """purpose: '2fa' (after password), 'passwordless' (discoverable credential), 'reauth', 'stepup', 'unlock'
-    (protected folder) or 'applock' (app lock); see UV_REQUIRED."""
+    (protected folder) or 'applock' (app lock); see UV_REQUIRED.
+
+    ``prefer``: the credential id this device used last. When it is one of the account's active passkeys, only that
+    one is requested, so the phone goes straight to Face ID / fingerprint instead of listing every passkey the person
+    keeps (iCloud Keychain, Bitwarden, 1Password …). An unknown or removed id is ignored."""
     allow = None
     if user is not None:
         creds = list(active(user))
         if not creds:
             raise PasskeyError("No passkey is registered for this account.")
-        allow = [PublicKeyCredentialDescriptor(id=base64url_to_bytes(c.credential_id), transports=_transports(c.transports)) for c in creds]
+        mine = [c for c in creds if prefer and c.credential_id == prefer]
+        allow = [_descriptor(c) for c in (mine or creds)]
+    # passwordless sign-in (no user yet) always lists every passkey: a shared family tablet has several people
     uv = UserVerificationRequirement.REQUIRED if purpose in UV_REQUIRED else UserVerificationRequirement.PREFERRED
     opts = generate_authentication_options(rp_id=rp_id(), allow_credentials=allow, user_verification=uv)
     _store(session, f"webauthn_auth_{purpose}", opts.challenge, uid=str(user.pk) if user else "")

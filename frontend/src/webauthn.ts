@@ -16,6 +16,17 @@ const toB64u = (buf: ArrayBuffer | null): string | null => {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
+// The passkey this device used last (its id only). Sent to the server so it asks for that one passkey: iOS and
+// Android then go straight to Face ID / fingerprint instead of listing every saved passkey (iCloud Keychain,
+// Bitwarden, 1Password …). Not a secret; the server ignores an id that is not one of the account's active passkeys.
+const DEVICE_PASSKEY = "pd-passkey-id";
+export function devicePasskey(): string {
+  try { return localStorage.getItem(DEVICE_PASSKEY) || ""; } catch { return ""; }
+}
+export function rememberPasskey(id: string | null | undefined) {
+  try { if (id) localStorage.setItem(DEVICE_PASSKEY, id); } catch { /* private mode */ }
+}
+
 export function passkeysSupported(): boolean {
   return typeof window !== "undefined" && !!window.PublicKeyCredential && window.isSecureContext;
 }
@@ -29,6 +40,7 @@ export async function createPasskey(options: any): Promise<any> {
     extensions: { ...(options.extensions || {}), credProps: true } as any,
   };
   const cred = (await navigator.credentials.create({ publicKey })) as PublicKeyCredential;
+  rememberPasskey(cred.id); // created on this device: ask for it first from now on
   const r = cred.response as AuthenticatorAttestationResponse;
   return {
     id: cred.id, rawId: toB64u(cred.rawId), type: cred.type,
@@ -54,6 +66,7 @@ export async function getPasskey(options: any, extra: { mediation?: "conditional
     allowCredentials: (options.allowCredentials || []).map((c: any) => ({ ...c, id: toBuf(c.id) })),
   };
   const cred = (await navigator.credentials.get({ publicKey, ...(extra as any) })) as PublicKeyCredential;
+  rememberPasskey(cred.id);
   const r = cred.response as AuthenticatorAssertionResponse;
   return {
     id: cred.id, rawId: toB64u(cred.rawId), type: cred.type,

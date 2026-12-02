@@ -167,7 +167,7 @@ def applock_view(request):
     data = request.data
     if data.get("step") == "options":
         try:
-            return Response(PK.authentication_options(request.session, user=user, purpose="applock"))
+            return Response(PK.authentication_options(request.session, user=user, purpose="applock", prefer=PK.preferred(request)))
         except PK.PasskeyError as exc:
             return _fail(str(exc))
     if data.get("credential"):
@@ -829,7 +829,7 @@ def passkey_login_options(request):
     if user is None:
         return _fail("Sign in with your password first.", 400)
     try:
-        return Response(PK.authentication_options(request.session, user=user, purpose="2fa"))
+        return Response(PK.authentication_options(request.session, user=user, purpose="2fa", prefer=PK.preferred(request)))
     except PK.PasskeyError as exc:
         return _fail(str(exc))
 
@@ -880,7 +880,7 @@ def reauth_passkey(request):
     """Recent authentication with a passkey: step 'options' then 'verify'."""
     if request.data.get("step") == "options":
         try:
-            return Response(PK.authentication_options(request.session, user=request.user, purpose="reauth"))
+            return Response(PK.authentication_options(request.session, user=request.user, purpose="reauth", prefer=PK.preferred(request)))
         except PK.PasskeyError as exc:
             return _fail(str(exc))
     try:

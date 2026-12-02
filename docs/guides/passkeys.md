@@ -134,6 +134,14 @@ on a phone (or in the installed app), Personal DM offers once: **Unlock with Fac
 a passkey on that device. Signing in, *Confirm it's you*, [protected folders](protected-folders.md) and the
 [app lock](app-lock.md) then use Face ID or your fingerprint instead of the password.
 
+**Several passkeys for the same account** (for example one in Apple Passwords / iCloud Keychain and one in Bitwarden
+or 1Password): each device remembers the passkey it used last and asks for that one only, so the phone goes straight
+to Face ID instead of asking *"Choose how you'd like to sign in"*. The first time, iOS may still show the list — pick
+the passkey you want; from then on it is used directly. The **Sign in with Passkey** button on the sign-in page always
+lists every passkey, because a shared family tablet has several people. To stop the question everywhere, keep one
+passkey per device (remove the other in **My account → Security → Passkeys**) or turn off the other password manager
+as a passkey provider (iPhone: **Settings → General → AutoFill & Passwords**).
+
 For *Confirm it's you*, backup step-up, protected folders and the app lock the passkey must **verify you** (user
 verification: face, fingerprint or the device/security-key PIN). A security key that is only touched, without a PIN,
 still works as the second step after your password, but not for these.

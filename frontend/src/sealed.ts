@@ -9,6 +9,7 @@
 // Nothing here is a secret by itself: without the passkey (and the person's face/finger/PIN) the copies stay closed.
 
 import { api } from "./api";
+import { rememberPasskey } from "./webauthn";
 
 export class NoPrfError extends Error {
   constructor() { super("This device or passkey cannot unlock protected folders without a connection (it needs WebAuthn PRF: iOS/iPadOS 18 or later, Android with Google Password Manager, or a recent Chrome, Edge or Safari)."); }
@@ -74,6 +75,7 @@ export async function setUpSealing(uid: string, deviceId: string): Promise<void>
     allowCredentials: (options.allowCredentials || []).map((c: any) => ({ ...c, id: unb64u(c.id) })),
   }, salt);
   if (!prf) throw new NoPrfError();
+  rememberPasskey(cred.id);
   const r = cred.response as AuthenticatorAssertionResponse;
   const ext: any = { ...cred.getClientExtensionResults() };
   delete ext.prf; // the PRF secret never leaves the device
