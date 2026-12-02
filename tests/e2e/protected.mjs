@@ -137,6 +137,7 @@ await step("AT-AC4 protected folders offline: set up with Face ID (PRF), copies 
   await page.click("button[aria-label='Folder actions']");
   await page.click("[role=menuitem]:has-text('Make available offline')");
   await page.click("[role=dialog] button:has-text('Make available offline')");
+  await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 30000 }); // selection registered on the server
   await page.goto(`${BASE}/offline`);
   await page.waitForSelector("[data-setup-sealed]", { timeout: 20000 });
   await page.click("[data-setup-sealed]");
@@ -148,6 +149,7 @@ await step("AT-AC4 protected folders offline: set up with Face ID (PRF), copies 
   await page.click("button[aria-label='Folder actions']");
   await page.click("[role=menuitem]:has-text('Make available offline')");
   await page.click("[role=dialog] button:has-text('Make available offline')");
+  await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 30000 }); // selection registered on the server
   await page.goto(`${BASE}/offline`);
   await page.waitForTimeout(1500);
   await page.click("button:has-text('Sync now')").catch(() => undefined);
