@@ -192,11 +192,23 @@ async function offlineStep() {
   expect(!(await page.isVisible("text=Bank statement March (sample)")), "title visible before unlocking");
   await page.click("[data-unlock-sealed]");
   await page.waitForSelector("text=Bank statement March (sample)", { timeout: 15000 });
-  const [popup] = await Promise.all([page.waitForEvent("popup", { timeout: 15000 }),
-    page.click("[data-offline-doc] >> text=Bank statement March (sample) >> xpath=ancestor::*[@data-offline-doc][1] >> button:has-text('Open')")]);
-  await popup.waitForURL(/^blob:/, { timeout: 15000 }).catch(() => undefined);
-  expect(popup.url().startsWith("blob:"), `opened ${popup.url()}`);
-  await popup.close();
+  // record what the app opens (a new window's address is not reliable to read in headless CI) and read it back:
+  // the decrypted copy must be the original PDF again
+  await page.evaluate(() => {
+    window.__opened = []; window.__blobs = new Map();
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (b) => { const u = create(b); window.__blobs.set(u, b); return u; };
+    window.open = (u) => { window.__opened.push(String(u)); return null; };
+  });
+  await page.click("[data-offline-doc] >> text=Bank statement March (sample) >> xpath=ancestor::*[@data-offline-doc][1] >> button:has-text('Open')");
+  await page.waitForFunction(() => window.__opened.length > 0, null, { timeout: 15000 });
+  const opened = await page.evaluate(async () => {
+    const url = window.__opened[0];
+    const blob = window.__blobs.get(url); // read the Blob itself: no request, works offline
+    const head = blob ? new Uint8Array((await blob.arrayBuffer()).slice(0, 5)) : new Uint8Array();
+    return { url, head: String.fromCharCode(...head) };
+  });
+  expect(opened.url.startsWith("blob:") && opened.head === "%PDF-", `opened ${JSON.stringify(opened)}`);
 }
 
 await step("AT-AC3 app lock: reopening the app after the lock time shows the lock screen; Face ID unlocks", async () => {
