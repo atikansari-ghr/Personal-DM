@@ -9,8 +9,10 @@ import {
 import { OfflineBadge } from "../components/OfflineUI";
 import FileTypeIcon, { kindFromMime } from "../components/FileTypeIcon";
 import { useSession } from "../session";
+import { NoPrfError, lockSealed, openSealedMeta, sealedUnlocked, sealingReady, setUpSealing, unlockSealed, type SealedMeta } from "../sealed";
+import { biometricLabel, passkeyErrorMessage } from "../webauthn";
 
-interface Device { id: string; label: string; platform: string; installed_app: boolean; last_sync_at: string | null; items: number; bytes: number; failures: number; selections: number }
+interface Device { id: string; label: string; platform: string; installed_app: boolean; last_sync_at: string | null; items: number; bytes: number; failures: number; selections: number; protected_offline?: boolean }
 
 export default function OfflinePage() {
   const { session, offline } = useSession();
@@ -24,7 +26,28 @@ export default function OfflinePage() {
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [confirm, setConfirm] = useState<"" | "forget">("");
   const [rename, setRename] = useState<{ id: string; label: string } | null>(null);
-  const items = Object.values(st.items).sort((a, b) => (a.path || "").localeCompare(b.path || "") || a.title.localeCompare(b.title));
+  const [metas, setMetas] = useState<Record<string, SealedMeta>>({});
+  const [sealBusy, setSealBusy] = useState(false);
+  const label = biometricLabel();
+  const titleOf = (it: OfflineItem) => metas[it.documentId]?.title || it.title;
+  const items = Object.values(st.items).sort((a, b) => (metas[a.documentId]?.path ?? a.path ?? "").localeCompare(metas[b.documentId]?.path ?? b.path ?? "") || titleOf(a).localeCompare(titleOf(b)));
+  const sealedItems = items.filter((i) => i.sealed);
+  // protected copies: their titles are readable only while unlocked with Face ID / fingerprint / PIN
+  const readMetas = async () => {
+    const out: Record<string, SealedMeta> = {};
+    for (const it of Object.values(st.items)) if (it.sealed) { try { out[it.documentId] = await openSealedMeta(uid, it.sealed); } catch { /* still locked */ } }
+    setMetas(out);
+  };
+  useEffect(() => {
+    const locked = () => setMetas({});
+    const opened = () => { readMetas(); };
+    window.addEventListener("pd:sealed-locked", locked);
+    window.addEventListener("pd:sealed-unlocked", opened);
+    return () => { window.removeEventListener("pd:sealed-locked", locked); window.removeEventListener("pd:sealed-unlocked", opened); };
+  }, [uid, st.items]);
+  const unlockCopies = async () => {
+    try { await unlockSealed(uid); } catch (e: any) { toast(e instanceof NoPrfError || !e?.name ? e.message : passkeyErrorMessage(e), "error"); throw e; }
+  };
   const loadDevices = () => api<{ devices: Device[] }>("offline/devices").then((r) => setDevices(r.devices)).catch(() => undefined);
   useEffect(() => {
     if (!uid) return;
@@ -38,7 +61,10 @@ export default function OfflinePage() {
   useEffect(() => { if (!offline) api("export/plan", { query: { part_mb: partMb } }).then(setPlan).catch(() => undefined); }, [partMb, offline]);
 
   const open = async (it: OfflineItem) => {
-    const url = await openOffline(uid, it);
+    if (it.sealed && !sealedUnlocked(uid)) { try { await unlockCopies(); } catch { return; } }
+    let mime: string | undefined;
+    if (it.sealed) { try { mime = (metas[it.documentId] || await openSealedMeta(uid, it.sealed)).mime; } catch { return toast("Unlock protected copies first.", "error"); } }
+    const url = await openOffline(uid, it, mime).catch(() => null);
     if (!url) return toast(isLocked(st) ? "Offline copies are locked until this device connects and you sign in again." : "This offline copy is missing; update it.", "error");
     window.open(url, "_blank", "noopener");
   };
@@ -118,10 +144,11 @@ export default function OfflinePage() {
           const own = docSel(it.documentId);
           return (
             <div key={it.documentId} className="list-item" data-offline-doc={it.documentId}>
-              <FileTypeIcon kind={kindFromMime(it.mime, it.name)} size="sm" />
+              {it.sealed && !metas[it.documentId] ? <span className="lock-mark locked" role="img" aria-label="Protected, locked"><Icon name="lock" /></span>
+                : <FileTypeIcon kind={kindFromMime(metas[it.documentId]?.mime ?? it.mime, metas[it.documentId]?.name ?? it.name)} size="sm" />}
               <div className="grow">
-                <div style={{ fontWeight: 600 }}>{it.title}</div>
-                <div className="doc-meta small muted">{it.path && <span>{it.path}</span>}<span>{it.name}</span><span>{formatBytes(it.size)}</span>{it.versionNumber ? <span>v{it.versionNumber}</span> : null}{it.savedAt && <span>saved {formatDateTime(it.savedAt)}</span>}</div>
+                <div style={{ fontWeight: 600 }}>{titleOf(it)}</div>
+                <div className="doc-meta small muted">{(metas[it.documentId]?.path ?? it.path) && <span>{metas[it.documentId]?.path ?? it.path}</span>}<span>{metas[it.documentId]?.name ?? it.name}</span><span>{formatBytes(it.size)}</span>{it.versionNumber ? <span>v{it.versionNumber}</span> : null}{it.savedAt && <span>saved {formatDateTime(it.savedAt)}</span>}</div>
                 {it.error && <div className="small error-text">{it.error}</div>}
               </div>
               <OfflineBadge docId={it.documentId} />
@@ -132,6 +159,33 @@ export default function OfflinePage() {
           );
         })}
         <p className="small muted" style={{ marginTop: ".6rem" }}>Status legend: {(["available", "downloading", "update_available", "updating", "outdated", "failed"] as const).map((s) => STATUS_LABEL[s]).join(" · ")}.</p>
+      </div>
+
+      <div className="card" data-protected-offline>
+        <h2>Protected folders offline</h2>
+        <p className="small muted">Keep protected folders on this device sealed: the files, titles and folder names are encrypted here, and opening them needs {label} — also without a connection. Works on iPhone and iPad with iOS 18 or later, on Android with Google Password Manager, and in recent Chrome, Edge and Safari.</p>
+        {sealingReady(uid) && (offline ? true : thisDevice?.protected_offline !== false) ? (
+          <div className="row between" style={{ flexWrap: "wrap" }}>
+            <span className="badge ok"><Icon name="check" size={13} /> Set up on this device</span>
+            <div className="row">
+              {sealedItems.length > 0 && (sealedUnlocked(uid) && Object.keys(metas).length
+                ? <button className="btn small" onClick={lockSealed}><Icon name="lock" size={14} /> Lock now</button>
+                : <button className="btn small primary" onClick={() => unlockCopies().catch(() => undefined)} data-unlock-sealed>Unlock with {label}</button>)}
+              {!offline && thisDevice && <button className="btn small danger" disabled={sealBusy} onClick={async () => {
+                setSealBusy(true);
+                try { await api(`offline/devices/${thisDevice.id}/protected`, { method: "DELETE" }); await syncNow(uid); loadDevices(); toast("Protected folders are no longer kept on this device"); }
+                catch (e: any) { toast(e.message, "error"); } finally { setSealBusy(false); }
+              }}>Turn off</button>}
+            </div>
+          </div>
+        ) : !offline && st.deviceId ? (
+          <button className="btn" disabled={sealBusy} data-setup-sealed onClick={async () => {
+            setSealBusy(true);
+            try { await setUpSealing(uid, st.deviceId!); loadDevices(); toast(`Protected folders can now be kept on this device; they open with ${label}.`); }
+            catch (e: any) { toast(e instanceof NoPrfError || !e?.name ? e.message : e?.data ? e.message : passkeyErrorMessage(e), "error"); }
+            finally { setSealBusy(false); }
+          }}><Icon name="shield" size={16} /> Set up with {label}</button>
+        ) : <p className="small muted">{offline ? "Connect to set this up." : "Make any folder or document available offline first, then set this up."}</p>}
       </div>
 
       <div className="card">

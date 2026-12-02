@@ -15,7 +15,7 @@ from apps.core import overview_views as ov
 from apps.core import views as core
 from apps.core import perf_views as perfv
 from apps.library import offline as offl
-from apps.library import export, ocr_views as ocrv, views as lib, views_import as imp, views_share as share, views_types as vt
+from apps.library import export, ocr_views as ocrv, views as lib, views_import as imp, views_protect as prot, views_share as share, views_types as vt
 from apps.mailimport import views as mail
 from apps.notify import views as notify, views_rich as nrich
 from apps.ops import bk_views as bk, views as ops, views_maint as maint
@@ -57,6 +57,7 @@ api = [
     path("auth/login", acc.login_view),
     path("auth/totp", acc.totp_verify),
     path("auth/logout", acc.logout_view),
+    path("auth/applock", acc.applock_view),
     path("auth/password/change", acc.change_password),
     path("auth/password/forgot", acc.forgot_password),
     path("auth/password/reset", acc.reset_password),
@@ -164,6 +165,9 @@ api = [
     path("folders/<uuid:pk>/restore", lib.folder_restore),
     path("folders/<uuid:pk>/apply-template", lib.folder_apply_template),
     path("folders/<uuid:pk>/permissions", lib.folder_permissions),
+    path("folders/<uuid:pk>/protection", prot.folder_protection),
+    path("folders/<uuid:pk>/unlock", prot.folder_unlock),
+    path("folders/lock", prot.folders_lock),
     path("documents", lib.documents),
     path("documents/bulk", lib.documents_bulk),
     path("documents/<uuid:pk>", lib.document_view),
@@ -244,6 +248,7 @@ api = [
     path("offline/audit", export.offline_audit),
     path("offline/devices", offl.devices),
     path("offline/devices/<uuid:pk>", offl.device_detail),
+    path("offline/devices/<uuid:pk>/protected", offl.device_protected),
     path("offline/estimate", offl.estimate),
     path("offline/selections", offl.selections),
     path("offline/selections/<int:pk>", offl.selection_detail),

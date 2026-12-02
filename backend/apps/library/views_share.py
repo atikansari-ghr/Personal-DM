@@ -50,6 +50,10 @@ def document_shares(request, pk):
             return _err(f"Links can last between 1 and {MAX_DAYS} days.")
         if not doc.current_version:
             return _err("Nothing to share yet.")
+        from . import protection
+
+        if protection.is_protected(doc):  # a public link would bypass the folder's Face ID / password lock
+            return _err("Documents in a protected folder cannot be shared with a public link.", code="protected_folder")
         password = request.data.get("password") or ""
         if password and len(password) < 6:
             return _err("Share passwords need at least 6 characters.")
@@ -90,6 +94,7 @@ def _lookup(token: str) -> ShareLink | None:
     if s.revoked_at or s.expires_at <= now or doc.archived_at or not doc.owner.is_active:
         return None
     # The creator must still hold share permission on the document.
+    # a context without unlocks: links to documents in a protected folder stop working (they cannot be created either)
     if not s.created_by.is_active or not P.AccessContext.build(s.created_by).can(doc, P.SHARE):
         return None
     return s

@@ -59,6 +59,9 @@ MAINT=$!
 BASE=http://localhost:8000 WA_BRIDGE="$WA_BRIDGE" WA_TOKEN="$WA_TOKEN" node tests/e2e/corrective.mjs
 # repeatable public screenshots with quality and privacy gates; smaller files when pngquant is installed
 BASE=http://localhost:8000 WA_BRIDGE="$WA_BRIDGE" WA_TOKEN="$WA_TOKEN" node tests/e2e/screenshots.mjs
+# Face ID / fingerprint passkeys, protected folders, app lock, sealed offline copies (Change Set AC). Last: it registers
+# (and removes again) a passkey on the administrator, which would change the sign-in of the suites above.
+BASE=http://localhost:8000 node tests/e2e/protected.mjs
 if command -v pngquant >/dev/null 2>&1; then
   pngquant --force --skip-if-larger --quality 85-98 --ext .png docs/images/screenshots/*.png || true
 fi

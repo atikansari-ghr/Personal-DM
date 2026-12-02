@@ -84,7 +84,7 @@ def poll_account(acc: EmailAccount, conn=None) -> dict:
         typ, data = conn.uid("search", None, f"UID {acc.last_uid + 1}:*")
         uids = [int(u) for u in (data[0] or b"").split() if int(u) > acc.last_uid]
         rules = [r for r in acc.rules.filter(enabled=True).select_related("destination")]
-        ctx = P.AccessContext.build(acc.user)
+        ctx = P.AccessContext.build(acc.user, system=True)  # a configured destination may be a protected folder
         for uid in sorted(uids)[:500]:
             typ, msg_data = conn.uid("fetch", str(uid), "(BODY.PEEK[])")
             raw = next((p[1] for p in msg_data if isinstance(p, tuple)), None)

@@ -1242,3 +1242,23 @@ code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
   .content { padding: 1rem calc(16px + var(--sa-r)) calc(1rem + var(--sa-b)) calc(16px + var(--sa-l)); }
   .auth-form { padding: calc(1.2rem + var(--sa-t)) calc(1rem + var(--sa-r)) calc(1.2rem + var(--sa-b)) calc(1rem + var(--sa-l)); }
 }
+
+/* ---- protected folders (Change Set AC) */
+.lock-mark { display: inline-flex; align-items: center; color: var(--muted); }
+.lock-mark.locked { color: var(--brand); }
+.protected-panel { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; text-align: center; padding: 2.2rem 1rem; max-width: 480px; margin: 0 auto; }
+.protected-panel h2 { margin: 0; overflow-wrap: anywhere; }
+.protected-panel p { margin: 0; }
+.protected-panel .alert { width: 100%; max-width: 340px; text-align: start; }
+.protected-icon { display: inline-flex; width: 4.2rem; height: 4.2rem; border-radius: 999px; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand); }
+
+/* ---- app lock (Change Set AC): above everything, inside the safe area of the installed app */
+.app-lock, .app-curtain { position: fixed; inset: 0; z-index: 2000; background: var(--bg); }
+.app-curtain { background: var(--bg) var(--bg-image); }
+.app-lock { display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  padding: max(16px, var(--sa-t)) max(16px, var(--sa-r)) max(16px, var(--sa-b)) max(16px, var(--sa-l)); }
+.app-lock-box { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; text-align: center; width: 100%; max-width: 360px; }
+.app-lock-box h1 { margin: 0; font-size: 1.6rem; }
+.app-lock-box p { margin: 0; }
+.app-lock-box .alert { width: 100%; text-align: start; }
+.protected-panel > .btn, .app-lock-box > .btn.primary { width: 100%; max-width: 340px; justify-content: center; }

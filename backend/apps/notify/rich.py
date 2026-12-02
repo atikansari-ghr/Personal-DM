@@ -419,6 +419,27 @@ def from_legacy(event: str, *, title, lines=(), facts=(), items=(), items_label=
                    context=dict(context or {}), test=test)
 
 
+def protected_variant(msg: Message) -> Message:
+    """A message about a document in a protected folder (Change Set AC): no name, type, folder, holder or details on
+    any channel, in-app included. Opening it in the app needs the folder unlocked (Face ID, fingerprint or password)."""
+    import dataclasses
+
+    days = str(msg.context.get("days_remaining", ""))
+    if msg.event == "expiry.reminder" and days:
+        title = ("A document in a protected folder expires today" if days == "0"
+                 else f"A document in a protected folder expires in {days} day{'' if days == '1' else 's'}")
+    else:
+        title = "Update about a document in a protected folder"
+    ctx = dict(msg.context)
+    for k in ("document_name", "document_type", "folder_path", "owner_name", "file_name"):
+        if k in ctx:
+            ctx[k] = {"document_type": "document", "folder_path": "a protected folder"}.get(k, "(protected)")
+    return dataclasses.replace(
+        msg, title=title, heading=title, summary="Unlock the protected folder in the app to see which document.",
+        details=[], items=[], more=0, push_title="Document alert", context=ctx,
+        guidance=["Open the app and unlock the protected folder with Face ID, fingerprint or your password to see the details."])
+
+
 Renderer = Callable[[Message], dict]
 
 

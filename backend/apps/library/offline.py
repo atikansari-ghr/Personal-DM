@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 
 from django.db import IntegrityError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -24,6 +25,7 @@ from apps.accounts.auth import IsActiveAuthenticated, IsMainAdmin
 from apps.core import audit, config
 
 from . import permissions as P
+from . import protection
 from .models import Document, Folder, OfflineDevice, OfflineSelection
 
 MAX_ITEMS = 5000
@@ -107,6 +109,9 @@ def _selection_row(ctx, sel: OfflineSelection) -> dict:
         return {"id": sel.id, "kind": "folder", "folder": str(sel.folder_id), "recursive": sel.recursive, "name": name,
                 "available": ok, "created_at": sel.created_at}
     doc = Document.objects.filter(pk=sel.document_id).first()
+    if doc is not None and doc.archived_at is None and ctx.is_locked(doc.folder_id):  # protected and locked here
+        return {"id": sel.id, "kind": "document", "document": str(sel.document_id), "name": "Protected document",
+                "available": True, "protected": True, "created_at": sel.created_at}
     ok = bool(doc and doc.archived_at is None and ctx.doc_caps(doc) & P.DOWNLOAD)
     return {"id": sel.id, "kind": "document", "document": str(sel.document_id), "name": doc.title if ok else "Document no longer available",
             "available": ok, "created_at": sel.created_at}
@@ -134,6 +139,10 @@ def _estimate(ctx, *, folder=None, recursive=True, document=None) -> dict:
 
 # ------------------------------------------------------------------ devices
 
+
+PROTECTED_OFFLINE = ("Protected folders are saved for offline use only on a device set up for it: Offline access → "
+                     "Protected folders offline (Face ID or fingerprint, on phones and computers that support it).")
+
 @api_view(["GET", "POST"])
 @permission_classes([IsActiveAuthenticated])
 def devices(request):
@@ -160,7 +169,51 @@ def devices(request):
 def _device_row(d: OfflineDevice) -> dict:
     return {"id": str(d.id), "label": d.label, "platform": d.platform, "installed_app": d.installed_app,
             "created_at": d.created_at, "last_sync_at": d.last_sync_at, "items": d.reported_items, "bytes": d.reported_bytes,
-            "failures": d.reported_failures, "selections": d.selections.count(), "wipe_pending": d.wipe_requested_at is not None}
+            "failures": d.reported_failures, "selections": d.selections.count(), "wipe_pending": d.wipe_requested_at is not None,
+            "protected_offline": protected_enabled(d),
+            "protected_credential_id": d.protected_credential.credential_id if protected_enabled(d) else None}
+
+
+def protected_enabled(d: OfflineDevice) -> bool:
+    """The device can keep protected folders offline: it sealed them with a passkey that is still registered."""
+    c = d.protected_credential
+    return c is not None and c.revoked_at is None and c.user_id == d.user_id
+
+
+@api_view(["POST", "DELETE"])
+@permission_classes([IsActiveAuthenticated])
+def device_protected(request, pk):
+    """Protected folders offline on this device (Change Set AC).
+
+    POST {"step": "options"} -> passkey challenge (user verification required); the device adds the WebAuthn PRF
+    extension itself. POST {"credential": ...} -> verified like a folder unlock; the passkey used is recorded so the
+    device can ask for that one when it is offline. DELETE turns it off: protected copies leave at the next sync."""
+    from apps.accounts import passkeys as PK
+
+    dev = _device(request, pk)
+    if request.method == "DELETE":
+        dev.protected_credential, dev.protected_enabled_at = None, None
+        dev.save(update_fields=["protected_credential", "protected_enabled_at"])
+        dev.selections.filter(Q(folder__protected=True) | Q(document__folder__protected=True)).delete()
+        audit.record("offline.protected_disabled", request=request, target_type="offline_device", target_id=str(dev.id))
+        return Response(_device_row(dev))
+    ok, reason = allowed_for(request.user)
+    if not ok:
+        return Response({"error": reason}, status=403)
+    if request.data.get("step") == "options":
+        try:
+            return Response(PK.authentication_options(request.session, user=request.user, purpose="unlock"))
+        except PK.PasskeyError as exc:
+            return Response({"error": str(exc), "code": "no_passkey"}, status=400)
+    try:
+        row = PK.authenticate(request.session, request.data.get("credential") or {}, purpose="unlock", user=request.user)
+    except PK.PasskeyError as exc:
+        return Response({"error": str(exc)}, status=400)
+    dev.protected_credential, dev.protected_enabled_at = row, timezone.now()
+    dev.save(update_fields=["protected_credential", "protected_enabled_at"])
+    audit.record("offline.protected_enabled", request=request, target_type="offline_device", target_id=str(dev.id),
+                 passkey=row.name)
+    return Response(_device_row(dev))
 
 
 @api_view(["PATCH", "DELETE"])
@@ -230,12 +283,16 @@ def selections(request):
             return Response({"error": "Not found"}, status=404)
         if not ctx.doc_caps(doc) & P.DOWNLOAD:
             return Response({"error": "You do not have download permission for this document."}, status=403)
+        if protection.is_protected(doc) and not protected_enabled(dev):
+            return Response({"error": PROTECTED_OFFLINE, "code": "protected_folder"}, status=403)
         sel, _ = OfflineSelection.objects.get_or_create(device=dev, document=doc)
         target = doc
     elif d.get("folder"):
         folder = Folder.objects.filter(pk=d["folder"]).first()
         if not folder or not ctx.folder_caps(folder.id) & P.VIEW:
             return Response({"error": "Not found"}, status=404)
+        if protection.is_protected(folder) and not protected_enabled(dev):
+            return Response({"error": PROTECTED_OFFLINE, "code": "protected_folder"}, status=403)
         try:
             sel, created = OfflineSelection.objects.get_or_create(device=dev, folder=folder, defaults={"recursive": bool(d.get("recursive", True))})
         except IntegrityError:
@@ -294,16 +351,28 @@ def sync(request):
     if not ok or wipe:
         return Response({"known_device": True, "allowed": ok, "reason": reason or "The administrator removed offline copies from this device.",
                          "wipe": True, "policy": pol, "selections": [], "items": [], "remove": list(have), "server_time": now})
-    ctx = P.context_for(request)
+    # Protected folders (Change Set AC) reach a device only when it was set up for them (copies sealed with its
+    # passkey's PRF secret). Their documents are sent while the folder is unlocked in this session (so they can be
+    # downloaded and sealed); while it is locked the device only learns which ids to keep — no titles, no metadata.
+    # On other devices they are never sent, and copies of folders that became protected are removed.
+    rules = P.AccessContext.build(request.user, system=True)
+    session_ctx = P.context_for(request)
+    sealed_ok = protected_enabled(dev)
     sels = list(dev.selections.all().order_by("created_at"))
     items: dict = {}
+    keep: list = []
     for sel in sels:
         root = sel.folder_id
-        for doc in _docs_for_selection(ctx, sel)[:MAX_ITEMS]:
+        for doc in _docs_for_selection(rules, sel)[:MAX_ITEMS]:
             v = doc.current_version
             if v.av_blocked:
                 continue
             key = str(doc.id)
+            guarded = rules.protection_chain(doc.folder_id) != []
+            if guarded and (not sealed_ok or session_ctx.is_locked(doc.folder_id)):
+                if sealed_ok and key in have and key not in keep:
+                    keep.append(key)
+                continue
             if key in items:
                 items[key]["selections"].append(sel.id)
                 continue
@@ -311,12 +380,13 @@ def sync(request):
                 break
             items[key] = {"document": key, "version": str(v.id), "version_number": v.number, "title": doc.title,
                           "name": v.original_name, "mime": v.mime, "size": v.size or 0, "folder": str(doc.folder_id),
-                          "path": _relpath(ctx, root, doc.folder_id) if root else "", "selections": [sel.id],
-                          "text": _text_hash(v) if pol["cache_text"] else None}
-    remove = [k for k in have if k not in items]
+                          "path": _relpath(rules, root, doc.folder_id) if root else "", "selections": [sel.id],
+                          "text": None if guarded else (_text_hash(v) if pol["cache_text"] else None),
+                          **({"protected": True, "protected_root": str(rules.protection_chain(doc.folder_id)[-1])} if guarded else {})}
+    remove = [k for k in have if k not in items and k not in keep]
     return Response({"known_device": True, "allowed": True, "reason": "", "wipe": False, "policy": pol,
-                     "selections": [_selection_row(ctx, s) for s in sels], "items": list(items.values()), "remove": remove,
-                     "server_time": now})
+                     "selections": [_selection_row(session_ctx, s) for s in sels], "items": list(items.values()), "remove": remove,
+                     "keep": keep, "protected_offline": sealed_ok, "server_time": now})
 
 
 # ------------------------------------------------------------------ administrator

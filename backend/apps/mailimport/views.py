@@ -100,7 +100,7 @@ def rules(request, pk):
     a = get_object_or_404(EmailAccount, pk=pk, user=request.user)
     d = request.data
     dest = Folder.objects.filter(pk=d.get("destination"), archived_at__isnull=True).first()
-    if dest is None or not P.AccessContext.build(request.user).folder_caps(dest.id) & P.UPLOAD:
+    if dest is None or not P.context_for(request).folder_caps(dest.id) & P.UPLOAD:
         return Response({"error": "Choose a destination folder where you can upload."}, status=400)
     rid = d.get("id")
     r = get_object_or_404(EmailRule, pk=rid, account=a) if rid else EmailRule(account=a)

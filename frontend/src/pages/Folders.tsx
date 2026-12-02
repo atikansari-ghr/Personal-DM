@@ -14,6 +14,7 @@ import { BulkTypeDialog, SuggestedTypeDialog, TypeDialog, useDocumentTypes } fro
 import FolderPicker, { descendantIds, FolderIcon, folderChildren, folderLabel } from "../components/FolderPicker";
 import { AvBadge } from "./settings/SecurityCenter";
 import { Avatar, Confirm, EmojiPicker, ExpiryBadge, Icon, Modal, Skeleton, StateBadge, useToast } from "../components/ui";
+import { lockProtectedFolders, UnlockPanel } from "../components/ProtectedFolder";
 import { useSession } from "../session";
 import type { DocRow, FolderNode } from "../types";
 
@@ -78,6 +79,8 @@ function TreeNode({ node, active, expanded, toggle, select, level, me, dnd, menu
         <span className="tree-icon"><FolderIcon f={node} /></span>
         <span className="tree-label">{folderLabel(node, me)}</span>
         <span className="tree-extra">
+          {node.protected && <span className={`lock-mark ${node.locked ? "locked" : "open"}`} title={node.locked ? "Protected — locked" : "Protected — unlocked on this device"}
+            aria-label={node.locked ? "Protected, locked" : "Protected, unlocked"} role="img"><Icon name={node.locked ? "lock" : "unlock"} size={14} /></span>}
           <FolderOfflineMark folderId={node.id} />
           {node.count > 0 && <span className="count">{node.count}</span>}
           {!node.path_only && <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ display: "inline-flex" }}>
@@ -91,7 +94,7 @@ function TreeNode({ node, active, expanded, toggle, select, level, me, dnd, menu
 }
 let childrenOf: Map<string | null, FolderNode[]> = new Map();
 
-type FolderDlg = { kind: "new" | "rename" | "icon" | "perms" | "archive" | "type"; f: FolderNode };
+type FolderDlg = { kind: "new" | "rename" | "icon" | "perms" | "archive" | "type" | "protect" | "unprotect"; f: FolderNode };
 type DocDlg = { kind: "rename" | "archive" | "purge" | "share" | "type"; d: DocRow };
 type DropState = DropProgress & { target: string };
 
@@ -194,6 +197,11 @@ export default function FoldersPage() {
     return () => obs.disconnect();
   });
   useEffect(() => { setSelected(new Set()); }, [folderId]);
+  useEffect(() => { // protected folders lock again (timer or the app going to the background): reload what is shown
+    const relock = () => { loadFolders(); loadDocs(); };
+    window.addEventListener("pd:folders-locked", relock);
+    return () => window.removeEventListener("pd:folders-locked", relock);
+  }, [folderId, sort]);
   const folder = folderId ? byId.get(folderId) : undefined;
   const path: FolderNode[] = [];
   for (let n = folder; n; n = n.parent ? byId.get(n.parent) : undefined) path.unshift(n);
@@ -294,9 +302,12 @@ export default function FoldersPage() {
       { label: f.suggested_type ? `Suggested type: ${f.suggested_type.name}…` : "Suggested document type…", hidden: !c("organize"), onSelect: () => setFdlg({ kind: "type", f }) },
       { label: "Share / who has access", onSelect: () => setFdlg({ kind: "perms", f }) },
       { label: "Apply folder template", hidden: !c("organize"), onSelect: () => api<{ created: number }>(`folders/${f.id}/apply-template`, { method: "POST" }).then((r) => { toast(r.created ? `${r.created} template folder(s) added` : "All template folders already exist"); loadFolders(); }).catch((e) => toast(e.message, "error")) },
-      { label: "Download folder (ZIP)", hidden: !c("download"), href: `/api/export/download?folder=${f.id}` },
+      { label: "Download folder (ZIP)", hidden: !c("download") || !!f.protected, href: `/api/export/download?folder=${f.id}` },
+      { label: "Protect with Face ID / password…", hidden: !f.can_protect || !!f.protected, onSelect: () => setFdlg({ kind: "protect", f }) },
+      { label: "Lock now", hidden: !f.protected || !!f.locked, onSelect: () => { lockProtectedFolders(f.id); } },
+      { label: "Remove protection…", hidden: !f.can_protect || !f.protected, onSelect: () => setFdlg({ kind: "unprotect", f }) },
       "separator",
-      ...offlineMenus.folderItems(f),
+      ...offlineMenus.folderItems(f), // protected folders: the server accepts them only on devices set up for sealed copies
       "separator",
       { label: "Archive folder…", danger: true, hidden: !c("archive") || f.kind !== "normal", onSelect: () => setFdlg({ kind: "archive", f }) },
     ];
@@ -409,7 +420,7 @@ export default function FoldersPage() {
               <button className="btn small ghost" onClick={() => setSelected(new Set())}>Clear</button>
             </div>
           )}
-          {subfolders.length > 0 && (
+          {folder?.locked ? <UnlockPanel folder={folder} onUnlocked={refresh} /> : <>{subfolders.length > 0 && (
             <div className="row" style={{ padding: ".3rem .7rem" }}>
               {subfolders.filter((s) => !s.path_only).map((s) => <Link key={s.id} to={`/folders/${s.id}`} className={`btn small ${over === s.id ? "drop-ok" : ""}`}
                 onDragOver={(e) => { if (drag.current && !dnd.why(s)) { e.preventDefault(); setOver(s.id); } }} onDragLeave={() => setOver("")}
@@ -466,6 +477,7 @@ export default function FoldersPage() {
               ))}</tbody>
             </table>
           )}
+          </>}
           {docs && total > docs.length && (
             <div ref={moreRef} className="row load-more" style={{ padding: ".6rem", gap: 8 }} data-loaded={docs.length} data-total={total}>
               <span className="small muted">Showing {docs.length} of {total}.</span>
@@ -510,6 +522,20 @@ export default function FoldersPage() {
             <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn" onClick={() => setFdlg(null)}>Cancel</button><button className="btn primary" disabled={!name.trim()}>Create</button></div>
           </form>
         </Modal>
+      )}
+      {fdlg?.kind === "protect" && (
+        <Confirm title={`Protect “${fdlg.f.name}”`} confirmLabel="Protect folder" onClose={() => setFdlg(null)}
+          message={<div className="stack small">
+            <p>The folder and everything in it — sub-folders included — then opens only after Face ID, fingerprint or your password on each device. It locks again after a few minutes, when the app goes to the background, and when you sign out.</p>
+            <p>While it is locked, its documents are left out of search, Overview, AI answers, previews and downloads, and reminders about them don't name the document. Protected folders cannot be shared with public links or exported as ZIP, and are kept offline only on devices set up for sealed copies (Offline access).</p>
+            <p>The main administrator can still open it with their own confirmation; you are then notified and it is recorded in the audit log.</p></div>}
+          onConfirm={() => api(`folders/${fdlg.f.id}/protection`, { body: { protected: true } }).then(() => { toast("Folder protected"); setFdlg(null); refresh(); }).catch((x) => toast(x.message, "error"))} />
+      )}
+      {fdlg?.kind === "unprotect" && (
+        <Confirm title={`Remove protection from “${fdlg.f.name}”`} confirmLabel="Remove protection" danger onClose={() => setFdlg(null)}
+          message={<p className="small">{fdlg.f.locked ? "Unlock the folder first (open it and confirm it's you), then remove the protection." : "The folder will open without Face ID, fingerprint or password again, and its documents appear in search, Overview and AI answers for everyone who has access."}</p>}
+          onConfirm={() => api(`folders/${fdlg.f.id}/protection`, { body: { protected: false } }).then(() => { toast("Protection removed"); setFdlg(null); refresh(); })
+            .catch((x) => { toast(x.data?.code === "folder_locked" ? "Unlock the folder first, then remove the protection." : x.message, "error"); setFdlg(null); nav(`/folders/${fdlg.f.id}`); })} />
       )}
       {fdlg?.kind === "rename" && (
         <Modal title="Rename folder" onClose={() => setFdlg(null)}>

@@ -157,6 +157,13 @@ def dispatch(user, message, *, kind: str, key: str, document=None, group: str = 
 
     if message.secret_link:  # a token link must never reach the outbox, in-app history or chat channels
         raise ValueError("messages with a secret link are sent directly (send_direct_email), not dispatched")
+    if document is not None:
+        from apps.library import protection
+
+        from .rich import protected_variant
+
+        if protection.is_protected(document):
+            message = protected_variant(message)
     result = {}
     chans = channels_for(user, message.event)
     with templates.detail_for(user, document):  # this recipient's detail level and document access

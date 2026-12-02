@@ -26,6 +26,11 @@ from .services import _descendant_ids, folder_path
 DEFAULT_PART = 4 * 1024 ** 3
 
 
+def _export_ctx(request) -> P.AccessContext:
+    """ZIP exports never include protected folders, even while one is unlocked here: the ZIP outlives the unlock."""
+    return P.AccessContext.build(request.user)
+
+
 class _Sink:
     def __init__(self):
         self.chunks: list[bytes] = []
@@ -135,7 +140,7 @@ def _params(request):
 @api_view(["GET"])
 @permission_classes([IsActiveAuthenticated])
 def export_plan(request):
-    ctx = P.context_for(request)
+    ctx = _export_ctx(request)
     part_bytes, folder, all_versions = _params(request)
     if folder and not ctx.folder_caps(folder) & P.DOWNLOAD:
         raise Http404
@@ -148,7 +153,7 @@ def export_plan(request):
 @api_view(["GET"])
 @permission_classes([IsActiveAuthenticated])
 def export_download(request):
-    ctx = P.context_for(request)
+    ctx = _export_ctx(request)
     part_bytes, folder, all_versions = _params(request)
     if folder and not ctx.folder_caps(folder) & P.DOWNLOAD:
         raise Http404

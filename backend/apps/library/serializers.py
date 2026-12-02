@@ -188,4 +188,16 @@ def folder_json(ctx: P.AccessContext, f: Folder, counts: dict | None = None, pat
         "owner_user": user_mini(f.owner) if f.kind == Folder.PERSONAL_ROOT and f.owner_id else None,
         "suggested_type": ({"id": f.suggested_type_id, "name": f.suggested_type.name}
                            if f.suggested_type_id and not path_only else None),
+        # Change Set AC: "locked" marks the protected folder a person sees with a lock (nothing below it is listed)
+        "protected": f.protected, "locked": ctx.locked_root(f.id) == f.id,
+        "can_protect": not path_only and can_protect(ctx, f),
     }
+
+
+def can_protect(ctx: P.AccessContext, f: Folder) -> bool:
+    """Owner (with organize rights), anyone who manages its permissions, or the main administrator — on ordinary
+    folders only: a person's or the family's whole area cannot be locked."""
+    if f.parent_id is None or f.kind != Folder.NORMAL:
+        return False
+    base = ctx.base_folder_caps(f.id)
+    return ctx.is_admin or bool(base & P.MANAGE) or (f.owner_id == getattr(ctx.user, "pk", None) and bool(base & P.ORGANIZE))

@@ -25,6 +25,10 @@ from apps.core import config
 from .models import User, WebAuthnCredential
 
 CHALLENGE_TTL = timedelta(minutes=5)
+# Purposes that must prove the person, not only the device: the authenticator has to verify the user (Face ID,
+# Touch ID, fingerprint, Windows Hello or the security key's PIN). Only the second step after a password ('2fa')
+# accepts a touch-only security key, because the password already proves the person there.
+UV_REQUIRED = {"passwordless", "reauth", "stepup", "unlock", "applock"}
 
 
 class PasskeyError(ValueError):
@@ -119,14 +123,15 @@ def register(session, user: User, credential: dict, name: str) -> WebAuthnCreden
 # ------------------------------------------------------------------ authentication
 
 def authentication_options(session, *, user: User | None, purpose: str) -> dict:
-    """purpose: '2fa' (after password), 'passwordless' (discoverable credential) or 'reauth'."""
+    """purpose: '2fa' (after password), 'passwordless' (discoverable credential), 'reauth', 'stepup', 'unlock'
+    (protected folder) or 'applock' (app lock); see UV_REQUIRED."""
     allow = None
     if user is not None:
         creds = list(active(user))
         if not creds:
             raise PasskeyError("No passkey is registered for this account.")
         allow = [PublicKeyCredentialDescriptor(id=base64url_to_bytes(c.credential_id), transports=_transports(c.transports)) for c in creds]
-    uv = UserVerificationRequirement.REQUIRED if purpose == "passwordless" else UserVerificationRequirement.PREFERRED
+    uv = UserVerificationRequirement.REQUIRED if purpose in UV_REQUIRED else UserVerificationRequirement.PREFERRED
     opts = generate_authentication_options(rp_id=rp_id(), allow_credentials=allow, user_verification=uv)
     _store(session, f"webauthn_auth_{purpose}", opts.challenge, uid=str(user.pk) if user else "")
     return json.loads(options_to_json(opts))
@@ -146,7 +151,7 @@ def authenticate(session, credential: dict, *, purpose: str, user: User | None =
         verified = verify_authentication_response(
             credential=credential, expected_challenge=base64url_to_bytes(data["challenge"]), expected_rp_id=rp_id(),
             expected_origin=expected_origins(), credential_public_key=bytes(row.public_key),
-            credential_current_sign_count=row.sign_count, require_user_verification=(purpose == "passwordless"))
+            credential_current_sign_count=row.sign_count, require_user_verification=purpose in UV_REQUIRED)
     except InvalidAuthenticationResponse as exc:
         raise PasskeyError(f"The passkey could not be verified ({exc}).")
     row.sign_count = verified.new_sign_count

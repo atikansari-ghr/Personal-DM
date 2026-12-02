@@ -18,6 +18,16 @@ from .expiry import dispatch, local_today
 log = logging.getLogger("personaldocs.notify")
 
 
+PROTECTED_NAME = "(document in a protected folder)"
+
+
+def safe_title(doc) -> str:
+    """A document's title for lists in notifications; documents in a protected folder are never named."""
+    from apps.library import protection
+
+    return PROTECTED_NAME if protection.is_protected(doc) else doc.title
+
+
 def notify(user, event: str, *, key: str, title, lines=(), facts=(), items=(), items_label: str = "Files",
            more: int = 0, link: str = "", document=None, kind: str | None = None, severity: str = "", icon: str = "",
            summary="", heading="", details=None, actions=None, guidance=None, context=None,
@@ -166,7 +176,7 @@ def documents_added(*, actor, docs: list, via: str = "upload") -> None:
         notify(owner, "document.added", key=f"added:{owner.pk}:{stamp}",
                title=f"{count} document{'s' if count != 1 else ''} added to your account",
                lines=[f"Added by {actor.display_name if actor else 'an import'} ({via})."],
-               facts=[("Folder", where)], items=[d.title for d in items],
+               facts=[("Folder", where)], items=[safe_title(d) for d in items],
                link=f"/folders/{items[0].folder_id}" if len(folders) == 1 else "/folders",
                context={"count": str(count), **({"document_id": str(items[0].id), "document_name": items[0].title} if count == 1 else {}),
                         **({"folder_id": str(items[0].folder_id)} if len(folders) == 1 else {})})
@@ -197,7 +207,7 @@ def documents_removed(*, actor, docs: list, permanent: bool) -> None:
             title = f"{n} document{'s' if n != 1 else ''} of yours archived"
             lines = [f"Archived by {who}. Archived documents are hidden, not deleted; the main administrator can restore them."]
         notify(owner, "document.archived", kind="archive", key=f"removed:{owner.pk}:{'purge' if permanent else 'archive'}:{stamp}",
-               title=title, lines=lines, items=[d.title for d in items], link="/notifications")
+               title=title, lines=lines, items=[safe_title(d) for d in items], link="/notifications")
 
 
 def import_finished(session) -> None:
@@ -223,7 +233,7 @@ def import_finished(session) -> None:
         notify(owner, "document.added", key=f"import-owner:{session.id}:{owner.pk}",
                title=f"{len(owned)} file{'s' if len(owned) != 1 else ''} imported to your account",
                lines=[f"Imported by {session.created_by.display_name}."], facts=[("Folder", where)],
-               items=[d.title for d in owned], link=f"/folders/{owned[0].folder_id}" if len(folders) == 1 else "/folders")
+               items=[safe_title(d) for d in owned], link=f"/folders/{owned[0].folder_id}" if len(folders) == 1 else "/folders")
 
 
 BACKUP_TITLES = {

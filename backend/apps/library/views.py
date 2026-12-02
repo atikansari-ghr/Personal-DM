@@ -82,12 +82,13 @@ def folders(request):
             return _err(str(exc))
         audit.record("folder.create", request=request, target=f)
         ctx._cache.clear()
-        ctx.folders[f.id] = P._FolderNode(f.id, f.parent_id, True, False, f.owner_id, f.name)
+        ctx.folders[f.id] = P._FolderNode(f.id, f.parent_id, True, False, f.owner_id, f.name, False)
         return Response(folder_json(ctx, f), status=201)
     include_archived = request.query_params.get("archived") == "1" and ctx.is_admin
     qs = Folder.objects.all() if include_archived else Folder.objects.filter(archived_at__isnull=True)
     qs = qs.select_related("owner", "suggested_type")
-    visible = ctx.folder_ids_with(P.VIEW) if not ctx.is_admin else set(qs.values_list("id", flat=True))
+    # the main administrator sees every folder too, except what lies below a protected folder that is locked here
+    visible = ctx.folder_ids_with(P.VIEW) & set(qs.values_list("id", flat=True))
     by_id = {f.id: f for f in qs}
     # include ancestors as path-only nodes so the tree renders
     needed = set()
@@ -231,7 +232,7 @@ def _permissions_view(request, target, is_folder):
         who = request.query_params.get("user")
         if who:
             u = get_object_or_404(User, pk=who)
-            uctx = P.AccessContext.build(u)
+            uctx = P.AccessContext.build(u, system=True)  # explains rules; protected-folder locks are per device
             data["effective_for"] = {
                 "user": user_mini(u),
                 "caps": P.names(uctx.folder_caps(target.id) if is_folder else uctx.doc_caps(target)),

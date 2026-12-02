@@ -92,7 +92,7 @@ def notification_action(request, pk):
     if action != "snooze" or n.event != "expiry.reminder" or not n.document_id:
         return _err("This action is not available for this notification.")
     doc = Document.objects.filter(pk=n.document_id, archived_at__isnull=True).first()
-    if doc is None or not P.AccessContext.build(request.user).can(doc, P.VIEW):
+    if doc is None or not P.context_for(request).can(doc, P.VIEW):
         return _err("Not found.", 404)
     try:
         days = max(1, min(int(request.data.get("days") or 7), 30))
