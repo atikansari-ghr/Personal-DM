@@ -24,7 +24,7 @@ export default function PasskeysCard() {
     const r = await api("me/passkeys", { body: { credential, name: name || "Passkey" } });
     if (r.recovery_codes) setCodes(r.recovery_codes);
     setName("");
-    toast(r.passwordless_turned_on ? "Passkey added — you can now use Sign in with Passkey on the sign-in page" : "Passkey added");
+    toast(r.passwordless_turned_on ? "Passkey added — you can now use Continue with Passkey on the sign-in page" : "Passkey added");
     data.reload();
     refresh();
   }, setReauth, toast);
@@ -32,7 +32,7 @@ export default function PasskeysCard() {
   const passwordless = (enabled: boolean) => withReauth(async () => { await api("me/passwordless", { body: { enabled } }); toast(enabled ? "Passwordless sign-in turned on" : "Passwordless sign-in turned off"); data.reload(); refresh(); }, setReauth, toast)();
   return (
     <div className="card">
-      <div className="row between"><div><h2>Passkeys <HelpTip text="A passkey is a key stored on your phone, computer, password manager or security key, unlocked with fingerprint, face or PIN. Depending on the administrator's policy it signs you in on its own (Sign in with Passkey on the sign-in page) or as the second step after your password." link="/help/passkeys" /></h2>
+      <div className="row between"><div><h2>Passkeys <HelpTip text="A passkey is a key stored on your phone, computer, password manager or security key, unlocked with fingerprint, face or PIN. Depending on the administrator's policy it signs you in on its own (the Passkey tab on the sign-in page) or as the second step after your password." link="/help/passkeys" /></h2>
         <p className="small muted">Works with iPhone/iPad, Android, Windows Hello, macOS, password managers and security keys. Bound to {d.rp_id}.</p></div>
         <span className={`badge ${d.passkeys.length ? "ok" : "soon"}`}>{d.passkeys.length ? `${d.passkeys.length} registered` : "None"}</span></div>
       {d.passkeys.length > 0 && (
@@ -66,7 +66,7 @@ export default function PasskeysCard() {
       {d.passwordless_allowed && d.passkeys.length > 0 && (
         <label className="check" style={{ marginTop: ".6rem" }}>
           <input type="checkbox" checked={d.passwordless_enabled} onChange={(e) => passwordless(e.target.checked)} />
-          Use Sign in with Passkey without a password (passwordless). <span className="small muted">On by default after you add a passkey; your password keeps working.</span>
+          Sign in with a passkey alone, without a password (passwordless). <span className="small muted">On by default after you add a passkey; your password keeps working.</span>
         </label>
       )}
       {codes && (

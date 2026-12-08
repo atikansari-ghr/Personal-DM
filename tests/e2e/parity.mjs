@@ -845,13 +845,30 @@ await step("AT-196 Sign in with Passkey on the first sign-in screen", async () =
   const anon = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const lp = await anon.newPage();
   await lp.goto(BASE + "/login");
-  const btn = lp.locator("button:has-text('Sign in with Passkey')");
-  await btn.waitFor();
-  expect(await btn.isEnabled(), "passkey button enabled on a secure origin");
+  // a browser that never used a passkey opens on the Password tab, with passkey autofill on the username field
+  await lp.waitForSelector("[role=tab]#tab-password[aria-selected=true]");
   expect((await lp.getAttribute("#username", "autocomplete")).includes("webauthn"), "passkey autofill hint on the username field");
   expect(await lp.locator("#password").isVisible(), "password sign-in stays available");
+  // the Password | Passkey switch
+  await lp.click("[role=tab]#tab-passkey");
+  const btn = lp.locator("button:has-text('Continue with Passkey')");
+  await btn.waitFor();
+  expect(await btn.isEnabled(), "passkey button enabled on a secure origin");
+  await lp.waitForTimeout(400); // the pill finishes sliding
   await snap(lp, { path: `${SHOTS}/login-passkey.png` });
+  await lp.click("[role=tab]#tab-password");
+  await lp.waitForSelector("#username");
   await anon.close();
+  // a device that used a passkey before opens on the Passkey tab
+  const known = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await known.addInitScript(() => localStorage.setItem("pd-passkey-id", "c2FtcGxlLXBhc3NrZXk"));
+  const kp = await known.newPage();
+  await kp.goto(BASE + "/login");
+  await kp.waitForSelector("[role=tab]#tab-passkey[aria-selected=true]");
+  expect(await kp.locator("button:has-text('Continue with Passkey')").isVisible(), "Passkey tab opens first");
+  const o = await kp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(o <= 1, `phone: overflow ${o}`);
+  await known.close();
 });
 
 await step("AT-200/201 administrator resets a password: temporary password shown once", async () => {

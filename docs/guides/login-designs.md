@@ -84,7 +84,7 @@ The **Live sign-in preview** and **Preview Sign-in Page** show the real sign-in 
 - the wallpaper crop and focal point;
 - the logo;
 - the panel colours, fields and primary button;
-- **Sign in with Passkey**, and Google or authentik when they are enabled.
+- the **Password | Passkey** switch (**Continue with Passkey**), and Google or authentik when they are enabled.
 
 Previewing or editing a design that is not active never changes the sign-in page.
 

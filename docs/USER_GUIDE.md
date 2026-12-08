@@ -19,7 +19,7 @@ accounts added in the optional setup step for the screenshots; the app never cre
    after you linked your account (see [your account](#account)). Signing in with your username and password always
    stays available, also when authentik is down. Two-step verification you turned on is still asked afterwards.
 
-![Sign-in page with Sign in with Passkey (synthetic data)](images/screenshots/login-passkey.png)
+![Sign-in card with the Password | Passkey switch (synthetic data)](images/screenshots/login-passkey.png)
 
 **First sign-in, or a temporary password from your administrator:** sign in with the temporary password the
 administrator gave you (in person or another safe channel; it is never emailed). You are asked to choose your own

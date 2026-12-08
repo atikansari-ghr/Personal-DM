@@ -1262,3 +1262,41 @@ code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .app-lock-box p { margin: 0; }
 .app-lock-box .alert { width: 100%; text-align: start; }
 .protected-panel > .btn, .app-lock-box > .btn.primary { width: 100%; max-width: 340px; justify-content: center; }
+
+/* ---- sign-in card (Change Set AD): header bar, Password | Passkey switch with a sliding pill, filled fields */
+.auth-form .lx-card { width: 100%; max-width: 420px; }
+.lx-card { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(15, 40, 25, .12); overflow: hidden; }
+.lx-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 3.2rem; border-bottom: 1px solid var(--line); }
+.lx-head h1 { font-size: 1.05rem; margin: 0; font-weight: 650; text-align: center; }
+.lx-back { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 0; background: var(--brand-softer); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.lx-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.lx-body .alert { margin: 0; }
+.lx-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--input-bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.lx-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.lx-tabs[data-tab="passkey"] .lx-pill { transform: translateX(100%); }
+.lx-tab { position: relative; z-index: 1; border: 0; background: none; padding: 8px 6px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; justify-content: center; cursor: pointer; border-radius: 9px; }
+.lx-tab[aria-selected="true"] { color: var(--brand); }
+.lx-panel { display: flex; flex-direction: column; gap: 12px; }
+/* the panel fades in only when the person switches tabs: on load the form is there at once (full contrast) */
+.lx-switched .lx-panel { animation: lx-in .25s ease; }
+@keyframes lx-in { from { opacity: 0; transform: translateY(4px); } }
+.lx-field { position: relative; }
+.lx-field input { height: 46px; border-color: transparent; background: var(--input-bg); border-radius: 11px; }
+.lx-field input:focus { background: var(--input-bg-focus, var(--input-bg)); }
+.lx-field input[type="password"], .lx-field input#password { padding-right: 3rem; }
+.lx-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.lx-row a, .lx-note a { color: var(--brand); font-weight: 600; }
+.lx-row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; font-size: .9rem; }
+.lx-wide { width: 100%; justify-content: center; }
+.lx-body .auth-or { margin: 0; }
+.lx-note { color: var(--ink-soft); font-size: .82rem; text-align: center; margin: 0; }
+.lx-center { text-align: center; color: var(--muted); font-size: .92rem; margin: 0; }
+.lx-tile { width: 72px; height: 72px; border-radius: 18px; background: var(--brand-softer); border: 1px solid var(--line); color: var(--brand); display: flex; align-items: center; justify-content: center; margin: 6px auto 0; }
+.lx-spin { position: relative; width: 86px; height: 86px; margin: 14px auto 4px; display: flex; align-items: center; justify-content: center; color: var(--brand); }
+.lx-spin::before, .lx-spin::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 3px solid var(--brand-softer); }
+.lx-spin::after { border-color: transparent; border-top-color: var(--brand); border-right-color: var(--brand); animation: lx-spin 1s linear infinite; }
+@keyframes lx-spin { to { transform: rotate(360deg); } }
+.lx-ok { width: 86px; height: 86px; margin: 14px auto 4px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px var(--brand-softer); animation: lx-pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes lx-pop { from { transform: scale(.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lx-pill, .lx-panel, .lx-ok { transition: none; animation: none; } .lx-spin::after { animation-duration: 3s; } }
+@media (max-width: 760px) { .lx-body { padding: 18px 16px 18px; } }

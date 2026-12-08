@@ -53,7 +53,7 @@ await step("first-run setup: Main Administrator, then optional family members", 
 });
 
 await step("login page and sign in as the administrator", async () => {
-  await page.waitForSelector("text=Welcome back");
+  await page.waitForSelector(".lx-card h1:has-text('Sign in')");
   await page.fill("#username", "admin");
   await page.fill("#password", PW);
   await page.screenshot({ path: `${SHOTS}/04-login.png` });
