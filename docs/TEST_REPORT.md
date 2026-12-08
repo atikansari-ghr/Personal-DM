@@ -74,6 +74,21 @@ inside the card instead of fitting it). The layout audit did not look inside car
 | Same after the fix (fresh database; flow, accessibility, parity, layout: 29 screens × 7 viewports, 6 zoom levels and 4 installed-app devices, plus the Share dialog and phone menu) | **35 PASS, 0 FAIL**; no serious or critical accessibility violations. Two check refinements on the way (not layout changes): items in the self-scrolling sidebar are judged by the sidebar's scroll end, and the dialog is measured after its 140 ms pop-in animation |
 | Not covered | Chromium in this container cannot switch real `display-mode` media queries, so the app's own standalone detection is stubbed; not run on a physical iPhone/Android device |
 
+## Follow-up: sign-in card with a Password | Passkey switch {#signin-card}
+
+The sign-in page restyled after the reference design the owner supplied (card with header bar, segmented Password |
+Passkey switch with a sliding pill, filled fields, *Signing in* step with a spinning ring and Cancel, success check),
+keeping the theme colours, sign-in designs and wallpaper; mock approved before the change. Passkey opens first on a
+device that used or created a passkey before.
+
+| Check | Result |
+|---|---|
+| `parity.mjs` AT-196 (switch, Continue with Passkey, Passkey first on a known device, phone without overflow) and AT-128/130 (every design keeps every sign-in method, desktop and phone) | PASS |
+| `a11y.mjs` (login page in all six themes and every audited screen) | first run: 5 *serious* colour-contrast findings on the card's note text and the *Forgot password?* link (4.17:1); fixed; second run: **no serious or critical violations** |
+| `protected.mjs` after the restyle | 9 PASS, 0 FAIL |
+| `tsc`, `vitest` (17), `vite build`, `check_docs`, settings reference | clean |
+| `flow.mjs` | the two OCR steps that time out in this container (as on `main`), everything else PASS |
+
 ## Change set AC: Face ID / fingerprint, protected folders, app lock, sealed offline copies {#change-set-ac}
 
 Acceptance tests **AT-501…AT-512** (this change set had no prompt numbering). Per-scenario status:
