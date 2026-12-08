@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError, safeNext } from "../api";
 import { Icon } from "../components/ui";
 import { useSession } from "../session";
-import { conditionalMediationAvailable, getPasskey, passkeyErrorMessage, passkeysSupported } from "../webauthn";
+import { biometricLabel, conditionalMediationAvailable, devicePasskey, getPasskey, passkeyErrorMessage, passkeysSupported } from "../webauthn";
 import PasskeysCard from "../components/Passkeys";
 import LoginArt from "../components/LoginArt";
 import { Reauth } from "../components/Reauth";
@@ -57,7 +57,7 @@ export function SignInPanelPreview({ b, compact }: { b: LoginBranding; compact?:
       <span className="ff-label">Password</span><div className="ff-input" />
       <div className="btnlike">Sign in</div>
       <span className="ff-or">or</span>
-      {session?.passkeys_enabled !== false && <div className="ff-input ff-passkey">Sign in with Passkey</div>}
+      {session?.passkeys_enabled !== false && <div className="ff-input ff-passkey">Continue with Passkey</div>}
       {session?.google_enabled && <div className="ff-input">Sign in with Google</div>}
       {session?.authentik?.enabled && <div className="ff-input">{session.authentik.label || "Sign in with authentik"}</div>}
       <span className="ff-foot">{b.title}</span>
@@ -121,11 +121,32 @@ export function AuthentikLogo() {
   );
 }
 
+/** The sign-in card: a header bar (optional back arrow) and a body (Change Set AD; style of the reference design). */
+export function AuthCard({ title, onBack, backLabel = "Back", children }: { title: string; onBack?: () => void; backLabel?: string; children: ReactNode }) {
+  return (
+    <div className="lx-card">
+      <div className="lx-head">
+        {onBack && <button type="button" className="lx-back" aria-label={backLabel} onClick={onBack}><Icon name="left" size={16} /></button>}
+        <h1>{title}</h1>
+      </div>
+      <div className="lx-body">{children}</div>
+    </div>
+  );
+}
+
+type LoginTab = "passkey" | "password";
+type Phase = "form" | "signing" | "success";
+
 export function Login() {
   const { session, refresh } = useSession();
   const nav = useNavigate();
   const [params] = useSearchParams();
   const [step, setStep] = useState<"password" | "totp">(params.get("step") === "totp" || session?.pending_2fa ? "totp" : "password");
+  const canPasskey = passkeysSupported();
+  const passwordless = !!session?.passwordless_enabled;
+  // Passkey first on a device that already has one (it used or created a passkey here); otherwise Password
+  const [tab, setTab] = useState<LoginTab>(passwordless && canPasskey && devicePasskey() ? "passkey" : "password");
+  const [phase, setPhase] = useState<Phase>("form");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -135,52 +156,56 @@ export function Login() {
   const [error, setError] = useState(GOOGLE_ERRORS[params.get("error") || ""] || "");
   const [busy, setBusy] = useState(false);
   const [methods, setMethods] = useState<string[]>(session?.pending_methods || ["totp", "recovery"]);
-  const canPasskey = passkeysSupported();
-  const passwordless = !!session?.passwordless_enabled;
   const autofill = useRef<AbortController | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  const showTabs = passwordless && step === "password";
+  const activeTab: LoginTab = showTabs ? tab : "password";
 
   const stopAutofill = () => { autofill.current?.abort(); autofill.current = null; };
   // Passkey autofill: the browser lists saved passkeys under the username field (conditional mediation). Picking one
-  // signs in without a password; the explicit button below does the same for browsers without autofill.
+  // signs in without a password; the Passkey tab does the same for browsers without autofill.
   const startAutofill = async () => {
-    if (!passwordless || !canPasskey || step !== "password" || !(await conditionalMediationAvailable())) return;
+    if (!passwordless || !canPasskey || step !== "password" || activeTab !== "password" || !(await conditionalMediationAvailable())) return;
     stopAutofill();
     const ctrl = new AbortController();
     autofill.current = ctrl;
     try {
       const options = await api("auth/passkey/options", { body: { purpose: "passwordless" } });
       const credential = await getPasskey(options, { mediation: "conditional", signal: ctrl.signal });
-      setBusy(true);
+      setPhase("signing");
       await api("auth/passkey/verify", { body: { purpose: "passwordless", credential } });
       await done();
     } catch (err: any) {
       if (ctrl.signal.aborted || err?.name === "AbortError") return;
+      setPhase("form");
       setError(err instanceof ApiError ? err.message : passkeyErrorMessage(err));
-    } finally {
-      setBusy(false);
     }
   };
-  useEffect(() => { startAutofill(); return stopAutofill; }, [passwordless, step]);
+  useEffect(() => { startAutofill(); return stopAutofill; }, [passwordless, step, activeTab]);
 
   const passkey = async (purpose: "2fa" | "passwordless") => {
     stopAutofill();
-    setBusy(true);
     setError("");
+    setPhase("signing");
+    const ctrl = new AbortController();
+    pending.current = ctrl;
     try {
       const options = await api("auth/passkey/options", { body: { purpose } });
-      const credential = await getPasskey(options);
+      const credential = await getPasskey(options, { signal: ctrl.signal });
       await api("auth/passkey/verify", { body: { purpose, credential } });
       await done();
     } catch (err: any) {
-      setError(err instanceof ApiError ? err.message : passkeyErrorMessage(err));
-      if (purpose === "passwordless") startAutofill();
+      setPhase("form");
+      if (!ctrl.signal.aborted) setError(err instanceof ApiError ? err.message : passkeyErrorMessage(err));
     } finally {
-      setBusy(false);
+      pending.current = null;
     }
   };
+  const cancel = () => { pending.current?.abort(); setPhase("form"); };
 
   const done = async () => {
-    await refresh();
+    setPhase("success");
+    await Promise.all([refresh(), new Promise((r) => setTimeout(r, 650))]); // let the check mark show
     nav(safeNext(params.get("next")), { replace: true });
   };
   const submit = async (e: FormEvent) => {
@@ -207,94 +232,122 @@ export function Login() {
       setBusy(false);
     }
   };
+
+  if (phase === "success") return (
+    <AuthFrame><AuthCard title="Welcome back">
+      <div className="lx-ok" aria-hidden="true"><Icon name="check" size={40} /></div>
+      <p className="lx-center" role="status">Signed in — opening your documents…</p>
+    </AuthCard></AuthFrame>
+  );
+  if (phase === "signing") return (
+    <AuthFrame><AuthCard title="Signing in" onBack={cancel} backLabel="Cancel">
+      <div className="lx-spin" aria-hidden="true"><Icon name="key" size={30} /></div>
+      <p className="lx-center" role="status">Confirm with {biometricLabel()}…</p>
+      <button type="button" className="btn lx-wide" onClick={cancel}>Cancel</button>
+    </AuthCard></AuthFrame>
+  );
+  const others = (
+    <>
+      {session?.authentik?.enabled && (
+        <a className="btn authentik-btn lx-wide" href="/api/auth/authentik/start?mode=login">
+          {session.authentik.show_logo && <AuthentikLogo />}{session.authentik.label}
+        </a>
+      )}
+      {session?.google_enabled && <a className="btn lx-wide" href="/api/auth/google/start?mode=login">Sign in with Google</a>}
+    </>
+  );
+  const hasOthers = !!(session?.authentik?.enabled || session?.google_enabled);
   return (
     <AuthFrame>
-      <form onSubmit={submit} noValidate>
-        <h1 style={{ fontSize: "2.3rem" }}>{step === "password" ? "Welcome back" : "Verification"}</h1>
-        <p className="muted" style={{ marginBottom: "1.5rem" }}>
-          {step === "password" ? "Sign in to your family document library" : useRecovery ? "Enter one of your recovery codes." : methods.includes("totp") ? "Enter the 6-digit code from your authenticator app or password manager." : "Confirm with your passkey."}
-        </p>
-        {error && <div className="alert error" role="alert">{error}</div>}
-        {step === "password" ? (
-          <>
-            <div className="field">
-              <label htmlFor="username">Email or username</label>
-              <input id="username" type="text" autoComplete={passwordless && canPasskey ? "username webauthn" : "username"} autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} required />
+      {step === "password" ? (
+        <AuthCard title="Sign in">
+          {showTabs && (
+            <div className="lx-tabs" role="tablist" aria-label="How to sign in" data-tab={activeTab}>
+              <span className="lx-pill" aria-hidden="true" />
+              <button type="button" role="tab" id="tab-password" aria-controls="panel-password" aria-selected={activeTab === "password"} className="lx-tab" onClick={() => { setTab("password"); setError(""); }}>
+                <Icon name="mail" size={16} /> Password
+              </button>
+              <button type="button" role="tab" id="tab-passkey" aria-controls="panel-passkey" aria-selected={activeTab === "passkey"} className="lx-tab" onClick={() => { setTab("passkey"); setError(""); }}>
+                <Icon name="key" size={16} /> Passkey
+              </button>
             </div>
-            <div className="field">
-              <label htmlFor="password">Password</label>
-              <div style={{ position: "relative" }}>
-                <input id="password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                <button type="button" className="icon-btn" style={{ position: "absolute", right: 4, top: 3 }} aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)}>
-                  <Icon name="eye" />
-                </button>
+          )}
+          {error && <div className="alert error" role="alert">{error}</div>}
+          {activeTab === "passkey" ? (
+            <div className="lx-panel" role="tabpanel" id="panel-passkey" aria-labelledby="tab-passkey" key="passkey">
+              <div className="lx-tile" aria-hidden="true"><Icon name="fingerprint" size={36} /></div>
+              <p className="lx-center">Sign in quickly with a passkey —<br />Face ID, fingerprint or your device PIN.</p>
+              <button type="button" className="btn primary lx-wide" disabled={!canPasskey} onClick={() => passkey("passwordless")}>
+                <Icon name="key" /> Continue with Passkey
+              </button>
+              {!canPasskey && <p className="lx-note">Passkeys need the secure HTTPS address of this app.</p>}
+              {hasOthers && <><div className="auth-or" aria-hidden="true"><span>or</span></div>{others}</>}
+              <p className="lx-note">No password needed. Your passkey never leaves your device.</p>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="lx-panel" role={showTabs ? "tabpanel" : undefined} id="panel-password" aria-labelledby={showTabs ? "tab-password" : undefined} key="password">
+              <div className="lx-field">
+                <label htmlFor="username" className="sr-only">Email or username</label>
+                <input id="username" type="text" placeholder="Email or username" autoComplete={passwordless && canPasskey ? "username webauthn" : "username"} autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} required />
               </div>
-            </div>
-            <div className="row between field">
-              <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember me</label>
-              <Link to="/forgot-password">Forgot password?</Link>
-            </div>
-            <button className="btn primary" style={{ width: "100%" }} disabled={busy || !username || !password}>Sign in <Icon name="arrow" /></button>
-            {passwordless && (
-              <>
-                <div className="auth-or" aria-hidden="true"><span>or</span></div>
-                <button type="button" className="btn passkey-btn" style={{ width: "100%" }} disabled={busy || !canPasskey} onClick={() => passkey("passwordless")}>
-                  <Icon name="key" /> Sign in with Passkey
-                </button>
-                {!canPasskey && <p className="small muted" style={{ marginTop: ".3rem" }}>Passkeys need the secure HTTPS address of this app.</p>}
-              </>
-            )}
-            {session?.authentik?.enabled && (
-              <a className="btn authentik-btn" style={{ width: "100%", marginTop: "0.7rem" }} href="/api/auth/authentik/start?mode=login">
-                {session.authentik.show_logo && <AuthentikLogo />}{session.authentik.label}
-              </a>
-            )}
-            {session?.google_enabled && (
-              <a className="btn" style={{ width: "100%", marginTop: "0.7rem" }} href="/api/auth/google/start?mode=login">Sign in with Google</a>
-            )}
-            <p className="muted small" style={{ textAlign: "center", marginTop: "1rem" }}>{passwordless ? "A passkey signs you in on its own. After a password, two-step verification follows if it is set up." : "Two-step verification follows if it is set up."}</p>
-          </>
-        ) : (
-          <>
+              <div className="lx-field">
+                <label htmlFor="password" className="sr-only">Password</label>
+                <input id="password" type={show ? "text" : "password"} placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <button type="button" className="icon-btn lx-eye" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)}><Icon name="eye" /></button>
+              </div>
+              <div className="lx-row">
+                <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember me</label>
+                <Link to="/forgot-password">Forgot password?</Link>
+              </div>
+              <button className="btn primary lx-wide" disabled={busy || !username || !password}>Sign in <Icon name="arrow" /></button>
+              {hasOthers && <><div className="auth-or" aria-hidden="true"><span>or</span></div>{others}</>}
+              <p className="lx-note">Two-step verification follows if it is set up.</p>
+            </form>
+          )}
+        </AuthCard>
+      ) : (
+        <AuthCard title="Verification" onBack={() => { setStep("password"); setCode(""); setError(""); }} backLabel="Start over">
+          <p className="lx-center">{useRecovery ? "Enter one of your recovery codes." : methods.includes("totp") ? "Enter the 6-digit code from your authenticator app or password manager." : "Confirm with your passkey."}</p>
+          {error && <div className="alert error" role="alert">{error}</div>}
+          <form onSubmit={submit} noValidate className="lx-panel">
             {methods.includes("passkey") && !useRecovery && (
-              <button type="button" className="btn primary" style={{ width: "100%", marginBottom: "0.8rem" }} disabled={busy || !canPasskey} onClick={() => passkey("2fa")}><Icon name="lock" /> Use a passkey</button>
+              <button type="button" className="btn primary lx-wide" disabled={!canPasskey} onClick={() => passkey("2fa")}><Icon name="key" /> Use a passkey</button>
             )}
-            {methods.includes("passkey") && !canPasskey && <p className="small muted">Passkeys need the secure HTTPS address of this app.</p>}
+            {methods.includes("passkey") && !canPasskey && <p className="lx-note">Passkeys need the secure HTTPS address of this app.</p>}
             {(methods.includes("totp") || useRecovery) && (
               <>
-                <div className="field">
-                  <label htmlFor="code">{useRecovery ? "Recovery code" : "Authentication code"}</label>
-                  <input id="code" name={useRecovery ? "recovery-code" : "one-time-code"} type="text" inputMode={useRecovery ? "text" : "numeric"}
+                <div className="lx-field">
+                  <label htmlFor="code" className="sr-only">{useRecovery ? "Recovery code" : "Authentication code"}</label>
+                  <input id="code" name={useRecovery ? "recovery-code" : "one-time-code"} type="text" inputMode={useRecovery ? "text" : "numeric"} placeholder={useRecovery ? "Recovery code" : "Authentication code"}
                     autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} autoFocus={!methods.includes("passkey")} />
                 </div>
-                <button className="btn primary" style={{ width: "100%" }} disabled={busy || !code}>Verify</button>
+                <button className="btn primary lx-wide" disabled={busy || !code}>Verify</button>
               </>
             )}
-            <div className="row between" style={{ marginTop: "0.8rem" }}>
-              {(methods.includes("recovery") || methods.includes("totp")) && <button type="button" className="btn ghost small" onClick={() => { setUseRecovery(!useRecovery); setCode(""); }}>{useRecovery ? (methods.includes("totp") ? "Use authenticator code" : "Use a passkey") : "Use a recovery code"}</button>}
-              <button type="button" className="btn ghost small" onClick={() => { setStep("password"); setCode(""); }}>Start over</button>
-            </div>
-          </>
-        )}
-      </form>
+            {(methods.includes("recovery") || methods.includes("totp")) && <button type="button" className="btn ghost small" onClick={() => { setUseRecovery(!useRecovery); setCode(""); }}>{useRecovery ? (methods.includes("totp") ? "Use authenticator code" : "Use a passkey") : "Use a recovery code"}</button>}
+          </form>
+        </AuthCard>
+      )}
     </AuthFrame>
   );
 }
 
 export function ForgotPassword() {
+  const nav = useNavigate();
   const [ident, setIdent] = useState("");
   const [msg, setMsg] = useState("");
   return (
     <AuthFrame>
-      <form onSubmit={async (e) => { e.preventDefault(); const r = await api<{ message: string }>("auth/password/forgot", { body: { username: ident } }).catch((x) => ({ message: x.message })); setMsg(r.message); }}>
-        <h1>Reset password</h1>
-        <p className="muted">Enter your username or registered email address.</p>
+      <AuthCard title="Reset password" onBack={() => nav("/login")} backLabel="Back to sign in">
+      <form className="lx-panel" onSubmit={async (e) => { e.preventDefault(); const r = await api<{ message: string }>("auth/password/forgot", { body: { username: ident } }).catch((x) => ({ message: x.message })); setMsg(r.message); }}>
+        <p className="lx-center">Enter your username or registered email address.</p>
         {msg && <div className="alert ok" role="status">{msg}</div>}
-        <div className="field"><label htmlFor="ident">Username or email</label><input id="ident" type="text" value={ident} onChange={(e) => setIdent(e.target.value)} /></div>
-        <button className="btn primary" disabled={!ident}>Send reset link</button>
-        <p className="small muted" style={{ marginTop: "1rem" }}>No email on your account? Your family administrator can set a temporary password for you.</p>
-        <p><Link to="/login">Back to sign in</Link></p>
+        <div className="lx-field"><label htmlFor="ident" className="sr-only">Username or email</label><input id="ident" type="text" placeholder="Username or email" value={ident} onChange={(e) => setIdent(e.target.value)} /></div>
+        <button className="btn primary lx-wide" disabled={!ident}>Send reset link</button>
+        <p className="lx-note">No email on your account? Your family administrator can set a temporary password for you.</p>
+        <p className="lx-note"><Link to="/login">Back to sign in</Link></p>
       </form>
+      </AuthCard>
     </AuthFrame>
   );
 }
@@ -307,21 +360,22 @@ export function ResetPassword() {
   const [done, setDone] = useState(false);
   return (
     <AuthFrame>
-      <form onSubmit={async (e) => {
+      <AuthCard title="Choose a new password">
+      <form className="lx-panel" onSubmit={async (e) => {
         e.preventDefault();
         if (pw !== pw2) return setError("The passwords do not match.");
         try { await api("auth/password/reset", { body: { token: params.get("token"), password: pw } }); setDone(true); } catch (x: any) { setError(x.message); }
       }}>
-        <h1>Choose a new password</h1>
         {error && <div className="alert error" role="alert">{error}</div>}
         {done ? <div className="alert ok">Password changed. <Link to="/login">Sign in</Link></div> : (
           <>
             <div className="field"><label htmlFor="pw">New password</label><input id="pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /><div className="hint">At least 10 characters; avoid common passwords.</div></div>
             <div className="field"><label htmlFor="pw2">Repeat password</label><input id="pw2" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></div>
-            <button className="btn primary" disabled={!pw}>Save password</button>
+            <button className="btn primary lx-wide" disabled={!pw}>Save password</button>
           </>
         )}
       </form>
+      </AuthCard>
     </AuthFrame>
   );
 }
@@ -340,7 +394,7 @@ export function ChangePassword({ forced }: { forced?: boolean }) {
       if (pw !== pw2) return setError("The new passwords do not match.");
       try { await api("auth/password/change", { body: { current_password: cur, new_password: pw } }); setOk(true); setCur(""); setPw(""); setPw2(""); await refresh(); } catch (x: any) { setError(x.message); }
     }}>
-      {forced && <><h1>Set your own password</h1><p className="muted">Your administrator gave you a temporary password. Choose a new one to continue.</p></>}
+      {forced && <p className="lx-center">Your administrator gave you a temporary password. Choose a new one to continue.</p>}
       {error && <div className="alert error" role="alert">{error}</div>}
       {ok && <div className="alert ok" role="status">Password changed. Other devices were signed out.</div>}
       <div className="field"><label htmlFor="cur">Current password</label><input id="cur" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></div>
@@ -349,7 +403,7 @@ export function ChangePassword({ forced }: { forced?: boolean }) {
       <button className="btn primary" disabled={!cur || !pw}>Change password</button>
     </form>
   );
-  return forced ? <AuthFrame>{body}</AuthFrame> : body;
+  return forced ? <AuthFrame><AuthCard title="Set your own password">{body}</AuthCard></AuthFrame> : body;
 }
 
 

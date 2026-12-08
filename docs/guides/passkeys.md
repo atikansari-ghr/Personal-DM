@@ -13,21 +13,27 @@ it and when it was used. Passkeys are standard (WebAuthn) and work with:
 
 There are two ways to use a passkey. The administrator chooses one for the whole installation with **Passkey sign-in
 mode** (see [policy](#policy)):
-- **Passwordless** (the default): the sign-in page offers **Sign in with Passkey** before any password. The passkey alone
+- **Passwordless** (the default): the sign-in card opens the **Passkey** tab (**Continue with Passkey**) before any password. The passkey alone
   signs you in after your device checks your fingerprint, face or PIN. Your password keeps working.
 - **Password + Passkey:** sign in with your password, then confirm with your passkey (instead of a 6-digit code).
 
 ## The sign-in screen {#sign-in-screen}
 
-![Sign-in page with Sign in with Passkey (synthetic data)](../images/screenshots/login-passkey.png)
+![Sign-in card with the Password | Passkey switch, Passkey selected (synthetic data)](../images/screenshots/login-passkey.png)
 
-The sign-in page shows, from top to bottom:
+The sign-in card has a **Password | Passkey** switch at the top when passwordless sign-in is on:
 
-1. **Email or username** and **Password**, with the normal **Sign in** button.
-2. An "or" line, then **Sign in with Passkey**.
-3. **Sign in with authentik** and **Sign in with Google**, only when the administrator has turned them on.
+1. **Passkey**: a fingerprint tile and **Continue with Passkey**. A *Signing in* step follows while your phone or
+   computer asks for Face ID, fingerprint or your PIN (**Cancel** or the back arrow returns), then a green check and
+   the app opens. A device that has used or created a passkey before opens on this tab.
+2. **Password**: **Email or username** and **Password**, **Remember me**, **Forgot password?** and **Sign in**. A
+   browser that has never used a passkey here opens on this tab.
+3. **Sign in with authentik** and **Sign in with Google** on both tabs, only when the administrator has turned them on.
 
-**Sign in with Passkey** does not need your username: the browser lists the passkeys it has for this site and you
+With passkeys only as the second step (Password + Passkey), the card shows the password form without the switch, and
+the second step (*Verification*) uses the same card with a back arrow to start over.
+
+**Continue with Passkey** does not need your username: the browser lists the passkeys it has for this site and you
 pick yours. Where the browser supports it, your saved passkeys are also offered in the autofill list of the username
 field (the field is marked `autocomplete="username webauthn"`), so one tap signs you in.
 
@@ -58,7 +64,7 @@ passkeys.
 
 In passwordless mode, adding a passkey that can sign you in on its own (a *discoverable* passkey, which most phones,
 computers and password managers create) **turns on passwordless sign-in for your account automatically**. The message
-"Passkey added — you can now use Sign in with Passkey on the sign-in page" confirms it.
+"Passkey added — you can now use Continue with Passkey on the sign-in page" confirms it.
 
 ### Several passkeys {#multiple}
 
@@ -73,7 +79,7 @@ records the method as `password+passkey`.
 
 ## Passwordless sign-in {#passwordless}
 
-Passwordless is the default **Passkey sign-in mode**. Click **Sign in with Passkey** (or pick your passkey from the
+Passwordless is the default **Passkey sign-in mode**. Choose the **Passkey** tab and **Continue with Passkey** (or pick your passkey from the
 username autofill list) and confirm with your fingerprint, face or PIN. That is all.
 
 How it is protected:
@@ -83,7 +89,7 @@ How it is protected:
 - The browser's origin and the relying party ID must match the app's HTTPS address (see [below](#rp-id)).
 - Your password keeps working, and so do recovery codes.
 
-**Opting out:** under **My account → Password & security → Passkeys**, untick **Use Sign in with Passkey without a
+**Opting out:** under **My account → Password & security → Passkeys**, untick **Sign in with a passkey alone, without a
 password**. Your passkeys are then only used as the second step after your password. Turning it on again needs a
 recent confirmation. Both are audited and notified.
 
@@ -102,7 +108,7 @@ The upgrade to Change Set P replaces the older on/off setting *Allow passwordles
 | Never changed (default) | **Passwordless** |
 
 In passwordless mode the migration also turns passwordless sign-in on for every account that already has a
-discoverable passkey, so those people see **Sign in with Passkey** work straight away. Everyone else keeps signing in
+discoverable passkey, so those people see **Continue with Passkey** work straight away. Everyone else keeps signing in
 as before. Before this change passkeys were only offered after the password because passwordless was off by default
 and also needed a per-person opt-in.
 
@@ -115,7 +121,7 @@ and also needed a per-person opt-in.
 |---|---|
 | Allow authenticator apps (TOTP) | Off = no *new* set-ups; existing users keep theirs so nobody is locked out. |
 | Allow passkeys | Off = no *new* passkeys; existing passkeys keep working until removed. |
-| Passkey sign-in mode | **Passwordless** (default): Sign in with Passkey on the first screen, passkey alone signs in. **Password + Passkey**: passkeys only after the password. Replaces *Allow passwordless passkey sign-in*. |
+| Passkey sign-in mode | **Passwordless** (default): the Passkey tab on the first screen, passkey alone signs in. **Password + Passkey**: passkeys only after the password. Replaces *Allow passwordless passkey sign-in*. |
 | Require two-step verification | None / administrators / everyone. People without one sign in with their password and are then guided to set up a passkey or authenticator app. They are not locked out. The last second step cannot be removed while required. |
 | Re-confirmation window | Minutes after confirming it's you during which sensitive changes are allowed (default 10). |
 
@@ -137,7 +143,7 @@ a passkey on that device. Signing in, *Confirm it's you*, [protected folders](pr
 **Several passkeys for the same account** (for example one in Apple Passwords / iCloud Keychain and one in Bitwarden
 or 1Password): each device remembers the passkey it used last and asks for that one only, so the phone goes straight
 to Face ID instead of asking *"Choose how you'd like to sign in"*. The first time, iOS may still show the list — pick
-the passkey you want; from then on it is used directly. The **Sign in with Passkey** button on the sign-in page always
+the passkey you want; from then on it is used directly. The **Passkey** tab on the sign-in page always
 lists every passkey, because a shared family tablet has several people. To stop the question everywhere, keep one
 passkey per device (remove the other in **My account → Security → Passkeys**) or turn off the other password manager
 as a passkey provider (iPhone: **Settings → General → AutoFill & Passwords**).
@@ -173,10 +179,10 @@ Changing your password requires the current password. All of these changes are r
 
 | Problem | What to do |
 |---|---|
-| **Sign in with Passkey** is greyed out ("Passkeys need the secure HTTPS address of this app") | You opened `http://<ip>:8000` or another plain-http address. Open the `https://` address in `PD_PUBLIC_ORIGIN` |
+| **Continue with Passkey** is greyed out ("Passkeys need the secure HTTPS address of this app") | You opened `http://<ip>:8000` or another plain-http address. Open the `https://` address in `PD_PUBLIC_ORIGIN` |
 | The browser says no passkey is available | The passkey was created for another address (relying party ID), or it is not discoverable. Sign in with your password, add a new passkey on this address |
 | "The passkey could not be verified" | The address in the browser differs from `PD_PUBLIC_ORIGIN` (origin check), or the proxy changes the Host header. Ask the administrator to check the server address settings |
-| Passkey works only after the password | The mode is **Password + Passkey**, or you turned off *Use Sign in with Passkey without a password*, or your passkey is not discoverable (add a new one) |
+| Passkey works only after the password | The mode is **Password + Passkey**, or you turned off *Sign in with a passkey alone, without a password*, or your passkey is not discoverable (add a new one) |
 | Passkeys not offered in the username autofill list | Not every browser supports passkey autofill; use the **Sign in with Passkey** button |
 
 ## Lost passkey and recovery {#recovery}

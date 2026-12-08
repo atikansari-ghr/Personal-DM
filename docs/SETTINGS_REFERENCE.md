@@ -817,7 +817,7 @@ People may register passkeys (phone, computer, password manager or security key)
 
 ### Passkey sign-in mode (`auth.passkey_mode`)
 
-Passwordless: the sign-in page offers Sign in with Passkey before any password, and a passkey (verified with fingerprint, face or PIN) signs the person in on its own. Password + Passkey: passkeys are only used as the second step after the password.
+Passwordless: the sign-in page opens on a Passkey tab (Continue with Passkey) before any password, and a passkey (verified with fingerprint, face or PIN) signs the person in on its own. Password + Passkey: passkeys are only used as the second step after the password.
 
 - **Default:** `'passwordless'`
 - **Allowed values:** passwordless, mfa
