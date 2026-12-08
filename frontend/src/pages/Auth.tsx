@@ -122,9 +122,9 @@ export function AuthentikLogo() {
 }
 
 /** The sign-in card: a header bar (optional back arrow) and a body (Change Set AD; style of the reference design). */
-export function AuthCard({ title, onBack, backLabel = "Back", children }: { title: string; onBack?: () => void; backLabel?: string; children: ReactNode }) {
+export function AuthCard({ title, onBack, backLabel = "Back", className = "", children }: { title: string; onBack?: () => void; backLabel?: string; className?: string; children: ReactNode }) {
   return (
-    <div className="lx-card">
+    <div className={`lx-card ${className}`}>
       <div className="lx-head">
         {onBack && <button type="button" className="lx-back" aria-label={backLabel} onClick={onBack}><Icon name="left" size={16} /></button>}
         <h1>{title}</h1>
@@ -147,6 +147,7 @@ export function Login() {
   // Passkey first on a device that already has one (it used or created a passkey here); otherwise Password
   const [tab, setTab] = useState<LoginTab>(passwordless && canPasskey && devicePasskey() ? "passkey" : "password");
   const [phase, setPhase] = useState<Phase>("form");
+  const [switched, setSwitched] = useState(false); // fade the panel only after a tab switch
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -260,14 +261,14 @@ export function Login() {
   return (
     <AuthFrame>
       {step === "password" ? (
-        <AuthCard title="Sign in">
+        <AuthCard title="Sign in" className={switched ? "lx-switched" : ""}>
           {showTabs && (
             <div className="lx-tabs" role="tablist" aria-label="How to sign in" data-tab={activeTab}>
               <span className="lx-pill" aria-hidden="true" />
-              <button type="button" role="tab" id="tab-password" aria-controls="panel-password" aria-selected={activeTab === "password"} className="lx-tab" onClick={() => { setTab("password"); setError(""); }}>
+              <button type="button" role="tab" id="tab-password" aria-controls="panel-password" aria-selected={activeTab === "password"} className="lx-tab" onClick={() => { setTab("password"); setSwitched(true); setError(""); }}>
                 <Icon name="mail" size={16} /> Password
               </button>
-              <button type="button" role="tab" id="tab-passkey" aria-controls="panel-passkey" aria-selected={activeTab === "passkey"} className="lx-tab" onClick={() => { setTab("passkey"); setError(""); }}>
+              <button type="button" role="tab" id="tab-passkey" aria-controls="panel-passkey" aria-selected={activeTab === "passkey"} className="lx-tab" onClick={() => { setTab("passkey"); setSwitched(true); setError(""); }}>
                 <Icon name="key" size={16} /> Passkey
               </button>
             </div>

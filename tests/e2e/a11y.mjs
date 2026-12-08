@@ -54,7 +54,9 @@ async function audit(page, name) {
   for (const v of res.violations) {
     const serious = ["serious", "critical"].includes(v.impact);
     if (serious) blocking++;
-    results.push({ page: name, impact: v.impact, id: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) });
+    results.push({ page: name, impact: v.impact, id: v.id, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+      // measured values (e.g. foreground/background colours and ratio for colour contrast), so a finding can be traced
+      details: v.nodes.slice(0, 3).map((n) => (n.any[0] || n.all[0] || n.none[0])?.message || "") });
   }
   return res.violations.length;
 }
@@ -152,6 +154,9 @@ for (const theme of THEMES) {
 await browser.close();
 // restore default theme for the account
 fs.writeFileSync(process.env.A11Y_REPORT || "docs/a11y-report.json", JSON.stringify({ blocking, results }, null, 1));
-for (const r of results) console.log(`${["serious", "critical"].includes(r.impact) ? "FAIL" : "info"} [${r.impact}] ${r.page}: ${r.id} — ${r.help} ${r.nodes.join(" | ")}`);
+for (const r of results) {
+  console.log(`${["serious", "critical"].includes(r.impact) ? "FAIL" : "info"} [${r.impact}] ${r.page}: ${r.id} — ${r.help} ${r.nodes.join(" | ")}`);
+  for (const d of r.details || []) if (d) console.log(`      ${d}`);
+}
 console.log(blocking ? `${blocking} blocking accessibility violation(s)` : "No serious or critical accessibility violations");
 process.exit(blocking ? 1 : 0);

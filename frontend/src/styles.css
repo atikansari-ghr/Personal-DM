@@ -1276,7 +1276,9 @@ code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lx-tabs[data-tab="passkey"] .lx-pill { transform: translateX(100%); }
 .lx-tab { position: relative; z-index: 1; border: 0; background: none; padding: 8px 6px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; justify-content: center; cursor: pointer; border-radius: 9px; }
 .lx-tab[aria-selected="true"] { color: var(--brand); }
-.lx-panel { display: flex; flex-direction: column; gap: 12px; animation: lx-in .25s ease; }
+.lx-panel { display: flex; flex-direction: column; gap: 12px; }
+/* the panel fades in only when the person switches tabs: on load the form is there at once (full contrast) */
+.lx-switched .lx-panel { animation: lx-in .25s ease; }
 @keyframes lx-in { from { opacity: 0; transform: translateY(4px); } }
 .lx-field { position: relative; }
 .lx-field input { height: 46px; border-color: transparent; background: var(--input-bg); border-radius: 11px; }
