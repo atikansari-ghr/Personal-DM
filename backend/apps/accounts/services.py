@@ -24,7 +24,7 @@ class AccountError(Exception):
 
 # Relationship suggestions offered by the setup wizard and the add-member form. They are labels only: nothing is
 # created from them. A fresh installation has exactly one account (the main administrator) until the administrator
-# adds family members, during setup or later in Settings -> Family & access.
+# adds family members, during setup or later in Admin Settings -> Family & Users.
 RELATIONSHIP_SUGGESTIONS = ["Father", "Mother", "Mom", "Dad", "Spouse", "Son", "Daughter", "Parent", "Grandparent",
                             "Sibling", "Relative", "Other"]
 # Older setup clients sent fixed slots; their labels are kept so such payloads still work.

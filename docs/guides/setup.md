@@ -23,11 +23,11 @@ The next step, **Add family members (optional)**, lets you add zero, one or many
 - **Remove** deletes a row before it is saved. **Skip for now** continues without members.
 - Members must change their temporary password at first sign-in.
 
-You can always add people later in **Settings → Family & access → Add member**. Rerunning setup is refused once it has completed, so accounts are never duplicated. Names, usernames and emails can be edited later without breaking anything, because every account has a permanent internal ID.
+You can always add people later in **Admin Settings → Family & Users → Add member**. Rerunning setup is refused once it has completed, so accounts are never duplicated. Names, usernames and emails can be edited later without breaking anything, because every account has a permanent internal ID.
 
 ### Upgrading an installation created by an earlier release {#six-accounts}
 
-Earlier releases created six default family accounts during setup. Upgrading **keeps every existing account, folder and document**; nothing is deleted or renamed. Accounts you no longer need can be deactivated in Settings → Family & access. Deactivating or removing a person never silently deletes their documents: the documents stay in their library, where the administrator can move them.
+Earlier releases created six default family accounts during setup. Upgrading **keeps every existing account, folder and document**; nothing is deleted or renamed. Accounts you no longer need can be deactivated in Admin Settings → Family & Users. Deactivating or removing a person never silently deletes their documents: the documents stay in their library, where the administrator can move them.
 
 ### Names in screenshots {#demo-names}
 

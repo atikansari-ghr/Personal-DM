@@ -3,7 +3,7 @@ import { api, formatBytes, formatDateTime } from "../../api";
 import { ENGINE_LABEL, PROFILE_LABEL } from "../../components/OcrPanel";
 import { Confirm, HelpTip, Icon, Modal, Skeleton, useToast } from "../../components/ui";
 
-/** Settings → OCR & processing (Change Set Q): engine health, Existing OCR Data (inventory, bulk, orphans) and
+/** Admin Settings → Documents & OCR → OCR & processing (Change Set Q): engine health, Existing OCR Data (inventory, bulk, orphans) and
  *  Test OCR / Compare Engines. Administrator only; every action is also enforced by the server. */
 
 interface Profile { key: string; label: string; offered: boolean; paddle_models: string[]; paddle_installed: boolean; tesseract_languages: string[] }

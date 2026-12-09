@@ -51,7 +51,7 @@ class Command(BaseCommand):
             sink.status(name, state, detail)
 
     def run_checks(self, sink):
-        """Every diagnostic, written to ``sink``. Shared by the CLI and Settings → System → Maintenance & Operations →
+        """Every diagnostic, written to ``sink``. Shared by the CLI and Admin Settings → System → Maintenance & Operations →
         Doctor (apps/ops/diagnostics.py), so both always run the same checks. Read-only: only the ClamAV self-test
         writes temporary files, and removes them."""
         self._sink = sink
@@ -179,7 +179,7 @@ class Command(BaseCommand):
         if gst["installed"]:
             age = (date.today() - date.fromisoformat(gst["build_date"])).days if gst["build_date"] else None
             if age is not None and age > 45:
-                warn("GeoIP database age", f"{age} days old; update it (Settings → Security & access)")
+                warn("GeoIP database age", f"{age} days old; update it (Admin Settings → Security & Access → Security → Access policy)")
             else:
                 report("GeoIP database", True, f"{gst['database_type']} from {gst['build_date']}")
         if gst["last_error"]:
@@ -208,13 +208,13 @@ class Command(BaseCommand):
         self._section("AI providers")
         info("AI mode", ai_service.MODE_LABELS[ai_service.mode()] + ("" if config.get("ai.enabled") else " (AI features switched off)"))
         if not config.get("ai.enabled") or ai_service.mode() == "ocr_only":
-            self._status("AI providers", "NOT CONFIGURED", "AI is switched off (Settings → AI); nothing to check")
+            self._status("AI providers", "NOT CONFIGURED", "AI is switched off (Admin Settings → Documents & OCR → AI); nothing to check")
         if config.get("ai.enabled") and ai_service.mode() != "ocr_only":
             from apps.ai.models import AIJob, AIProfile
             from apps.ai.providers import AIError, provider_for
 
             p = ai_service.default_profile()
-            report("AI default profile", p is not None, p.name if p else "Settings → AI → Add AI profile")
+            report("AI default profile", p is not None, p.name if p else "Admin Settings → Documents & OCR → AI → Add AI profile")
             if p is not None:
                 caps = ai_service.profile_capabilities(p)
                 info("AI default profile details",
@@ -259,7 +259,7 @@ class Command(BaseCommand):
                 warn("AI Cloud profile", f"profile '{x.name}' sends permitted document content to a cloud service")
             failed = AIJob.objects.filter(status="failed", created_at__gte=timezone.now() - timedelta(days=1)).count()
             if failed:
-                warn("AI jobs", f"{failed} failed in the last 24 hours (Settings → AI → AI jobs)")
+                warn("AI jobs", f"{failed} failed in the last 24 hours (Admin Settings → Documents & OCR → AI → AI jobs)")
 
     def _ocr_checks(self, report, warn, info):
         """Change Set Q: PaddleOCR / PP-OCRv5 — versions, models, a real inference self-test, queue and storage."""
@@ -268,7 +268,7 @@ class Command(BaseCommand):
         from apps.library import ocr_admin, ocr_engines
 
         if not config.get("processing.ocr_enabled"):
-            info("OCR", "turned off in Settings → OCR & processing")
+            info("OCR", "turned off in Admin Settings → Documents & OCR → OCR & processing")
             self._status("OCR engines", "NOT CONFIGURED", "OCR is switched off")
             return
         order = ocr_engines.engine_order()
@@ -317,7 +317,7 @@ class Command(BaseCommand):
         orphans = ocr_admin.orphan_analysis(summary=True)
         info("OCR data stored", f"{usage['total'] // 1024} KB (text, blocks, searchable copies, AI chunks)")
         if orphans["count"]:
-            warn("Orphaned OCR data", f"{orphans['count']} item(s), {orphans['bytes'] // 1024} KB — Settings → OCR & processing → "
+            warn("Orphaned OCR data", f"{orphans['count']} item(s), {orphans['bytes'] // 1024} KB — Admin Settings → Documents & OCR → OCR & processing → "
                                       "Existing OCR Data → Analyze / Clean")
 
     def _recovery_checks(self, report, warn, info):
@@ -379,7 +379,7 @@ class Command(BaseCommand):
         from apps.security import geoip
 
         report("GeoIP database available", geoip.db_path().exists(), str(geoip.db_path()) if geoip.db_path().exists() else
-               "not installed; locations show as approximate country only when available (Settings → Security → Access)")
+               "not installed; locations show as approximate country only when available (Admin Settings → Security & Access → Security → Access)")
         from apps.core.registry import BY_KEY
 
         if "security.map_provider" in BY_KEY:
@@ -422,11 +422,11 @@ class Command(BaseCommand):
             if stuck:
                 info("files waiting for an antivirus scan", str(stuck))
         else:
-            warn("antivirus scanning", "turned off in Settings → Security → Antivirus")
+            warn("antivirus scanning", "turned off in Admin Settings → Security & Access → Security → Antivirus")
             self._status("ClamAV scanner", "NOT CONFIGURED", "antivirus scanning is off")
         self._section("Antivirus & host")
         if host.installed():
-            info("host helper", "installed (Settings → Security can check updates, firewall and reboot)")
+            info("host helper", "installed (Admin Settings → Security & Access → Security can check updates, firewall and reboot)")
         else:
             warn("host helper", "not installed; run `sudo personaldocs repair`")
         if config.get("security.deployment") == "internet" and not settings.PUBLIC_ORIGIN.startswith("https://"):
@@ -446,4 +446,4 @@ class Command(BaseCommand):
         info("document types", f"{r['typed']} typed, {r['untyped']} untyped ({r['with_suggestions']} with a suggestion), "
                                f"{r['unmapped_values']} previous values to review")
         if Path("/run/reboot-required").exists():
-            warn("reboot required", "updated system packages need a reboot (Settings → Security → OS updates)")
+            warn("reboot required", "updated system packages need a reboot (Admin Settings → Security & Access → Security → OS updates)")

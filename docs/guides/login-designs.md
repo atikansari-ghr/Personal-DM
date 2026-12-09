@@ -2,7 +2,7 @@
 <!-- reviewed: 2026-10-15 -->
 # Sign-in page designs
 
-The sign-in page shows a light wallpaper on the left and the sign-in panel on the right. On phones the wallpaper becomes a short banner above the form, so signing in always comes first. The main administrator manages designs in **Settings → Overview & sign-in → Sign-in page design**. Signing in works exactly the same with every design: password, authenticator codes (TOTP), passkeys and linked Google sign-in are offered according to the authentication settings, never according to the design.
+The sign-in page shows a light wallpaper on the left and the sign-in panel on the right. On phones the wallpaper becomes a short banner above the form, so signing in always comes first. The main administrator manages designs in **Admin Settings → General → Overview & sign-in → Sign-in page design**. Signing in works exactly the same with every design: password, authenticator codes (TOTP), passkeys and linked Google sign-in are offered according to the authentication settings, never according to the design.
 
 ## Built-in designs {#presets}
 
@@ -35,7 +35,7 @@ Each custom design keeps its own:
 
 ### Create a design {#create}
 
-1. Open **Settings → Overview & sign-in → Sign-in page design**.
+1. Open **Admin Settings → General → Overview & sign-in → Sign-in page design**.
 2. Click **New design**, enter a name and choose the built-in artwork to start from.
 3. The editor opens: upload a wallpaper (see [Wallpaper and focal point](#wallpaper)), adjust the colours, and click
    **Save design**.
@@ -124,7 +124,7 @@ Under **Automatic Design Rotation**:
 5. Click **Save rotation**.
 
 The card shows the **Rotation Status**, **Rotation Mode**, **Current Design**, **Last Rotation**, **Next Rotation**
-and the installation timezone (**Settings → General**). All times are in that timezone.
+and the installation timezone (**Admin Settings → General**). All times are in that timezone.
 
 ### Schedule rules {#rotation-schedule}
 
@@ -159,7 +159,7 @@ In Random mode it says that the next design is chosen at the scheduled moment.
 
 - **Sign-in title** — default "Personal Documents Management System".
 - **Tagline** — a short line under the title; leave it empty to hide it.
-- **Logo** — the shared logo (Settings → Overview & sign-in, or the old **Upload logo** button), JPEG/PNG/WebP up to
+- **Logo** — the shared logo (Admin Settings → General → Overview & sign-in, or the old **Upload logo** button), JPEG/PNG/WebP up to
   2 MB, transparency kept. A design can have its own logo in **Edit**; without one, the shared logo or the standard
   shield icon is shown.
 

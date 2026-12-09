@@ -28,7 +28,7 @@
 
    This installs Node.js from Debian if needed, and the **tested, pinned** bridge version. It then runs a self-test and
    starts the service `personaldocs-whatsapp` (listening on `127.0.0.1:8095` only).
-2. Open **Settings → Connections** and scroll to **WhatsApp Personal**. The **Bridge service** panel shows what the
+2. Open **Admin Settings → Security & Access → Connections** and scroll to **WhatsApp Personal**. The **Bridge service** panel shows what the
    server really reports:
 
    | Row | Expected value |
@@ -43,12 +43,12 @@
 3. Turn on **WhatsApp Personal (experimental, unofficial)** and click **Save settings**. The badge changes to
    **Running**. No restart is needed: everyone can link their phone at once.
 
-![WhatsApp Personal in Settings → Connections with the bridge service panel](../images/screenshots/connections-whatsapp.png)
+![WhatsApp Personal in Admin Settings → Security & Access → Connections with the bridge service panel](../images/screenshots/connections-whatsapp.png)
 
 The screenshot comes from the test system, which has no systemd and uses the test bridge, so *Installed* and
 *systemd service* show **Unknown** there. On a server installed with `personal-DM.sh` they show **Yes** and **active**.
 
-It is off by default and is never turned on automatically, also not on upgrade. At the top of **Settings → Connections**,
+It is off by default and is never turned on automatically, also not on upgrade. At the top of **Admin Settings → Security & Access → Connections**,
 the **Notification providers** cards show every channel with its scope, status and a **Configure** link.
 
 | Bridge badge | Meaning | Fix |
@@ -130,7 +130,7 @@ thing replaced it). Security and critical messages never expire.
 <!-- audience-section: main_admin -->
 ## Diagnostics (main administrator) {#diagnostics}
 
-**Settings → Connections → WhatsApp Personal → Run Diagnostics** checks, without exposing any secret:
+**Admin Settings → Security & Access → Connections → WhatsApp Personal → Run Diagnostics** checks, without exposing any secret:
 
 - bridge version, protocol library version and tested version;
 - name lookup and HTTPS reachability of `web.whatsapp.com` (a proxy or firewall that blocks WebSockets shows here);

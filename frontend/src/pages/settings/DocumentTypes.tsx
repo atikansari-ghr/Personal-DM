@@ -6,7 +6,7 @@ import { useSortable } from "../../components/Sortable";
 import { useStepUp } from "../../components/StepUp";
 import { useSession } from "../../session";
 
-/** Settings → Documents & folders → Document types: types, their metadata templates, and review of untyped documents. */
+/** Admin Settings → Documents & OCR → Documents & folders → Document types: types, their metadata templates, and review of untyped documents. */
 
 interface TField { id: number; key: string; label: string; field_type: string; enabled: boolean; required: boolean; order: number; help_text: string; extract: boolean; searchable: boolean; role: string; choices: string[]; validation: Record<string, any>; archived?: boolean; archived_at?: string | null; archived_by?: string | null; documents_with_values?: number }
 interface DType { id: number; name: string; emoji: string; description: string; has_expiry: boolean; archived: boolean; template: string; fields: TField[]; sort_order: number; reminder_days: number[]; is_custom: boolean; documents: number }
@@ -131,7 +131,7 @@ function TypeEditor({ type, data, all, onClose, reload }: { type: DType; data: P
             <label className="check"><input type="checkbox" checked={s.has_expiry} onChange={(e) => setS({ ...s, has_expiry: e.target.checked })} /> Expiry-aware</label>
             <div className="field"><label htmlFor="trd">Reminder days <HelpTip text="Days before the expiry date when reminders are sent for this type. Empty = the global setting." /></label><input type="text" id="trd" value={s.reminder_days} placeholder="global setting" onChange={(e) => setS({ ...s, reminder_days: e.target.value })} style={{ maxWidth: 200 }} /></div>
           </div>
-          <div className="row"><button className="btn primary">Save type</button><span className="small muted">{type.documents} document{type.documents === 1 ? "" : "s"} use this type. OCR mode and languages: Settings → OCR & processing.</span></div>
+          <div className="row"><button className="btn primary">Save type</button><span className="small muted">{type.documents} document{type.documents === 1 ? "" : "s"} use this type. OCR mode and languages: Admin Settings → Documents & OCR → OCR & processing.</span></div>
         </form>
         <div className="row between"><h3>Metadata template <HelpTip id="fields.order" /></h3><button className="btn small" onClick={() => setField("new")}><Icon name="plus" size={16} /> Add field</button></div>
         <div style={{ overflowX: "auto" }}>

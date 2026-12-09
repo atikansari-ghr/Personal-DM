@@ -15,8 +15,8 @@ sign-in (password, passkey, authenticator app, Google, authentik) → per-docume
 
 Country filtering is defence in depth. It does not replace strong passwords, two-step verification, rate limits, HTTPS and permissions.
 
-These settings are under **Settings → Security → Access policy** (main administrator only; before Change Set M they were
-called *Settings → Security & access*). The other views of Settings → Security — antivirus, the Basic Internet Security
+These settings are under **Admin Settings → Security & Access → Security → Access policy** (main administrator only; before Change Set M they were
+called *Settings → Security & access*). The other views of Admin Settings → Security & Access → Security — antivirus, the Basic Internet Security
 Test, OS updates, firewall monitoring, security records and storage — are described in [Security center](security-center.md)
 and [Antivirus](antivirus.md). authentik sign-in is an additional sign-in method under the same layers: the access policy
 runs before it, and every authentik sign-in is recorded in the login audit (see [authentik](authentik.md)).
@@ -29,7 +29,7 @@ trusted proxy** listed in `PD_TRUSTED_PROXY_IPS` (`/etc/personaldocs/personaldoc
 Anyone else can send a forged `X-Forwarded-For` header, and it is ignored: the socket address is used instead. The header is read from the
 right; the first address that is not itself a trusted proxy is the client.
 
-Settings → Security → Access policy → **Your connection** shows the address the server sees for you, and whether the request came
+Admin Settings → Security & Access → Security → Access policy → **Your connection** shows the address the server sees for you, and whether the request came
 through a trusted proxy. `sudo personaldocs doctor` warns when all recent sign-ins appear to come from one internal address,
 which usually means the proxy is not listed as trusted.
 
@@ -84,7 +84,7 @@ Country lookups use a MaxMind-format database stored on the server (`/var/lib/pe
 addresses are never sent to a lookup service.
 
 1. Create a free account at maxmind.com and generate a **license key** (GeoLite2).
-2. In **Settings → Security → Access policy**, enter the **MaxMind account ID** and **license key** (stored encrypted, never shown again).
+2. In **Admin Settings → Security & Access → Security → Access policy**, enter the **MaxMind account ID** and **license key** (stored encrypted, never shown again).
 3. Click **Update now** in the GeoIP card. With **Update GeoIP weekly** on, it refreshes every Wednesday night.
 
 Alternatively upload a `.mmdb` file (GeoLite2-Country/City or a compatible database) with **Upload .mmdb**.
@@ -94,7 +94,7 @@ old database and the access policy untouched. The failure is shown in the card, 
 
 ## Country policy {#country-policy}
 
-**Settings → Security → Access policy → Geographic access control** offers three modes. The active mode is always shown in the
+**Admin Settings → Security & Access → Security → Access policy → Geographic access control** offers three modes. The active mode is always shown in the
 banner at the top of the card.
 
 | Mode | Effect |
@@ -167,7 +167,7 @@ nothing needs to be reinstalled. There is no way to bypass the policy anonymousl
 
 ## Security alerts {#alerts}
 
-Each alert can be switched on or off in **Settings → Security → Access policy**. Alerts go to the in-app feed and, per person, to email/Telegram:
+Each alert can be switched on or off in **Admin Settings → Security & Access → Security → Access policy**. Alerts go to the in-app feed and, per person, to email/Telegram:
 
 | Alert | Who | Default |
 |---|---|---|
@@ -187,7 +187,7 @@ tokens or document content.
 
 ## Traffic analytics (GoAccess) {#goaccess}
 
-Turn on **Traffic analytics (GoAccess)** in Settings → Security → Access policy. The app writes a privacy-safe access log
+Turn on **Traffic analytics (GoAccess)** in Admin Settings → Security & Access → Security → Access policy. The app writes a privacy-safe access log
 (`/var/lib/personaldocs/logs/access.log`, rotated weekly):
 - the real client IP
 - the path **without query string**, with share-link tokens masked

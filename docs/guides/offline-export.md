@@ -81,7 +81,7 @@ removed from a document, or the setting is turned off, the text is deleted at th
   - then locks them in the app until it connects and signs in again.
 
   Locking is enforced by the app on the device. Someone with full control of the device and browser storage could
-  still read files that were never removed. For a lost device, also sign it out in **Settings → My account → Password
+  still read files that were never removed. For a lost device, also sign it out in **My account → Password
   & security → Sessions**.
 
 ### Limits {#quota}
@@ -123,7 +123,7 @@ updating and removing copies is recorded in the audit log.
 
 ## Administrator settings {#admin}
 
-**Settings → Offline & PWA**:
+**Admin Settings → Offline & PWA**:
 
 | Setting | Effect |
 | --- | --- |

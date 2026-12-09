@@ -456,11 +456,11 @@ def build_report(st: dict, mode: str, checks: list, integrations: dict, security
     v = st.get("verification", {})
     failed = [c for c in checks if not c["ok"]]
     follow = ["Review the Recovery & Security Report and keep the exported copy offline.",
-              "Run a Full backup now (Settings → Storage & backup → Backup & Recovery → Back up now).",
+              "Run a Full backup now (Admin Settings → Backup & Recovery → Back up now).",
               "Export a new Emergency Recovery Package if the key generation changed."]
     for i in integrations.get("items", []):
         if i["state"] != "verified":
-            follow.append(f"{i['label']}: {i['state_label']} - {i.get('detail') or 'open Settings to fix it'}")
+            follow.append(f"{i['label']}: {i['state_label']} - {i.get('detail') or 'open Admin Settings to fix it'}")
     if mode == "compromise":
         follow = ["Complete the security review: change the main administrator password, review every account, passkey and "
                   "authenticator app, and the sign-in map.", "Rotate the Backup Recovery Key and export a new Emergency Recovery Package.",

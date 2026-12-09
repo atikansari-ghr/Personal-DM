@@ -170,7 +170,7 @@ def rotate(*, steps: int = 1, reason: str = "scheduled", now=None) -> dict:
         if not current.builtin or current.builtin_key != designs.DEFAULT_KEY:
             designs._set_active(designs.default_design(), actor=None, reason="rotation: no valid design")
         _attention("Sign-in design rotation has no valid design left; the built-in default is shown. "
-                   "Repair the pool in Settings → Overview & sign-in.", tag="empty")
+                   "Repair the pool in Admin Settings → General → Overview & sign-in.", tag="empty")
         return {"result": "fallback", "design": designs.DEFAULT_KEY}
     if len(ok) < 2:
         _attention("Sign-in design rotation needs at least two valid designs; it is paused until the pool is repaired.",

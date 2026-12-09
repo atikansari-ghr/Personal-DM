@@ -68,7 +68,7 @@ function DeliveryProblems() {
     <div className="card">
       <h2>Delivery problems</h2>
       {data.unconfigured.length > 0 && (
-        <div className="alert warn">Critical notifications are set to use {data.unconfigured.map((u: any) => u.channel === "email" ? "Email" : "Telegram").join(" and ")}, which {data.unconfigured.length > 1 ? "are" : "is"} not configured yet (Settings → Connections). Until then they are recorded as skipped and only delivered in-app — or remove the channel from “Channels for critical notifications”.</div>
+        <div className="alert warn">Critical notifications are set to use {data.unconfigured.map((u: any) => u.channel === "email" ? "Email" : "Telegram").join(" and ")}, which {data.unconfigured.length > 1 ? "are" : "is"} not configured yet (Admin Settings → Security & Access → Connections). Until then they are recorded as skipped and only delivered in-app — or remove the channel from “Channels for critical notifications”.</div>
       )}
       {data.people.length === 0 ? <p className="muted">Every active person can receive the required notifications.</p> : (
         <>

@@ -2,7 +2,7 @@
 
 ## Schedule {#schedule}
 
-The main administrator sets one schedule in **Settings → Notifications** (default **90, 60, 30, 7 days before, and on the expiry day**) and the time of day reminders are sent (default 08:00). Example: *90* means a reminder 90 days before expiry.
+The main administrator sets one schedule in **Admin Settings → Notifications** (default **90, 60, 30, 7 days before, and on the expiry day**) and the time of day reminders are sent (default 08:00). Example: *90* means a reminder 90 days before expiry.
 
 Rules:
 
@@ -20,7 +20,7 @@ Rules:
 - The expiry date of a document is the **confirmed** value of the field with the **expiry role** in its document
   type's template (for example *Expiry date* for a Passport, *End date* for Insurance). Unconfirmed OCR or Local AI
   suggestions never set it.
-- A type can have its own **reminder days** (Settings → Documents & folders → Document types → edit the type), for
+- A type can have its own **reminder days** (Admin Settings → Documents & OCR → Documents & folders → Document types → edit the type), for
   example 180, 90 and 30 for passports. An empty list uses the global schedule above.
 - A confirmed value of a field with the *No expiry* role ("Does not expire") keeps the document out of expiry lists.
 - Changing a document's type works the expiry date out again. If the new type has no expiry field, or the old value
@@ -31,7 +31,7 @@ See [document types](document-types.md#reminders).
 
 ## Timezone {#timezone}
 
-Days are counted in the installation timezone (**Settings → General**, default Asia/Riyadh). Expiry dates are calendar dates without time.
+Days are counted in the installation timezone (**Admin Settings → General**, default Asia/Riyadh). Expiry dates are calendar dates without time.
 
 ## Recipients {#recipients}
 
@@ -76,7 +76,7 @@ Layout per channel, icons and privacy: [notifications](notifications.md#document
 
 Every notification belongs to one of two classes.
 
-**Critical notifications** are chosen by the main administrator in **Settings → Notifications → Critical notifications**.
+**Critical notifications** are chosen by the main administrator in **Admin Settings → Notifications → Critical notifications**.
 Family members cannot turn them off. They always arrive in-app and on every channel listed under **Channels for
 critical notifications** (default: in-app, email and Telegram). By default these are critical:
 - new passkey registered, passkey removed
@@ -92,7 +92,7 @@ The administrator can make any other event critical as well, or take one off the
 **When a required channel cannot deliver**, nothing is pretended: the message is recorded as *skipped* with the
 reason (no email address on the profile, Telegram not linked) and shown
 - to the person, in red at the top of **My account → Notifications**
-- to the administrator, under **Settings → Notifications → Delivery problems**
+- to the administrator, under **Admin Settings → Notifications → Delivery problems**
 
 If email or Telegram is not configured for the whole installation yet, only the administrator is told (members
 cannot fix that). Critical messages then still arrive in-app.

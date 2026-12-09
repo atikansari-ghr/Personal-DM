@@ -68,6 +68,20 @@ Anything new that is `position: fixed` or `sticky` at a screen edge must use the
 
 Settings rows switch to a single column whenever a row is narrower than two 16 rem columns.
 
+## Menus, highlights and sub-tabs {#menus}
+
+- The sidebar shows one menu at a time: **Personal** or, for admin roles, **Admin Settings** (switch at the top,
+  `.menu-switch`, `aria-pressed`). The menu follows the page: an administration page always shows Admin Settings;
+  Help keeps the menu in use. The groups and their sub-tabs come from `frontend/src/adminMenu.ts`; add a new
+  administration section there, not as a new tab bar.
+- The current menu item is `.nav a.active`: brand-soft fill plus a 1 px brand outline, with bold text, so it never
+  relies on colour alone.
+- Sub-tabs are `.tabs`: a soft bar with the chosen tab as a raised pill (`.active` or `aria-selected="true"`,
+  plus `aria-current="page"` for links). A page's own views under the group's sub-tabs use `.tabs.sub` (same pill,
+  no bar). Bars scroll sideways inside themselves on narrow screens and keep the chosen tab in view.
+- Use the theme tokens only (`--brand`, `--brand-soft`, `--surface-elevated`, `--line`); `tests/e2e/menu.mjs`
+  checks text contrast of the highlighted item, sub-tab and switch in every theme.
+
 ## Long text {#long-text}
 
 - Headings: wrap normally; very long words break (`overflow-wrap: break-word` on h1–h4).

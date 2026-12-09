@@ -25,11 +25,11 @@ ZIP, RAR and similar archives are scanned **as one file** by ClamAV with its def
 
 ## Installation {#install}
 
-`personaldocs install` and `upgrade` install `clamav`, `clamav-daemon` and `clamav-freshclam` and configure clamd to listen **only on the local Unix socket** `/run/clamav/clamd.ctl` (no TCP port). Since Change Set P the installer, `upgrade` (through `post-upgrade`), `post-upgrade` and `repair` no longer assume that installed packages mean antivirus works: they run the [antivirus repair](#repair) and finish with a real [self-test](#self-test). ClamAV needs about **1.2 GB of memory** for its signatures; on a 2 vCPU / 4 GB container this fits, on smaller machines install with `--without-antivirus` and turn scanning off in Settings → Security → Antivirus. `personaldocs status` and `doctor` show the daemon, the signature updater and the signature age.
+`personaldocs install` and `upgrade` install `clamav`, `clamav-daemon` and `clamav-freshclam` and configure clamd to listen **only on the local Unix socket** `/run/clamav/clamd.ctl` (no TCP port). Since Change Set P the installer, `upgrade` (through `post-upgrade`), `post-upgrade` and `repair` no longer assume that installed packages mean antivirus works: they run the [antivirus repair](#repair) and finish with a real [self-test](#self-test). ClamAV needs about **1.2 GB of memory** for its signatures; on a 2 vCPU / 4 GB container this fits, on smaller machines install with `--without-antivirus` and turn scanning off in Admin Settings → Security & Access → Security → Antivirus. `personaldocs status` and `doctor` show the daemon, the signature updater and the signature age.
 
 ## Status and health states {#status}
 
-The **Status** badge on Settings → Security → Antivirus is based on what ClamAV does now, not on what it reported last time:
+The **Status** badge on Admin Settings → Security & Access → Security → Antivirus is based on what ClamAV does now, not on what it reported last time:
 
 | Status | Meaning |
 | --- | --- |
@@ -141,7 +141,7 @@ grep LocalSocket /etc/clamav/clamd.conf
 systemctl show -p Listen clamav-daemon.socket
 ```
 
-After a successful repair, `LocalSocket` and the socket unit's `Listen` both show `/run/clamav/clamd.ctl`, the socket file exists, and Settings → Security → Antivirus shows **Healthy**; **Run self-test** passes. Then re-scan the files marked *Not scanned* with **Scan entire existing library**.
+After a successful repair, `LocalSocket` and the socket unit's `Listen` both show `/run/clamav/clamd.ctl`, the socket file exists, and Admin Settings → Security & Access → Security → Antivirus shows **Healthy**; **Run self-test** passes. Then re-scan the files marked *Not scanned* with **Scan entire existing library**.
 
 This fix was verified on a simulated Debian 13 host in the automated tests and against a real clamd (ClamAV 1.5.4) in a development container. It has **not yet been run on a real Debian 13 Proxmox LXC**, so run `sudo personaldocs antivirus repair` (or the upgrade) and check its result on your server.
 
@@ -151,7 +151,7 @@ If the repair reports too little memory, give the container at least 4 GB, or tu
 
 When ClamAV detects a threat, the file is immediately marked *Threat detected*, moved to `<data>/quarantine` (readable only by the service) and **preview, download, sharing, export, OCR and Local AI are blocked** for it. Its metadata stays so the record can be managed, and administrators receive a critical notification.
 
-Only the **main administrator** can act on a quarantined file in Settings → Security → Antivirus:
+Only the **main administrator** can act on a quarantined file in Admin Settings → Security & Access → Security → Antivirus:
 
 - **Release…** shows a malware warning and requires a confirmation and a reason (at least 10 characters); the release is audited and administrators are notified.
 - **Delete…** permanently deletes the quarantined copy after typing DELETE (the document too, if it was its only file).
@@ -164,7 +164,7 @@ Administrators see the quarantine but cannot release files. Quarantined copies a
 
 ## Scanning the existing library {#schedule}
 
-Administrators can start **Scan entire existing library** (or re-scan one document) under Settings → Security → Antivirus. It runs in the background in small batches with progress, and can be paused, resumed or cancelled. **Re-scan the whole library** can also run Daily, Weekly or Monthly (default: Disabled) at a chosen time; a monthly day that does not exist in a month runs on its last day.
+Administrators can start **Scan entire existing library** (or re-scan one document) under Admin Settings → Security & Access → Security → Antivirus. It runs in the background in small batches with progress, and can be paused, resumed or cancelled. **Re-scan the whole library** can also run Daily, Weekly or Monthly (default: Disabled) at a chosen time; a monthly day that does not exist in a month runs on its last day.
 
 ## Signature updates {#signatures}
 

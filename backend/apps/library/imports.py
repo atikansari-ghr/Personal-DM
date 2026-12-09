@@ -116,7 +116,7 @@ def validate_server_root(root: str) -> Path:
     p = Path(root).resolve()
     roots = approved_roots()
     if not any(p == r or r in p.parents for r in roots):
-        raise S.DomainError("This path is not inside an approved import folder (Settings → Documents & Folders).")
+        raise S.DomainError("This path is not inside an approved import folder (Admin Settings → Documents & OCR → Documents & folders).")
     if not p.is_dir():
         raise S.DomainError("The folder does not exist or is not readable.")
     return p

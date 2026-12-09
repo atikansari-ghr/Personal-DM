@@ -1,4 +1,4 @@
-"""WebGUI maintenance operations (Change Set AB): Settings → System → Maintenance & Operations.
+"""WebGUI maintenance operations (Change Set AB): Admin Settings → System → Maintenance & Operations.
 
 Every operation is a persistent ``MaintenanceJob`` with ordered steps, so progress, errors and logs survive a browser
 refresh, sign-out, and an application or service restart.
@@ -82,7 +82,7 @@ CONDITIONS = [
      "An operation started in a terminal is still running.", "Wait for it to finish, then retry."),
     (r"pre-upgrade backup failed|could not be verified|snapshot could not be read back", "backup_failed",
      "The pre-upgrade backup failed or could not be verified.", "The backup destination is unreachable or full.",
-     "Fix the backup destination (Settings → Backup & Recovery), then retry. The upgrade did not change anything."),
+     "Fix the backup destination (Admin Settings → Backup & Recovery), then retry. The upgrade did not change anything."),
     (r"could not reach the update source|git fetch failed|Could not resolve host|could not clone", "network",
      "The update source could not be reached.", "No network connection or wrong repository credentials.",
      "Check the network and the repository token, then retry."),
@@ -460,7 +460,7 @@ def _repair_execute(job: MJ) -> None:
             _set_step(job, "repair_backup", "failed", res["detail"])
             _finish(job, MJ.FAILED, "The backup before the repair failed, so the repair was not started.",
                     details={"error": res["detail"], "condition": "The pre-repair backup failed or could not be verified.",
-                             "recommended": "Fix the backup destination (Settings → Backup & Recovery), then retry."},
+                             "recommended": "Fix the backup destination (Admin Settings → Backup & Recovery), then retry."},
                     failure_class="backup_failed")
             return
         job.backup_ref = res.get("point") or ""

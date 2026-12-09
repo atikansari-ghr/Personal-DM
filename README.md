@@ -33,12 +33,6 @@ The script shows a menu: install, upgrade, repair, health check, status, backup,
 recovery. Each one is also available as a command for scripts, for example
 `bash -c "$(curl -fsSL …/personal-DM.sh)" -- upgrade`. More details are in [Install](#install).
 
-> **Status:** version 0.1.0, pre-release, built and maintained by one person. Every feature below is implemented
-> and covered by automated tests. Checks that need real hardware or accounts (Proxmox, a NAS, SMTP/Telegram,
-> MaxMind, real phones, passkeys on real devices, a full install on a Debian 13 machine) are listed as pending in
-> [docs/TEST_REPORT.md](docs/TEST_REPORT.md). Read [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)
-> before trusting it with real family documents.
-
 ## Contents
 
 - [Why](#why) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture)
@@ -336,7 +330,7 @@ Prefer to read before running? Clone the repository and start `bash personal-DM.
 2. Open the HTTPS address and enter the one-time setup code printed by the installer (`personaldocs setup-token`
    prints a new one).
 3. The wizard creates **your Main Administrator account only**. Adding family members is an optional step you can
-   skip; add them any time in **Settings → Family & access**. Members sign in with a temporary password and choose
+   skip; add them any time in **Admin Settings → Family & Users**. Members sign in with a temporary password and choose
    their own; passkeys and an authenticator app can be added under **My account**
    ([setup guide](docs/guides/setup.md)).
 
@@ -365,7 +359,7 @@ sudo personaldocs access-policy status | off | rollback   # country/IP policy re
   ([Change Set T](docs/guides/upgrades.md#change-set-t)).
 - Restores are done from the server console, so a web session can never overwrite the library.
 - Upgrades install ClamAV (about 1.2 GB of memory; `--without-antivirus` skips it) and the root host helper used by
-  Settings → Security. Files stored before this release show *Not scanned* until you run **Scan entire existing
+  Admin Settings → Security & Access → Security. Files stored before this release show *Not scanned* until you run **Scan entire existing
   library**.
 - The document types release adds one migration and needs no extra step: typed documents keep their type, untyped
   documents stay untyped, and no detail is deleted ([Change Set N](docs/guides/upgrades.md#change-set-n)).

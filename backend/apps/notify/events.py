@@ -282,7 +282,7 @@ def integrity_problems(count: int) -> None:
     for admin in _admins():
         notify(admin, "integrity.failed", kind="integrity", key=f"integrity:{day}",
                title=f"Integrity check found {count} problem(s)",
-               lines=["Review the report and planned repairs in Settings → Storage & backup."], link="/settings/storage")
+               lines=["Review the report and planned repairs in Admin Settings → Backup & Recovery → Destinations."], link="/settings/backup?view=destinations")
 
 
 def _from_import(doc) -> bool:

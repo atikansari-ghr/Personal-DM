@@ -663,7 +663,7 @@ SETTINGS: list[SettingDef] = [
                "bool", True, "ai", depends_on=("ai.enabled",), help="local-ai#assistant"),
     SettingDef("ai.allowed_users", "Who may use AI", "Everyone (each person only on their own permitted documents) or administrators only.",
                "choice", "everyone", "ai", choices=("everyone", "admins"), help="local-ai#permissions"),
-    # Change Set Z: how AI is invoked (Settings → AI → Document Processing). OCR never depends on it.
+    # Change Set Z: how AI is invoked (Admin Settings → Documents & OCR → AI → Document Processing). OCR never depends on it.
     SettingDef("ai.mode", "AI mode",
                "AI on Demand: AI runs only when an authorized person chooses an AI Action. OCR Only: AI is off. "
                "OCR + AI: every successful OCR is analysed automatically. Smart Auto: AI runs automatically only when "
@@ -698,7 +698,7 @@ SETTINGS: list[SettingDef] = [
                "Off: every AI Action uses the system default profile (forced by the Main Admin). On: people may pick "
                "another enabled profile when running an action.",
                "bool", False, "ai", help="local-ai#profiles"),
-    # Change Set AA: Processing Source (Settings → AI → Document Processing)
+    # Change Set AA: Processing Source (Admin Settings → Documents & OCR → AI → Document Processing)
     SettingDef("ai.processing_source", "Default processing source",
                "What AI Actions read. OCR Text: the OCR engines read the document and only their text goes to the AI. "
                "Original Document — Local AI: the PDF or image goes straight to a Local AI that can read it; OCR is not "

@@ -295,7 +295,7 @@ api = [
     path("backup/nas", ops.nas_api),
     # Backup & Recovery (Change Set T)
     path("backup/overview", bk.overview),
-    # Change Set AB: Settings → System → Maintenance & Operations
+    # Change Set AB: Admin Settings → System → Maintenance & Operations
     path("maintenance", maint.overview),
     path("maintenance/health", maint.health),
     path("maintenance/system", maint.system_info),

@@ -3,7 +3,7 @@
 Used by three callers:
 
 * ``personaldocs antivirus status|repair|selftest`` and ``personaldocs doctor`` (root, on the server);
-* the root host helper (``antivirus_repair`` action requested from Settings → Security → Antivirus);
+* the root host helper (``antivirus_repair`` action requested from Admin Settings → Security & Access → Security → Antivirus);
 * the web app (read-only ``diagnose()`` as the service user — that is the identity that must reach the socket).
 
 Debian 13 (clamav 1.4.3+dfsg-1) facts this module relies on — checked against the packages themselves:

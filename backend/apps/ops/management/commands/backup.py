@@ -55,7 +55,7 @@ class Command(BaseCommand):
             E.verify_point(p)
             out(f"{p.id}: {p.status}")
             if p.status not in ("verified", "partial"):
-                raise CommandError("Verification failed; see Settings → Backup & Recovery for the checks.")
+                raise CommandError("Verification failed; see Admin Settings → Backup & Recovery for the checks.")
             return
         if not E.configured():
             from apps.core import config
@@ -67,7 +67,7 @@ class Command(BaseCommand):
                     raise CommandError(str(exc))
                 out(self.style.SUCCESS(f"Legacy backup written to {r['path']} ({r['files']} files, verified={r['verified']})"))
                 return
-            raise CommandError("No backup policy with an enabled destination (Settings → Storage & backup → Backup & Recovery).")
+            raise CommandError("No backup policy with an enabled destination (Admin Settings → Backup & Recovery → Policies & schedule).")
         if pre_change:
             res = E.pre_change_backup(pre_change)
             if not res["ok"]:

@@ -6,7 +6,7 @@ import { useStepUp } from "../../components/StepUp";
 import { Confirm, CopyButton, HelpTip, Icon, Modal, Skeleton, useAsync, useToast } from "../../components/ui";
 import { useSession } from "../../session";
 
-/** Settings → System → Maintenance & Operations (Change Set AB). Every operation is a durable Maintenance Job on the
+/** Admin Settings → System → Maintenance & Operations (Change Set AB). Every operation is a durable Maintenance Job on the
  * server: this page only starts jobs and shows them, so refreshing, signing out or a service restart never loses one.
  * There is no shell here — only the fixed operations below. */
 

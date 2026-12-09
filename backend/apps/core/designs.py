@@ -66,7 +66,7 @@ def active():
         fallback = default_design()
         _set_active(fallback, actor=None, reason="fallback")
         _alert(f"The active sign-in design “{d.name}” could not be shown, so the built-in default is used. "
-               "Open Settings → Overview & sign-in to repair or replace its wallpaper.", tag=f"design-fallback:{d.pk}")
+               "Open Admin Settings → General → Overview & sign-in to repair or replace its wallpaper.", tag=f"design-fallback:{d.pk}")
         return fallback
     return d
 

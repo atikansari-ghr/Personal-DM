@@ -1,6 +1,6 @@
 """OCR engines: light-ocr (PP-OCRv6 Small, Change Set Z), Tesseract and PaddleOCR / PP-OCRv5 (Change Set Q).
 
-The Main Admin sets the order under Settings → OCR → OCR Engines (``processing.ocr_engine_order``): the first engine
+The Main Admin sets the order under Admin Settings → Documents & OCR → OCR & processing → OCR Engines (``processing.ocr_engine_order``): the first engine
 is the Primary, the others are Fallbacks in that order. In Auto mode (``processing.ocr_mode``) an engine that is not
 installed, fails its health check or does not serve the language profile hands the run to the next one, and the run
 records which engine produced the text and why the others were skipped. An engine that crashes on a document fails
@@ -401,7 +401,7 @@ def resolve_engine(requested: str | None = None, profile: str | None = None) -> 
 
 
 def engines_overview() -> list[dict]:
-    """Settings → OCR → OCR Engines: each engine in the configured order with its availability."""
+    """Admin Settings → Documents & OCR → OCR & processing → OCR Engines: each engine in the configured order with its availability."""
     order = engine_order()
     rest = [e for e in ENGINES if e not in order]
     out = []

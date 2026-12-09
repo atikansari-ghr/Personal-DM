@@ -1,4 +1,4 @@
-"""API for Settings → System → Maintenance & Operations (Change Set AB).
+"""API for Admin Settings → System → Maintenance & Operations (Change Set AB).
 
 Permissions: the main administrator may run every operation; an Administrator (scoped) may only read Status, Doctor
 results and Health; other people have no access. Upgrade, Restart, Repair (confirm) and Rollback also need a fresh

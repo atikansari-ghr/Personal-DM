@@ -478,7 +478,7 @@ def _check_doc_ai(request, doc) -> None:
     from apps.library import ocr_policy
 
     if not ocr_policy.ai_allowed(doc):
-        raise PermissionDenied("AI is not allowed for this document type (Settings → OCR & processing).")
+        raise PermissionDenied("AI is not allowed for this document type (Admin Settings → Documents & OCR → OCR & processing).")
     if doc.current_version_id and doc.current_version.av_blocked:
         raise PermissionDenied("This file is in antivirus quarantine; AI cannot read it.")
 
@@ -559,7 +559,7 @@ def document_action(request, pk):
     if not service.user_allowed(request.user):
         raise PermissionDenied("AI features are limited to administrators in this installation.")
     if not service.action_enabled(kind):
-        raise PermissionDenied(f"{service.ACTION_LABELS[kind]} is not available (Settings → AI).")
+        raise PermissionDenied(f"{service.ACTION_LABELS[kind]} is not available (Admin Settings → Documents & OCR → AI).")
     doc, _ctx = _doc(request, pk, P.EDIT if kind in service.EDIT_ACTIONS else P.VIEW)
     _check_doc_ai(request, doc)
     source = d.get("source") or "ocr"

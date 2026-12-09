@@ -5,7 +5,7 @@ import { AuthWallpaper, paletteStyle, SIGNIN_THEME, SignInPanelPreview, type Dev
 import { Confirm, HelpTip, Icon, Modal, Skeleton, useToast } from "../../components/ui";
 import { useSession } from "../../session";
 
-/** Settings → Overview & sign-in → Sign-in page design (Change Set W): named designs, protected built-ins, a full
+/** Admin Settings → General → Overview & sign-in → Sign-in page design (Change Set W): named designs, protected built-ins, a full
  *  preview before anything goes live, explicit Set as Active, Revert, and automatic rotation. Same card and grid as
  *  before; only the content of the section changed. */
 

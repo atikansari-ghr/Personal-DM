@@ -5,7 +5,7 @@
 
 Groups organise people, for example *My family*, *Grandparents*, *Uncle's family*. Each group can have a **head**, who receives that group's expiry reminders. Being a member, a head or a relative never grants access to documents by itself.
 
-Each person has one **reminder group** (Settings → Family & access → Edit member). Changing a group's head changes who receives future reminders only.
+Each person has one **reminder group** (Admin Settings → Family & Users → Edit member). Changing a group's head changes who receives future reminders only.
 
 ## Capabilities {#capabilities}
 

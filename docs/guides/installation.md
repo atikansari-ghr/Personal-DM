@@ -145,19 +145,19 @@ It also installs a restart drop-in for `clamav-daemon.service` and a tmpfiles en
 
 The first signature download can take a few minutes; `clamav-freshclam` then checks for updates automatically. ClamAV 1.5 also downloads `.cvd.sign` files, which it needs to load the signatures (FIPS mode); let freshclam fetch them rather than copying `.cvd` files by hand.
 
-**Memory:** ClamAV needs about **1.2 GB of RAM** for its signatures. The recommended 4 GB container has room for it; the installer warns below about 3.5 GB. On smaller machines install with `--without-antivirus` and turn scanning off in Settings → Security → Antivirus, otherwise new files show *Not scanned*. See [antivirus](antivirus.md#install).
+**Memory:** ClamAV needs about **1.2 GB of RAM** for its signatures. The recommended 4 GB container has room for it; the installer warns below about 3.5 GB. On smaller machines install with `--without-antivirus` and turn scanning off in Admin Settings → Security & Access → Security → Antivirus, otherwise new files show *Not scanned*. See [antivirus](antivirus.md#install).
 
 ## Host helper {#host-helper}
 
-`personaldocs-host.path` watches `/var/lib/personaldocs/host/request.json` and runs `personaldocs host-apply` as root. It accepts only fixed actions: inspect (firewall and listening services), check updates, install Debian security updates, update ClamAV signatures and reboot, and — for Settings → System → Maintenance & Operations — check for application updates, upgrade, restart the Personal DM services, repair selected items and roll back, each one fixed `personaldocs` command ([WebGUI upgrade](upgrades.md#webgui-upgrade)). The web app itself never runs `sudo`. Without the helper, Settings → Security → OS updates shows the commands to run by hand. See [OS updates](security-center.md#updates).
+`personaldocs-host.path` watches `/var/lib/personaldocs/host/request.json` and runs `personaldocs host-apply` as root. It accepts only fixed actions: inspect (firewall and listening services), check updates, install Debian security updates, update ClamAV signatures and reboot, and — for Admin Settings → System → Maintenance & Operations — check for application updates, upgrade, restart the Personal DM services, repair selected items and roll back, each one fixed `personaldocs` command ([WebGUI upgrade](upgrades.md#webgui-upgrade)). The web app itself never runs `sudo`. Without the helper, Admin Settings → Security & Access → Security → OS updates shows the commands to run by hand. See [OS updates](security-center.md#updates).
 
 ## After installing {#after}
 
 1. Configure the reverse proxy and open the public address.
-2. Enter the setup code (`personaldocs setup-token` prints a new one) and create the **Main Administrator** (your name, username and password). Only this one account is created. In the next step, **Add family members (optional)**, add members now or choose **Skip for now** and add them later in Settings → Family & access. See [setup](setup.md#main-admin).
-3. Connect the NAS and check the backup destination (Settings → Storage & backup → **Connect NAS**), then run **Back up now** (the guided installer already did this if you answered the NAS questions).
+2. Enter the setup code (`personaldocs setup-token` prints a new one) and create the **Main Administrator** (your name, username and password). Only this one account is created. In the next step, **Add family members (optional)**, add members now or choose **Skip for now** and add them later in Admin Settings → Family & Users. See [setup](setup.md#main-admin).
+3. Connect the NAS and check the backup destination (**Admin Settings → Backup & Recovery → Destinations**), then run **Back up now** (the guided installer already did this if you answered the NAS questions).
 4. Optionally configure SMTP, Telegram, Google or authentik sign-in.
-5. In Settings → Security, set **Deployment exposure** (LAN only or Published on the Internet) and run **Scan entire existing library** if you imported files before ClamAV had its signatures.
+5. In Admin Settings → Security & Access → Security, set **Deployment exposure** (LAN only or Published on the Internet) and run **Scan entire existing library** if you imported files before ClamAV had its signatures.
 6. Run `personaldocs doctor`.
 
 ## Commands {#commands}
@@ -177,7 +177,7 @@ The first signature download can take a few minutes; `clamav-freshclam` then che
 | `personaldocs integrity [--repair [--confirm]]` | Storage integrity check |
 | `personaldocs recover-admin USER` | Console recovery for the main administrator |
 | `personaldocs setup-token` | One-time code for the setup wizard |
-| `personaldocs host-apply` | Run the host action requested in Settings → Security (normally started by `personaldocs-host.path`) |
+| `personaldocs host-apply` | Run the host action requested in Admin Settings → Security & Access → Security (normally started by `personaldocs-host.path`) |
 | `personaldocs logs [web|worker|scheduler]` | Follow service logs |
 | `personaldocs manage ...` | Run a Django management command as the service user |
 

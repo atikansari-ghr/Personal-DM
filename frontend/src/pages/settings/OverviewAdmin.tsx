@@ -5,7 +5,7 @@ import { CityDialog } from "../../components/OverviewWidgets";
 import SigninDesigns from "./SigninDesigns";
 import { Confirm, Icon, Modal, Skeleton, useAsync, useToast } from "../../components/ui";
 
-/** Settings → Overview & sign-in: holiday countries and corrections, weather provider, sign-in page design. */
+/** Admin Settings → General → Overview & sign-in: holiday countries and corrections, weather provider, sign-in page design. */
 
 interface Override { id: number; country: string; country_name: string; flag: string; date: string; name: string; status: string; hidden: boolean; source: string }
 

@@ -50,7 +50,7 @@ class Command(BaseCommand):
             pol.save()
             policy.invalidate()
             self._audit("policy_off")
-            self.stdout.write(self.style.SUCCESS("Geographic access control disabled (rules kept). Re-enable it in Settings → Security & access."))
+            self.stdout.write(self.style.SUCCESS("Geographic access control disabled (rules kept). Re-enable it in Admin Settings → Security & Access → Security → Access policy."))
             return
         if action == "rollback":
             prev = pol.previous or {}

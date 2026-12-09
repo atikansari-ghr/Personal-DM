@@ -124,7 +124,7 @@ function SigninDetails({ events, showPerson, onPick, onClose }: { events: any[];
   );
 }
 
-/** Settings → Activity & health → Sign-in map & Trusted Zones (main administrator). */
+/** Admin Settings → Activity & Health → Sign-in map & Trusted Zones (main administrator). */
 export function SigninAdmin() {
   return (
     <div className="stack">

@@ -12,7 +12,7 @@ network show **Home** instead of a misleading "Unknown country".
 
 **Set up a zone (main administrator):**
 
-1. Open **Settings → Activity & health → Sign-in map & Trusted Zones**.
+1. Open **Admin Settings → Activity & Health → Sign-in map & Trusted Zones**.
 2. Click **Add zone**.
 3. **Friendly name:** for example `Home`, `VPN` or `Office`.
 4. **Networks:** one CIDR per line. IPv4 and IPv6 can be mixed, for example `192.168.2.0/24`, `192.168.20.0/24`
@@ -93,7 +93,7 @@ Who can see what:
 | --- | --- |
 | Everyone | Their own sign-ins, map and devices, with full IP addresses. |
 | A delegate with the *membership* scope of a family group | The members of that group. |
-| Main administrator | Everyone (also under Settings → Activity & health → Sign-in map & Trusted Zones). |
+| Main administrator | Everyone (also under Admin Settings → Activity & Health → Sign-in map & Trusted Zones). |
 
 Sign-in lists, the map, sessions, devices and notifications show the **complete IPv4/IPv6 address** to the person and
 to the administrators allowed to see their sign-ins (for example `192.168.2.10` or `2001:db8::25`). In notifications,
@@ -113,7 +113,7 @@ the English name of every place. Picture-tile providers (OpenStreetMap standard,
 finished images whose labels are in the local language, which is why the map showed, for example, Arabic place names
 before this release. A browser without WebGL falls back to OpenStreetMap standard tiles.
 
-**Choose the provider (main administrator):** Settings → Security → **Access policy** → **Sign-in map provider**.
+**Choose the provider (main administrator):** Admin Settings → Security & Access → Security → **Access policy** → **Sign-in map provider**.
 
 | Provider | When to use it | What you need |
 | --- | --- | --- |
@@ -221,4 +221,4 @@ Passkeys, the authenticator app and the password stay as they are until you chan
 ## Retention {#retention}
 
 Sign-in records, map points and device history follow the security log retention: **1 year** by default (*Login audit
-retention* in Settings → Security). Devices that still have an active session are never removed by the cleanup.
+retention* in Admin Settings → Security & Access → Security). Devices that still have an active session are never removed by the cleanup.

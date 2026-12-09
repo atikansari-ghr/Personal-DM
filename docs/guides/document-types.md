@@ -37,7 +37,7 @@ Open a document and look at **Details**:
 - **Owner**.
 - **Document type**: the type, or **Not assigned**. People who may edit the document see **Set type** (no type yet)
   or **Change…**. Viewers see the type read-only. The main administrator also sees **Manage**, which opens
-  Settings → Documents & folders → Document types at this type.
+  Admin Settings → Documents & OCR → Documents & folders → Document types at this type.
 - **Details status** (see [status](#status)).
 - **Passport details** (the heading is named after the type): the fields of the type's template in their configured order. Empty fields show **+** to add a
   value.
@@ -183,7 +183,7 @@ its sub-folders, unless they set their own) should start with. Example: *Son1 / 
 <!-- audience-section: main_admin -->
 ## Managing document types (main administrator) {#manage}
 
-**Settings → Documents & folders → Document types** lists every type with the number of documents using it.
+**Admin Settings → Documents & OCR → Documents & folders → Document types** lists every type with the number of documents using it.
 
 ![Document types settings with the template editor and preview](../images/screenshots/settings-document-types.png)
 
@@ -193,7 +193,7 @@ its sub-folders, unless they set their own) should start with. Example: *Son1 / 
 - **Archive / Restore**: archived types are not offered for new documents; documents keep their type.
 - **Delete** works only for a type no document uses. Otherwise move its documents to another type first (with the
   same value-preserving rules) or archive it.
-- **OCR by document type** in Settings → OCR & processing still sets OCR mode, languages and Local AI per type, and
+- **OCR by document type** in Admin Settings → Documents & OCR → OCR & processing still sets OCR mode, languages and Local AI per type, and
   stays in sync with the template's *OCR / Local AI may suggest* flags.
 
 The seeded **Passport** template has: Passport number, Full name, Nationality, Date of birth, Sex, Issue date,

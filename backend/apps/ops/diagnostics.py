@@ -1,4 +1,4 @@
-"""Read-only diagnostics for Settings → System → Maintenance & Operations (Change Set AB).
+"""Read-only diagnostics for Admin Settings → System → Maintenance & Operations (Change Set AB).
 
 * ``run_doctor()``      — the same checks as ``personaldocs doctor`` (one implementation: the doctor management
   command's ``run_checks``), collected as structured, sanitised results grouped by component.

@@ -4,7 +4,7 @@
 
 Text recognition (OCR) runs locally with **PaddleOCR (PP-OCRv5)** by default, or **Tesseract (Legacy)** through OCRmyPDF; see [OCR engines](ocr-engines.md). It reads **only what you choose**, so a 40-page bank statement is not recognised just because one page matters. Born-digital PDFs that already contain text are always indexed without OCR.
 
-The administrator sets a policy for each document type in **Settings → OCR & processing → OCR policy per document type**:
+The administrator sets a policy for each document type in **Admin Settings → Documents & OCR → OCR & processing → OCR policy per document type**:
 
 | Policy | What happens |
 | --- | --- |
@@ -12,7 +12,7 @@ The administrator sets a policy for each document type in **Settings → OCR & p
 | **Manual** (default for new installations) | Nothing is recognised until someone with edit rights chooses **Run OCR**. |
 | **Automatic** | Only the document's **primary OCR source** (the files and pages marked as primary) is recognised after upload. |
 
-Each type also lists its expected fields (for example passport number and expiry date), its default languages and whether the local AI may read its text. The expected fields are the template fields marked **OCR / Local AI may suggest** in the type's template: OCR and the local AI only suggest those fields for a typed document (see [document types](document-types.md#ocr-ai)). For an untyped document, OCR may also suggest a type from the recognised text; it is never applied without a person accepting it. Administrators can add **custom types** and **archive** types no longer needed. Since Change Set N types and their fields are managed in **Settings → Documents & folders → Document types**; a type that documents use is never deleted (move its documents to another type first, or archive it). See [managing types](document-types.md#manage). Documents without a type follow *Untyped documents* in the same settings section.
+Each type also lists its expected fields (for example passport number and expiry date), its default languages and whether the local AI may read its text. The expected fields are the template fields marked **OCR / Local AI may suggest** in the type's template: OCR and the local AI only suggest those fields for a typed document (see [document types](document-types.md#ocr-ai)). For an untyped document, OCR may also suggest a type from the recognised text; it is never applied without a person accepting it. Administrators can add **custom types** and **archive** types no longer needed. Since Change Set N types and their fields are managed in **Admin Settings → Documents & OCR → Documents & folders → Document types**; a type that documents use is never deleted (move its documents to another type first, or archive it). See [managing types](document-types.md#manage). Documents without a type follow *Untyped documents* in the same settings section.
 
 Installations upgraded from earlier releases keep their previous behaviour: every type is set to *Automatic* with AI allowed, so nothing changes until the administrator chooses otherwise.
 
@@ -33,7 +33,7 @@ Status: *Not processed*, *Queued*, *Processing*, *Needs review*, *Confirmed*, *F
 
 *This section is about Tesseract (Legacy). PaddleOCR uses [language profiles](ocr-engines.md#profiles).*
 
-English, Arabic and Hindi (Devanagari) are offered by default; the administrator can offer more in **Settings → OCR & processing → OCR languages**. Choose the languages printed on the document. Combining several is slower. A language whose Tesseract pack is missing on the server is shown as *not installed* and cannot be chosen.
+English, Arabic and Hindi (Devanagari) are offered by default; the administrator can offer more in **Admin Settings → Documents & OCR → OCR & processing → OCR languages**. Choose the languages printed on the document. Combining several is slower. A language whose Tesseract pack is missing on the server is shown as *not installed* and cannot be chosen.
 
 <!-- audience-section: main_admin -->
 `sudo personaldocs repair` installs the packs for every offered language and `sudo personaldocs doctor` reports any that
@@ -104,4 +104,4 @@ The document history and the activity log record *that* an identifier was set or
 
 ## Limits {#limits}
 
-To protect a small server, the administrator can set in **Settings → OCR & processing**: concurrent OCR/conversion jobs (default 1 for 2 vCPU / 4 GB), a timeout per step, the maximum file size for OCR (default 50 MB), the maximum pages per OCR job, the queue size (default 50 waiting jobs), the number of attempts (default 2) and a maximum image size in megapixels (decompression-bomb protection). **Pause OCR queue** keeps queued jobs waiting until it is turned off again; nothing is lost. Files above the limits are still stored and downloadable.
+To protect a small server, the administrator can set in **Admin Settings → Documents & OCR → OCR & processing**: concurrent OCR/conversion jobs (default 1 for 2 vCPU / 4 GB), a timeout per step, the maximum file size for OCR (default 50 MB), the maximum pages per OCR job, the queue size (default 50 waiting jobs), the number of attempts (default 2) and a maximum image size in megapixels (decompression-bomb protection). **Pause OCR queue** keeps queued jobs waiting until it is turned off again; nothing is lost. Files above the limits are still stored and downloadable.

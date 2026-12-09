@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { HelpTip, Icon, Modal, Skeleton, useToast } from "../../components/ui";
 
-/** Settings → OCR & processing: OCR policy per document type (Disabled / Manual / Automatic), languages, AI. */
+/** Admin Settings → Documents & OCR → OCR & processing: OCR policy per document type (Disabled / Manual / Automatic), languages, AI. */
 
 interface OcrType { id: number; name: string; template: string; emoji: string; ocr_mode: string; ocr_languages: string[]; ocr_fields: string[]; ocr_ai_allowed: boolean; ocr_profile?: string; is_custom: boolean; archived: boolean; documents: number }
 interface Lang { code: string; name: string; configured: boolean; installed: boolean }

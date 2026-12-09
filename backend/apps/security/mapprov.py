@@ -52,7 +52,7 @@ PRESETS = {
 }
 
 MESSAGES = {
-    401: "The provider refused the API key (HTTP 401). Check the key in Settings → Security → Access policy → Sign-in map provider.",
+    401: "The provider refused the API key (HTTP 401). Check the key in Admin Settings → Security & Access → Security → Access policy → Sign-in map provider.",
     403: "The provider blocked the tiles (HTTP 403). For OpenStreetMap this means its tile usage policy was not met "
          "(for example a proxy that removes the Referer header) or the use is too heavy; for keyed providers, the key "
          "is not allowed for this site's address. Choose another provider or fix the key's allowed domains.",

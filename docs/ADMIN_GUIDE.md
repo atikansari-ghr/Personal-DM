@@ -4,6 +4,26 @@ For whoever installs and runs Personal Documents Management System (the **main a
 and links to the detailed guide (also available in the app under **Help**). Commands run as root inside the
 container (`pct enter <id>` from the Proxmox host).
 
+## Personal and Admin Settings menus {#menus}
+
+Your sidebar has a **Personal | Admin Settings** switch. **Personal** is your own library and **My account**;
+**Admin Settings** holds everything you run for the family, in nine groups. A group with several parts shows them as
+highlighted sub-tabs at the top of the page:
+
+| Admin Settings item | Sub-tabs |
+|---|---|
+| General | General · Overview & sign-in |
+| Family & Users | Family & access |
+| Security & Access | Security · Authentication · Connections |
+| Documents & OCR | Documents & folders · OCR & processing · AI |
+| Activity & Health | Health & audit log · Login audit · Sign-in map & Trusted Zones · Traffic analytics · Performance |
+| Notifications · Backup & Recovery · Offline & PWA · System | one page each (with their own views) |
+
+The Administrator role sees Users, Security, Performance and System; a delegated family manager sees Family & Users.
+Opening an administration page or link selects Admin Settings by itself, and each menu remembers its last page. Paths
+in this guide read **Admin Settings → group → sub-tab**. Old `/settings/<section>` links still work. Details:
+[Settings overview](guides/settings.md#menus).
+
 ## 1. Install and first-run setup {#setup}
 
 1. Create a Debian 13 LXC (2 vCPU, 4 GB RAM, 50 GB, nesting on). `scripts/proxmox-create-lxc.sh` does it from the
@@ -17,24 +37,24 @@ container (`pct enter <id>` from the Proxmox host).
    - the backup time
 
    Then it installs and checks everything, including the ClamAV antivirus (about 1.2 GB of memory; skip it with
-   `--without-antivirus` on smaller machines) and the root host helper used by Settings → Security.
+   `--without-antivirus` on smaller machines) and the root host helper used by Admin Settings → Security & Access → Security.
 3. Configure the reverse proxy (below), open the HTTPS address and enter the setup code
    (`personaldocs setup-token` prints a new one).
 4. The wizard creates **only the Main Administrator** (your name, username and password; relationship label and email
    are optional). No default family accounts are created.
 5. The next step, **Add family members (optional)**, adds zero, one or many people (name, username, relationship,
    optional email and password), or **Skip for now**. Members without a password get a generated temporary password,
-   shown once; everyone must choose their own at first sign-in. You can add people later in **Settings → Family &
-   access → Add member**.
+   shown once; everyone must choose their own at first sign-in. You can add people later in **Admin Settings → Family &
+   Users → Add member**.
 
 Guides: [installation](guides/installation.md), [setup](guides/setup.md), [private GitHub access](guides/private-github.md).
 
 ## 2. Family, extended family and permissions {#family}
 
-**Settings → Family & access**:
+**Admin Settings → Family & Users**:
 - Add or deactivate members. Deactivating never deletes the person's documents; they stay in their library, where
   you can move them. Members cannot be deleted from the web interface.
-- **Reset password…** on a member's row (also in **Settings → Users** for the Administrator role), after a recent
+- **Reset password…** on a member's row (also in **Admin Settings → Users** for the Administrator role), after a recent
   confirmation (password or passkey):
   - **Generate temporary password**: 16 random characters, shown to you **once** with **Copy**; only its hash is
     stored and it is never emailed. The person must choose a new password at the next sign-in and is signed out on
@@ -55,7 +75,7 @@ Guides: [installation](guides/installation.md), [setup](guides/setup.md), [priva
 - Manage profile photos.
 - Optional folder templates.
 - **Administrator role** (Edit → *Administrator*): for a trusted person who helps with security and operations. An
-  Administrator gets **Settings → Security** (the security center) and the administrator-only security
+  Administrator gets **Admin Settings → Security & Access → Security** (the security center) and the administrator-only security
   notifications. The role **never grants access to any document or folder**; permissions stay as they are. Only the
   main administrator can set it (or an authentik group mapping, see below), and the main administrator keeps every
   other setting.
@@ -71,7 +91,7 @@ Guides: [setup](guides/setup.md), [extended family](guides/extended-family.md).
 
 ## 3. Authentication policy {#authentication}
 
-**Settings → Authentication**:
+**Admin Settings → Security & Access → Authentication**:
 - Allow authenticator apps (TOTP) and passkeys.
 - **Passkey sign-in mode** (`auth.passkey_mode`): **Passwordless** (default) shows **Sign in with Passkey** on the
   first sign-in screen, and a passkey verified with fingerprint, face or PIN signs the person in on its own;
@@ -105,7 +125,7 @@ Guides: [passkeys](guides/passkeys.md), [authenticator and recovery](guides/totp
 
 ## 4. Email and Telegram {#channels}
 
-- **Settings → Connections:** SMTP host, port, security and sender; Telegram bot token and username. Use
+- **Admin Settings → Security & Access → Connections:** SMTP host, port, security and sender; Telegram bot token and username. Use
   **Send test**.
 - Each person adds an email address to their profile and links their own Telegram from **My account →
   Notifications**.
@@ -114,7 +134,7 @@ Guides: [SMTP](guides/smtp.md), [Telegram](guides/telegram.md).
 
 ## 5. Notification policy {#notifications}
 
-**Settings → Notifications**:
+**Admin Settings → Notifications**:
 
 | Setting | Purpose |
 |---|---|
@@ -146,7 +166,7 @@ Guides: [SMTP](guides/smtp.md), [Telegram](guides/telegram.md).
   to anyone's channels automatically; add it to *Channels for critical notifications* only if you want critical
   events on push too.
 - Bulk uploads and imports produce one summary message per person.
-- Release from quarantine is never offered in a message; it stays in Settings → Security → Antivirus.
+- Release from quarantine is never offered in a message; it stays in Admin Settings → Security & Access → Security → Antivirus.
 
 Guides: [notifications](guides/notifications.md) ([templates](guides/notifications.md#templates),
 [delivery history](guides/notifications.md#delivery), [noise control](guides/notifications.md#noise),
@@ -154,10 +174,10 @@ Guides: [notifications](guides/notifications.md) ([templates](guides/notificatio
 
 ### Discord, WhatsApp Personal, routing and delivery health {#channels-t}
 
-- **Settings → Connections** starts with a card per provider (In-App, Email, Telegram, Push, Discord, WhatsApp) and
+- **Admin Settings → Security & Access → Connections** starts with a card per provider (In-App, Email, Telegram, Push, Discord, WhatsApp) and
   its real state: Connected, Configured, Disabled by Admin, Available – not configured, Degraded or Not installed
   ([provider cards](guides/notifications.md#providers)).
-- Turn **Discord webhooks** on under Settings → Connections. Each person then adds their own webhook ([Discord](guides/discord.md)).
+- Turn **Discord webhooks** on under Admin Settings → Security & Access → Connections. Each person then adds their own webhook ([Discord](guides/discord.md)).
 - **WhatsApp Personal** is experimental and unofficial. It needs the optional bridge
   (`sudo personaldocs whatsapp-bridge install`), and each person links their own phone. It only sends notifications to
   that person ([WhatsApp Personal](guides/whatsapp-personal.md)).
@@ -170,7 +190,7 @@ Guides: [notifications](guides/notifications.md) ([templates](guides/notificatio
   - Bridge 1.1.0 fixes phones that stayed on *Connecting*: run `sudo personaldocs whatsapp-bridge update` once
     ([updates](guides/whatsapp-personal.md#updates)).
 - Neither channel is turned on for anyone automatically.
-- People choose channels per category, fallback chains, quiet hours and digests themselves. **Settings →
+- People choose channels per category, fallback chains, quiet hours and digests themselves. **Admin Settings →
   Notifications → Notification delivery health** shows counts per channel only, never message content
   ([notifications](guides/notifications.md#delivery-health)).
 
@@ -230,7 +250,7 @@ Guides: [OCR and corrections](guides/ocr-corrections.md#selective), [Office and 
 
 ### Document types and templates {#document-types}
 
-**Settings → Documents & folders → Document types** (main administrator only):
+**Admin Settings → Documents & OCR → Documents & folders → Document types** (main administrator only):
 
 - **Types:** list with document counts; **Add type** from a standard template (passport, visa, residence permit /
   iqama, national ID, driving licence, employee ID, insurance, certificate, generic) or as a copy of another type;
@@ -256,13 +276,13 @@ Guides: [OCR and corrections](guides/ocr-corrections.md#selective), [Office and 
   typed / untyped / suggested counts.
 - **Folder suggestions:** folder ⋮ → **Suggested document type…** preselects a type for new uploads into that folder
   and its sub-folders. It never changes existing documents.
-- **OCR by document type** (Settings → OCR & processing) stays in sync with the templates' OCR/AI flags.
+- **OCR by document type** (Admin Settings → Documents & OCR → OCR & processing) stays in sync with the templates' OCR/AI flags.
 
 Guide: [document types](guides/document-types.md#manage).
 
 ## 7. AI Document Intelligence (optional) {#ai}
 
-AI is an optional layer **above** OCR, not an OCR engine. **Settings → AI:**
+AI is an optional layer **above** OCR, not an OCR engine. **Admin Settings → Documents & OCR → AI:**
 1. Choose the **AI mode**: *AI on Demand* (default, recommended), *OCR Only* (AI off), *OCR + AI* (every successful
    OCR is analysed) or *Smart Auto* (only when the chosen conditions apply). Upgrades never start sending existing
    documents anywhere.
@@ -281,7 +301,7 @@ AI is an optional layer **above** OCR, not an OCR engine. **Settings → AI:**
 - AI only **suggests**: suggestions, summaries, OCR checks and answers are labelled AI-generated and change nothing
   until a person with edit rights accepts them. Values a person set are never silently replaced.
 - AI Actions and Ask AI only work on documents the person can open, and only for document types where **AI may read
-  text** is allowed (Settings → OCR & processing). There is no fallback to another server or to the cloud.
+  text** is allowed (Admin Settings → Documents & OCR → OCR & processing). There is no fallback to another server or to the cloud.
 - Automatic AI (OCR + AI, Smart Auto) never uses a Cloud profile unless **Allow automatic AI with a Cloud profile** is on.
 - `sudo personaldocs doctor` reports the AI mode, the default profile, provider, model, capabilities and whether a key
   is stored, never the key; also the default processing source, the Local profile that can read originals, its
@@ -292,7 +312,7 @@ Guide: [AI Document Intelligence](guides/local-ai.md).
 
 ## 8. Overview and sign-in page {#overview}
 
-**Settings → Overview & sign-in** (administrators only):
+**Admin Settings → General → Overview & sign-in** (administrators only):
 
 - **Holiday countries:** searchable list of the countries supported by the bundled *holidays* library, up to 12
   (default Saudi Arabia and India). Nothing is downloaded; no dates are hard-coded.
@@ -300,7 +320,7 @@ Guide: [AI Document Intelligence](guides/local-ai.md).
   or hide one, each with a status and source (for example "official announcement"). Deleting a correction restores
   the library's data.
 - **Hijri date adjustment:** shift the Umm al-Qura date by up to ±2 days to match the local moon sighting. "Today"
-  follows the installation timezone (Settings → General).
+  follows the installation timezone (Admin Settings → General).
 - **Weather:** off by default. When enabled, the server asks Open-Meteo (or the address you enter) for the forecast
   and caches it (default 30 minutes) for everyone who chose the same city. Only city coordinates leave the server,
   never names, documents or account details. An optional API key is stored encrypted. **Test connection** checks the
@@ -317,11 +337,11 @@ Guides: [Overview](guides/overview.md), [sign-in page designs](guides/login-desi
 
 ## 9. Security and access {#security}
 
-The country/IP settings are now under **Settings → Security → Access policy** (main administrator only). The rest of
-Settings → Security is the security center, described in the next two sections.
+The country/IP settings are now under **Admin Settings → Security & Access → Security → Access policy** (main administrator only). The rest of
+Admin Settings → Security & Access → Security is the security center, described in the next two sections.
 
 **Real client IP:** list the NPM / Pangolin (Newt) address in `PD_TRUSTED_PROXY_IPS`, then check
-**Settings → Security → Access policy → Your connection**.
+**Admin Settings → Security & Access → Security → Access policy → Your connection**.
 
 **GeoIP:**
 1. Enter your MaxMind account ID and licence key (stored encrypted).
@@ -355,7 +375,7 @@ Guides: [security & access](guides/security-access.md), [reverse proxy](guides/r
 
 ### Trusted Zones and the sign-in map {#trusted-zones}
 
-**Settings → Activity & health → Sign-in map & Trusted Zones**:
+**Admin Settings → Activity & Health → Sign-in map & Trusted Zones**:
 
 - Name your home, VPN and office networks. A zone can have several IPv4/IPv6 networks, and the most specific network
   wins.
@@ -363,7 +383,7 @@ Guides: [security & access](guides/security-access.md), [reverse proxy](guides/r
 - Every sign-in gets an explainable risk level. Risk never blocks a sign-in.
 - People see their own sign-ins and devices under My account → Sign-in security, where they can use **Mark
   Unrecognized**.
-- **Map provider:** Settings → Security → Access policy → **Sign-in map provider**. The default, **OpenFreeMap**, shows
+- **Map provider:** Admin Settings → Security & Access → Security → Access policy → **Sign-in map provider**. The default, **OpenFreeMap**, shows
   English place names (vector map, no key). OpenStreetMap standard tiles (local-language labels, low-volume use),
   MapTiler or Stadia Maps with your own key, or a custom/self-hosted server are also offered. Click **Test Map Provider**.
   If the provider refuses the tiles, the map shows **Map unavailable** with the reason; sign-in records and Trusted
@@ -373,7 +393,7 @@ Guide: [sign-in security and map](guides/security-map.md).
 
 ## 10. Antivirus {#antivirus}
 
-**Settings → Security → Antivirus** (main administrator and Administrators):
+**Admin Settings → Security & Access → Security → Antivirus** (main administrator and Administrators):
 
 - Every new file is scanned in the background by ClamAV on the local Unix socket `/run/clamav/clamd.ctl` (no TCP
   port). Uploads are never held up. Statuses: Scan pending, Clean, Not scanned, Not scanned — size limit exceeded,
@@ -421,7 +441,7 @@ Guide: [antivirus](guides/antivirus.md#overview).
 
 ## 11. Security center {#security-center}
 
-**Settings → Security** views: Overview, Antivirus, Security test, OS updates, Firewall, Security records, Storage and
+**Admin Settings → Security & Access → Security** views: Overview, Antivirus, Security test, OS updates, Firewall, Security records, Storage and
 (main administrator) Access policy. None of these checks proves the system is free of vulnerabilities.
 
 - **Deployment exposure:** *LAN only* or *Published on the Internet*. An Internet-facing installation is **Internet
@@ -473,7 +493,7 @@ Guide: [security & access](guides/security-access.md#login-audit).
 
 ## 12a. Offline copies and the installed app {#offline}
 
-**Settings → Offline & PWA**:
+**Admin Settings → Offline & PWA**:
 
 - **Policy:**
   - offline copies on/off;
@@ -503,7 +523,7 @@ If family members see a letter instead of the app icon on iPhone:
 
 ## 13. Backup & Recovery {#backup}
 
-All of this is in **Settings → Backup & Recovery** and is for the main administrator only.
+All of this is in **Admin Settings → Backup & Recovery** and is for the main administrator only.
 
 - **Policies & schedule.**
   - Every policy backs up the whole system: database, documents and versions, OCR data, settings and encrypted
@@ -537,13 +557,13 @@ Guides: [backup & restore](guides/backup-restore.md), [disaster recovery](guides
 | Situation | Action |
 |---|---|
 | Main administrator locked out | `sudo personaldocs recover-admin <username> --generate` (`--reset-2fa` if all second factors are lost) |
-| A member lost their phone/passkeys | Settings → Family & access → **Reset 2FA** (audited, member notified) |
+| A member lost their phone/passkeys | Admin Settings → Family & Users → **Reset 2FA** (audited, member notified) |
 | A member forgot their password | **Reset password…** → temporary password (shown once) or reset email ([password reset](guides/password-reset.md)) |
-| Antivirus Unavailable or Error | Settings → Security → Antivirus → **Diagnose / Repair**, or `sudo personaldocs antivirus repair` |
+| Antivirus Unavailable or Error | Admin Settings → Security & Access → Security → Antivirus → **Diagnose / Repair**, or `sudo personaldocs antivirus repair` |
 | Country policy locked everyone out | `sudo personaldocs access-policy off` (or `rollback`) |
 | Services broken after a failed change | `sudo personaldocs repair` |
 | Bad upgrade | `sudo personaldocs rollback` (when the schema allows; reverse the new release's migrations first, see guides/upgrades.md#rollback) or restore the pre-upgrade backup |
-| App feels slow | Settings → Performance: warnings, throttling, slowest requests; Download Diagnostic Report. See guides/performance.md#troubleshooting |
+| App feels slow | Admin Settings → Activity & Health → Performance: warnings, throttling, slowest requests; Download Diagnostic Report. See guides/performance.md#troubleshooting |
 | Server lost, data corrupted or suspected attack | Installer → **Recover Existing Installation**, or `sudo personaldocs recover` ([disaster recovery](guides/disaster-recovery.md)) |
 | A device you do not recognise signed in | My account → Sign-in security → **Mark Unrecognized** ([sign-in security](guides/security-map.md#unrecognized)) |
 
@@ -576,7 +596,7 @@ page uses Minimal until you change them. People who had chosen their dashboard w
 **Upgrading to the antivirus / authentik / security center release (Change Set M):** the upgrade installs ClamAV
 (about 1.2 GB of memory) and the host helper; run `sudo personaldocs post-upgrade` once afterwards when coming from an older
 release (the one-line `personal-DM.sh -- upgrade` does this for you). Existing files are marked *Not scanned* ("Stored before antivirus scanning was added") until you run **Scan entire existing
-library**. HSTS is now sent for https origins. The country/IP settings moved to Settings → Security → Access policy.
+library**. HSTS is now sent for https origins. The country/IP settings moved to Admin Settings → Security & Access → Security → Access policy.
 Nothing is deleted.
 
 **Upgrading to the document types release (Change Set N):** one migration (`library.0009_document_type_templates`),
@@ -591,7 +611,7 @@ and two small Python packages for Web Push (`http-ece`, `py-vapid`), installed a
 step. Existing notifications, SMTP/Telegram configuration, preferences, critical events and channels and expiry
 schedules are kept; push is not added to anyone's channels. Email becomes HTML with a plain-text part, Telegram gets
 formatting and buttons (buttons need the `https://` address) and the in-app list becomes the Notification Center.
-Afterwards, optionally review Settings → Notifications → Templates and send yourself a TEST. See
+Afterwards, optionally review Admin Settings → Notifications → Templates and send yourself a TEST. See
 [Change Set O](guides/upgrades.md#change-set-o).
 
 **Upgrading to the passkey sign-in, password reset and ClamAV repair release (Change Set P):** two migrations
@@ -606,7 +626,7 @@ Guide: [upgrades](guides/upgrades.md#change-set-m) (with notes for each change s
 
 ## 15a. Maintenance & Operations and Active Sessions {#maintenance}
 
-**Settings → System → Maintenance & Operations** (main administrator; Administrators read-only) runs maintenance from the
+**Admin Settings → System → Maintenance & Operations** (main administrator; Administrators read-only) runs maintenance from the
 browser as durable **Maintenance Jobs** with live steps: **Check for Updates** (never installs), **Update Application**
 (preflight → automatic verified pre-upgrade backup → update → dependencies → migrations → frontend → restart → health
 checks → report; a failed backup stops it), **Doctor** (the same read-only checks as `personaldocs doctor`, PASS /
@@ -620,10 +640,10 @@ error, log context, detected condition and probable cause when known, recommende
 Log**, with Copy Error, Download Full Log, Sanitized Support Report (optionally anonymized), Retry, Run Doctor, Repair,
 Rollback and the Recovery Guide. Failed upgrades say whether the existing version remains operational, was rolled back
 (only after verified health checks) or needs recovery. Step-up is required for Update, Restart, Rollback and confirming
-a Repair. There is no shell in the web interface. Logs are kept 90 days, history 730 days (Settings → System, separate
+a Repair. There is no shell in the web interface. Logs are kept 90 days, history 730 days (Admin Settings → System, separate
 from the audit retention). Guide: [Maintenance & Operations](guides/maintenance.md).
 
-**Settings → Security → Active Sessions** lists the sessions in your scope — user, Active or Signed In (threshold
+**Admin Settings → Security & Access → Security → Active Sessions** lists the sessions in your scope — user, Active or Signed In (threshold
 *Consider session Active when activity occurred within* 5 minutes), complete IP address, Trusted Zone and trust,
 approximate location, device, OS, browser, sign-in time, last activity, method, recognized device and risk — with
 filters and details. The main administrator can **Terminate Session** (confirmed, audited, the person is notified,
@@ -635,7 +655,7 @@ Signed In · K Untrusted* in compact, medium or large form and works with Edit L
 
 - Expose only HTTPS through the proxy, and keep port 8000 firewalled to the proxy (the installer does this when it
   can).
-- Set **Deployment exposure** to *Published on the Internet* and check that Settings → Security shows **Internet
+- Set **Deployment exposure** to *Published on the Internet* and check that Admin Settings → Security & Access → Security shows **Internet
   Ready**; keep the firewall active (the Firewall view only reports it).
 - Run the **Basic Internet Security Test** after changes and resolve Critical findings. It is a baseline check, not a
   penetration test.

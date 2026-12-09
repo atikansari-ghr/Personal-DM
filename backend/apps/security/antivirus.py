@@ -324,7 +324,7 @@ def check_health_and_alert() -> dict:
         _alert("antivirus.unavailable", f"av_down:{day}", "Antivirus (ClamAV) is unavailable",
                [f"Status: {h.get('state_label', 'Unavailable')}. {h.get('error') or ''}".strip(),
                 "New files are stored and usable but marked Not scanned until ClamAV is back.",
-                "Use Settings → Security → Antivirus → Diagnose / Repair, or on the server: sudo personaldocs antivirus repair"],
+                "Use Admin Settings → Security & Access → Security → Antivirus → Diagnose / Repair, or on the server: sudo personaldocs antivirus repair"],
                cooldown="av_down")
     elif h["status"] in ("stale", "critical_stale"):
         _alert("antivirus.definitions", f"av_stale:{day}", "Antivirus definitions are out of date",
@@ -442,7 +442,7 @@ def quarantine(version) -> None:
                  document=str(version.document_id))
     _alert("antivirus.threat", f"av_threat:{version.id}", "Malware detected — file quarantined",
            [f"File: {version.original_name}", f"Detection: {version.av_signature}",
-            "Preview, download, OCR and local AI are blocked for this file. Review it in Settings → Security → Antivirus."])
+            "Preview, download, OCR and local AI are blocked for this file. Review it in Admin Settings → Security & Access → Security → Antivirus."])
 
 
 def release(version, *, actor, reason: str, request=None) -> None:

@@ -21,7 +21,7 @@ export function useAiStatus(): AiStatus | null {
 
 export function resetAiStatus() { cached = null; }
 
-// Change Set Y: one wording for an AI job's state everywhere (Settings → Local AI jobs, a document's AI panel).
+// Change Set Y: one wording for an AI job's state everywhere (Admin Settings → Documents & OCR → AI jobs, a document's AI panel).
 export type AiJobInfo = { status: string; stage?: string; stage_label?: string; error?: string; error_category?: string;
   attempts?: number; max_attempts?: number; next_retry_at?: string | null; detail?: Record<string, any> };
 

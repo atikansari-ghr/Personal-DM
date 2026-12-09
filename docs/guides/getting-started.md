@@ -11,17 +11,30 @@ Personal Documents Management System is a private, self-hosted library for your 
 
 ## Navigation {#navigation}
 
-| Section | What it is for |
+The sidebar on the left is the main menu (on a phone, open it with the menu button at the top left). The page you
+are on is highlighted with a soft fill and an outline. Pages with several parts show **sub-tabs** at the top: the
+chosen one is the white, outlined tab.
+
+| Menu item | What it is for |
 |---|---|
 | Overview | Your customizable start page: date (Gregorian and Hijri), weather, documents summary, calendar with holidays, expiring documents, shared documents and recent activity (see [Overview](overview.md)) |
-| OCR review | Recognised text and suggested details waiting for your review (see [OCR](ocr-corrections.md#review)) |
 | Folders | The three-panel browser: folder tree, documents, preview and details |
 | Shared with me | Documents owned by others that you are allowed to view |
-| Offline files | Files you saved on this device, and full-library export |
+| OCR review | Recognised text and suggested details waiting for your review (see [OCR](ocr-corrections.md#review)) |
+| Offline access | Files you saved on this device, and full-library export |
+| Recovery | The Recovery Explorer: earlier versions and deleted documents you may restore |
 | Notifications | Expiry reminders and other messages |
 | Archive | Archived documents (main administrator only) |
 | Ask AI | The document assistant, when the administrator enabled [Local AI](local-ai.md) |
-| Settings | Your account and, for administrators, the whole workspace |
+| My account | Your profile, password, passkeys, two-step sign-in, notifications, appearance and devices |
+| Help & Guides | These guides; you only see the ones for features you can use |
+
+**Administrators** also see a **Personal | Admin Settings** switch at the top of the sidebar. **Personal** shows the
+menu above; **Admin Settings** shows the pages for running the family workspace: General, Family & Users, Security &
+Access, Documents & OCR, Activity & Health, Notifications, Backup & Recovery, Offline & PWA and System (each person
+sees only the ones their role allows). Each menu remembers the last page you used. Where a guide says, for example,
+**Admin Settings → Security & Access → Authentication**, choose **Admin Settings**, then **Security & Access** in the
+sidebar, then the **Authentication** sub-tab. See [Settings overview](settings.md#menus) for where every section lives.
 
 ## Overview {#dashboard}
 
@@ -149,7 +162,7 @@ unusual), the viewer says so and offers **Download**; for PDFs you can also swit
 
 ## Profile photo {#profile-photo}
 
-**Settings → My account → Profile → Profile photo**:
+**My account → Profile → Profile photo**:
 - Upload a JPEG, PNG or WebP (up to 5 MB).
 - Move the zoom and position sliders to crop it to a square, then **Save photo**. **Replace photo** and **Remove photo** work the same way.
 - Without a photo, your initials are shown.

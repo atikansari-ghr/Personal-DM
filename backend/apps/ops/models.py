@@ -195,7 +195,7 @@ class RestoreRun(models.Model):
 
 
 class MaintenanceJob(models.Model):
-    """Change Set AB: one WebGUI maintenance operation (Settings → System → Maintenance & Operations).
+    """Change Set AB: one WebGUI maintenance operation (Admin Settings → System → Maintenance & Operations).
 
     Persistent, so its steps, result, error and log survive a browser refresh, sign-out and an application or service
     restart (an upgrade restarts the web app while the root helper keeps working). Never stores secrets: summaries,

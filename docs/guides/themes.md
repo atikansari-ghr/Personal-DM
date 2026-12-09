@@ -2,7 +2,7 @@
 
 ## Choose a theme {#choose}
 
-**Settings → My account → Appearance → Theme** shows a preview card for each theme. Click a card to apply it.
+**My account → Appearance → Theme** shows a preview card for each theme. Click a card to apply it.
 **Reset to default** returns to Default Green.
 
 | Theme | Look |

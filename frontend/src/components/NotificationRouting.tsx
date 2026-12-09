@@ -83,7 +83,7 @@ export function DiscordCard() {
   if (!d.data.available && !w) return (
     <div className="card" id="discord" data-state="disabled">
       <h2>Discord <span className="badge neutral">Disabled by Admin</span></h2>
-      <p className="small muted">Discord delivery is available once the main administrator turns it on in Settings → Connections. <a href="/help/discord">Learn more</a></p>
+      <p className="small muted">Discord delivery is available once the main administrator turns it on in Admin Settings → Security & Access → Connections. <a href="/help/discord">Learn more</a></p>
     </div>
   );
   return (
@@ -145,7 +145,7 @@ export function WhatsAppCard() {
   if (!s.available && s.state === "not_linked") return (
     <div className="card" id="whatsapp" data-state="disabled">
       <h2>WhatsApp Personal <span className="badge-group"><span className="badge neutral">Disabled by Admin</span></span></h2>
-      <p className="small muted">WhatsApp Personal (experimental, unofficial, self-hosted) is available once the main administrator installs the bridge and turns it on in Settings → Connections. <a href="/help/whatsapp-personal">Learn more</a></p>
+      <p className="small muted">WhatsApp Personal (experimental, unofficial, self-hosted) is available once the main administrator installs the bridge and turns it on in Admin Settings → Security & Access → Connections. <a href="/help/whatsapp-personal">Learn more</a></p>
     </div>
   );
   const key = s.key || s.state;
@@ -154,7 +154,7 @@ export function WhatsAppCard() {
     <div className="card" id="whatsapp" data-state={svcDown ? "service_unavailable" : s.state} data-key={key} data-stage={s.stage || ""}>
       <h2>WhatsApp Personal <span className="badge-group">{!s.available && <span className="badge neutral">Disabled by Admin</span>}<span className="badge warn">Experimental</span><span className="badge neutral">Unofficial</span><span className="badge neutral">Self-hosted</span></span> <HelpTip id="whatsapp.link" /></h2>
       <div className="callout experimental">Links your own WhatsApp account as a linked device and sends you your Personal DM notifications as messages to yourself. It is not the WhatsApp Business Platform, not supported or endorsed by WhatsApp or Meta, and WhatsApp may disconnect it at any time. It is notification-only: nothing here can read your chats or message anyone else. <a href="/help/whatsapp-personal">Learn more</a></div>
-      {svcDown && <div className="alert warn small" role="status"><strong>Service unavailable.</strong> The WhatsApp bridge on the server is not responding ({s.service.label}). Your fallback channels are used meanwhile; the administrator can check it in Settings → Connections.</div>}
+      {svcDown && <div className="alert warn small" role="status"><strong>Service unavailable.</strong> The WhatsApp bridge on the server is not responding ({s.service.label}). Your fallback channels are used meanwhile; the administrator can check it in Admin Settings → Security & Access → Connections.</div>}
       <p role="status" aria-live="polite">Status: {linking ? <strong>Linking — {s.label}</strong> : <span className={`badge ${WA_BADGE[key] || "neutral"}`} data-wa-status={key}>{s.label || s.state}</span>}
         {s.number_hint && !linking && <span className="small muted"> · number ending {s.number_hint}</span>}
         {s.state === "disconnected" && s.next_retry_in_s != null && <span className="small muted"> · next attempt in {s.next_retry_in_s} s (no new QR code needed)</span>}

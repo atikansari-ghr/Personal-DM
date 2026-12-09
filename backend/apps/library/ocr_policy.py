@@ -51,7 +51,7 @@ def refresh_languages() -> None:
 
 
 def configured_languages() -> list[str]:
-    """Languages the administrator offers (Settings -> OCR & processing)."""
+    """Languages the administrator offers (Admin Settings -> Documents & OCR -> OCR & processing)."""
     langs = config.get("processing.ocr_languages") or ["eng"]
     return [x for x in langs if LANG_RX.match(x)]
 

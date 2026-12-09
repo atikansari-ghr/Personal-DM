@@ -3,7 +3,7 @@ import { api, formatDateTime } from "../../api";
 import NotificationCard, { CATEGORY_LABEL, SEVERITY_LABEL } from "../../components/NotificationCard";
 import { HelpTip, Icon, Modal, Skeleton, useAsync, useToast } from "../../components/ui";
 
-/** Settings → Notifications → Templates: safe presentation overrides per event and channel, previews for every
+/** Admin Settings → Notifications → Templates: safe presentation overrides per event and channel, previews for every
  *  channel with sanitised sample data, and clearly marked TEST messages. Critical status and severity floors come
  *  from the security policy and cannot be weakened here. */
 

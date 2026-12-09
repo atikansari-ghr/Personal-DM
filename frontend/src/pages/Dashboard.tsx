@@ -226,7 +226,7 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
-    ) : <div className="ov-empty small">No family members yet. The administrator can add them in Settings → Family &amp; access.</div>,
+    ) : <div className="ov-empty small">No family members yet. The administrator can add them in Admin Settings → Family &amp; Users.</div>,
     saved_views: () => data.saved_views.length > 0 ? (
       <div className="row">{data.saved_views.map((v: any) => <Link key={v.id} className="btn" to={`/search?${new URLSearchParams(v.query).toString()}`}><Icon name="list" size={16} /> {v.name} <span className="badge neutral">{v.count}</span></Link>)}</div>
     ) : <div className="ov-empty small">Mark a saved view “Show on Overview” to see it here.</div>,

@@ -34,7 +34,7 @@ The **OCR engine** and the **AI model** are separate choices, with separate prio
 
 | Part | What it does | Where it is chosen |
 |---|---|---|
-| OCR engine order: **light-ocr**, **Tesseract**, **PaddleOCR (PP-OCRv5)** | Reads the text of a scan or photo, on this server | Settings → OCR & processing → OCR engine order |
+| OCR engine order: **light-ocr**, **Tesseract**, **PaddleOCR (PP-OCRv5)** | Reads the text of a scan or photo, on this server | Admin Settings → Documents & OCR → OCR & processing → OCR engine order |
 | **Text model** | Reads that text and proposes metadata; answers Ask AI | The AI profile |
 | **Embedding model** | Turns text into vectors for semantic search; never writes answers | The AI profile |
 | **Vision model** (optional) | Reads the page image, only when a person chooses *Page image* | The AI profile |
@@ -51,7 +51,7 @@ confidence and *confirmed* are shown separately; there is no combined percentage
 
 ## AI modes {#modes}
 
-**Settings → AI → Document Processing → AI mode** (Main Admin):
+**Admin Settings → Documents & OCR → AI → Document Processing → AI mode** (Main Admin):
 
 | Mode | When AI runs |
 |---|---|
@@ -78,7 +78,7 @@ document to a cloud service.
 ## Turning it on {#enable}
 
 1. Run an AI server on your network (examples below), or get an API key from a cloud provider.
-2. **Settings → AI → Add AI profile**: choose the provider, enter the URL (filled in for cloud providers), the models
+2. **Admin Settings → Documents & OCR → AI → Add AI profile**: choose the provider, enter the URL (filled in for cloud providers), the models
    and the key, and click **Test Profile**.
 3. Switch on **AI features enabled**, choose the **AI mode** and the features you want.
 
@@ -193,7 +193,7 @@ never follow redirects.
 ## OCR assist {#ocr-assist}
 
 After processing (in the *OCR + AI* or *Smart Auto* mode), or with **Analyze Document** / **Analyse again** on a document, the model gets the OCR text
-(up to *Max text sent* per request). This happens only for document types where **AI may read text** is allowed in Settings → OCR & processing
+(up to *Max text sent* per request). This happens only for document types where **AI may read text** is allowed in Admin Settings → Documents & OCR → OCR & processing
 (or, for documents without a type, the *Untyped documents* setting); other documents are skipped by re-indexing and **Analyse** is
 refused. The AI never receives every upload by default; see [Local AI and OCR text](ocr-corrections.md#ai). It returns suggestions shown under **AI suggestions** in the document's details:
 
@@ -239,7 +239,7 @@ Needs Review, Provider Unavailable, Timed Out, Failed, Cancelled* (or *Skipped* 
 | Ask AI | An answer about this document only, with what it was based on (OCR text, confirmed metadata). Kept in the document's AI History for you. |
 | Suggest Document Type | One type from your list; accepting uses the normal safe type change (values are kept). |
 | Suggest Filename | A title following the Personal DM naming standard (*Owner Type (issue–expiry years)*), only applied when accepted. |
-| Detect Expiry/Renewal | The expiry date **as printed** (a document fact, with the printed words), kept apart from the *reminder policy* (Settings → Notifications), which is not a document fact. A guessed renewal date is never presented as a fact. |
+| Detect Expiry/Renewal | The expiry date **as printed** (a document fact, with the printed words), kept apart from the *reminder policy* (Admin Settings → Notifications), which is not a document fact. A guessed renewal date is never presented as a fact. |
 
 What the AI reads is the **Processing Source** (next section). Verify OCR always checks the OCR text. With a Cloud
 profile, Analyze, Extract and Verify can also send the *Page image* or *Original PDF* when the profile allows it, and only
@@ -252,11 +252,11 @@ Detect Expiry) have a **Processing Source**:
 
 | Processing Source | What happens |
 |---|---|
-| **Original Document — Local AI + OCR Fallback** (default, recommended) | The original PDF or image goes to a **Local** AI profile that can read images. If it cannot (see below), the OCR engines run in the order set in Settings → OCR & processing and the same Local AI reads their text instead. |
+| **Original Document — Local AI + OCR Fallback** (default, recommended) | The original PDF or image goes to a **Local** AI profile that can read images. If it cannot (see below), the OCR engines run in the order set in Admin Settings → Documents & OCR → OCR & processing and the same Local AI reads their text instead. |
 | **Original Document — Local AI** | Only the Local AI reads the original. OCR is **not** run. If the AI cannot read it, the action fails, says why, and offers **Retry with OCR fallback** in AI History. |
 | **OCR Text** | The OCR engines read the document first; only the recognised text goes to the AI. The original file is never sent. |
 
-The Main Admin sets the default in **Settings → AI → Document Processing → Default processing source**. With *Let
+The Main Admin sets the default in **Admin Settings → Documents & OCR → AI → Document Processing → Default processing source**. With *Let
 people choose the processing source per action* on, anyone who may run an action can pick another source for it in
 the document's AI Actions panel. Changing the default only affects future actions; nothing is re-analysed.
 Automatic analysis (OCR + AI, Smart Auto) runs after OCR has finished and therefore reads that OCR text.
@@ -332,7 +332,7 @@ a suggestion; a malformed answer fails the job and changes nothing.
 
 **Document Details → AI Actions → AI History** (people who can open the document) lists each AI job: action, who asked
 (or *OCR + AI* / *Smart Auto*), profile, provider and model, **Local or Cloud**, the **data categories sent**, status,
-duration and token usage. Never document content, keys or tokens. The same is in **Settings → AI → AI jobs**.
+duration and token usage. Never document content, keys or tokens. The same is in **Admin Settings → Documents & OCR → AI → AI jobs**.
 
 **Remove** on an AI output deletes that disposable result (summary, OCR check, expiry analysis, Ask AI answer). Rejecting
 suggestions removes them from review. The original document, its OCR, confirmed metadata and the AI job record (audit)
@@ -369,7 +369,7 @@ important details in the document itself.
 ## Semantic search {#semantic-search}
 
 With **Semantic search** on and an embedding model configured, each document's text is split into chunks and turned into
-embeddings when it is processed. After turning it on, use **Rebuild semantic index** (Settings → AI → AI jobs) for
+embeddings when it is processed. After turning it on, use **Rebuild semantic index** (Admin Settings → Documents & OCR → AI → AI jobs) for
 existing documents. New versions replace old embeddings, and deleting a document deletes them. Normal full-text search keeps working when
 semantic search is unavailable.
 
@@ -394,7 +394,7 @@ depending on the model and hardware.
 
 ## Diagnostics {#diagnostics}
 
-Settings → AI has four separate tests, so you can tell whether OCR or AI is failing:
+Admin Settings → Documents & OCR → AI has four separate tests, so you can tell whether OCR or AI is failing:
 
 | Test | Checks |
 |---|---|
@@ -407,7 +407,7 @@ Settings → AI has four separate tests, so you can tell whether OCR or AI is fa
 
 | Message | What to do |
 |---|---|
-| Sending OCR text to the Cloud AI profile “…” is switched off | Allow *OCR text* for that profile (Settings → AI → Edit profile), or use a Local profile. Nothing was sent. |
+| Sending OCR text to the Cloud AI profile “…” is switched off | Allow *OCR text* for that profile (Admin Settings → Documents & OCR → AI → Edit profile), or use a Local profile. Nothing was sent. |
 | … has no vision model, so it cannot read page images | Add a vision model to the profile or use *OCR text*. Nothing was sent. |
 | Skipped: automatic AI never uses a Cloud profile … | Expected with a Cloud default profile in OCR + AI / Smart Auto. Run the action by hand, or allow automatic Cloud AI. |
 | The Main Admin requires the system default AI profile | *Let people choose the AI profile per action* is off. |
@@ -429,10 +429,10 @@ Settings → AI has four separate tests, so you can tell whether OCR or AI is fa
 | Local AI could not process the original document: … OCR was not run | *Original Document — Local AI* never runs OCR. Choose **Retry with OCR fallback** in AI History, or fix the cause shown. |
 | “Original Document — …” needs a Local AI profile | The action used a Cloud profile; originals are never sent to Cloud through these modes. Choose a Local profile or *OCR Text*. |
 | DOCX / TXT files cannot be given to the Local AI directly | Only PDF, JPEG, PNG, TIFF and WEBP are given directly; with OCR fallback the text is read instead. |
-| The original is larger than … MB | Raise *Original Document: largest file* (Settings → AI) or use OCR fallback. |
+| The original is larger than … MB | Raise *Original Document: largest file* (Admin Settings → Documents & OCR → AI) or use OCR fallback. |
 | Only the first page was read | The model reads one image per request (Test Profile: *one page*), or the document has more pages than *pages sent at most*. |
 
-**Settings → AI → AI jobs** shows each job's type, who requested it, profile/model, status, the stage it reached or failed
+**Admin Settings → Documents & OCR → AI → AI jobs** shows each job's type, who requested it, profile/model, status, the stage it reached or failed
 at, the OCR engine and character count, and the HTTP status, without document content. *AI diagnostic logging* logs request
 and response **sizes** only; prompts and answers are never logged.
 

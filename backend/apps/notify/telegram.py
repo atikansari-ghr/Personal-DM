@@ -22,7 +22,7 @@ class TelegramError(Exception):
 def _token() -> str:
     token = config.get("telegram.bot_token")
     if not config.get("telegram.enabled") or not token:
-        raise TelegramError("Telegram is not configured. Configure it in Settings → Connections.")
+        raise TelegramError("Telegram is not configured. Configure it in Admin Settings → Security & Access → Connections.")
     return token
 
 
