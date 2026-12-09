@@ -5,9 +5,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
-export PD_DEBUG=1 PD_PUBLIC_ORIGIN=http://localhost:8000
+# Production settings (debug off, own secret key, the services' UMask), so the security pages and the guide
+# screenshots show what a real installation shows rather than findings about a debug test server.
+umask 027
+export PD_DEBUG=0 PD_PUBLIC_ORIGIN=http://localhost:8000
+export PD_SECRET_KEY; PD_SECRET_KEY=$(head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n')
 export PD_DATA_DIR=${PD_DATA_DIR:-$(mktemp -d)/data} PD_CONFIG_DIR=${PD_CONFIG_DIR:-$(mktemp -d)/config}
 LOGDIR=$(mktemp -d)
+# light-ocr, the primary OCR engine of a real installation (pinned npm package, CPU only), unless one is provided
+if [ -z "${PD_LIGHT_OCR_HOME:-}" ] && command -v npm >/dev/null; then
+  mkdir -p "$LOGDIR/light-ocr" && cp backend/light-ocr/package.json backend/light-ocr/package-lock.json "$LOGDIR/light-ocr/"
+  (cd "$LOGDIR/light-ocr" && npm ci --omit=dev --no-audit --no-fund >/dev/null) && export PD_LIGHT_OCR_HOME="$LOGDIR/light-ocr"
+fi
 (cd backend && ../$PY manage.py migrate --noinput >/dev/null)
 # Antivirus: use a local clamd when one runs, otherwise the fake clamd from the tests (EICAR test string only).
 CLAMD_SOCK=/run/clamav/clamd.ctl
