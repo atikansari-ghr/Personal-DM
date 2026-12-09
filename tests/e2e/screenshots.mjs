@@ -9,6 +9,7 @@
 import { chromium } from "playwright";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { assertNoErrorOnScreen } from "./shotguard.mjs";
 
 const BASE = process.env.BASE || "http://localhost:8000";
 const SHOTS = process.env.PUBLIC_SHOTS || "docs/images/screenshots";
@@ -78,6 +79,7 @@ async function capture(page, file, caption) {
     return { issues: issues.slice(0, 5), text: document.body.innerText };
   });
   expect(!q.issues.length, `${file}: ${q.issues.join("; ")}`);
+  await assertNoErrorOnScreen(page, file);
   for (const [re, what] of PRIVATE) {
     const m = q.text.match(re);
     expect(!m, `${file}: ${what} visible: "${m?.[0]?.slice(0, 60)}"`);
@@ -389,7 +391,7 @@ await step("AT-499 Change Set AB documentation screenshots (Maintenance & Operat
   const doc = (await jobs("operation=doctor"))[0] || (await api(p, "/api/maintenance/doctor", { method: "POST" })).data;
   await p.goto(`${BASE}/settings/system?job=${doc.id}`);
   await p.waitForSelector(".modal [data-doctor] [data-component]", { timeout: 120000 });
-  await capture(p, "maintenance-doctor.png", "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED");
+  await capture(p, "maintenance-doctor.png", "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED (test container: services and optional engines absent)");
   // Repair Plan waiting for confirmation (a missing data directory), then cancelled
   fs.rmSync(`${process.env.PD_DATA_DIR}/tmp`, { recursive: true, force: true });
   const rep = await api(p, "/api/maintenance/run/repair", { body: {} });

@@ -3,6 +3,7 @@
 // Uses only synthetic names and files. Saves screenshots to docs/screenshots/.
 import { chromium } from "playwright";
 import fs from "node:fs";
+import { cleanShot } from "./shotguard.mjs";
 
 const BASE = process.env.BASE || "http://localhost:8000";
 const SHOTS = process.env.SHOTS || "docs/screenshots";
@@ -23,7 +24,7 @@ page.on("console", (m) => m.type() === "error" && !/favicon|401|403|404/.test(m.
 await step("first-run setup: Main Administrator, then optional family members", async () => {
   await page.goto(BASE + "/");
   await page.waitForURL(/setup/);
-  await page.screenshot({ path: `${SHOTS}/01-setup-code.png` });
+  await cleanShot(page, { path: `${SHOTS}/01-setup-code.png` });
   await page.fill("#token", process.env.SETUP_TOKEN);
   await page.click("text=Continue");
   await page.waitForSelector("h1:has-text('Main administrator')");
@@ -31,7 +32,7 @@ await step("first-run setup: Main Administrator, then optional family members", 
   await page.fill("#admin-u", "admin");
   await page.fill("#admin-r", "Father");
   await page.fill("#admin-p", PW);
-  await page.screenshot({ path: `${SHOTS}/02-setup-admin.png` });
+  await cleanShot(page, { path: `${SHOTS}/02-setup-admin.png` });
   await page.click("button:has-text('Continue')");
   await page.waitForSelector("h1:has-text('Add family members')");
   if (!(await page.locator("button:has-text('Skip for now')").count())) throw new Error("members step must be skippable");
@@ -43,7 +44,7 @@ await step("first-run setup: Main Administrator, then optional family members", 
     await page.fill(`#m${i}-u`, members[i][1]);
     await page.fill(`#m${i}-r`, members[i][2]);
   }
-  await page.screenshot({ path: `${SHOTS}/03-setup-members.png` });
+  await cleanShot(page, { path: `${SHOTS}/03-setup-members.png` });
   await page.click("button:has-text('Continue')");
   await page.click("button:has-text('Create 6 accounts')");
   await page.waitForSelector("text=All set");
@@ -56,7 +57,7 @@ await step("login page and sign in as the administrator", async () => {
   await page.waitForSelector(".lx-card h1:has-text('Sign in')");
   await page.fill("#username", "admin");
   await page.fill("#password", PW);
-  await page.screenshot({ path: `${SHOTS}/04-login.png` });
+  await cleanShot(page, { path: `${SHOTS}/04-login.png` });
   await page.click("button:has-text('Sign in')");
   await page.waitForSelector("text=Good");
 });
@@ -82,7 +83,7 @@ await step("passport type is Manual: nothing is recognised until Run OCR is chos
   await page.waitForSelector(".detail-pane .ocr-panel >> text=OCR: Not processed");
   await page.click(".detail-pane button:has-text('Run OCR…')");
   await page.waitForSelector(".modal:has-text('Text recognition (OCR)')");
-  await page.screenshot({ path: `${SHOTS}/05-ocr-run.png` });
+  await cleanShot(page, { path: `${SHOTS}/05-ocr-run.png` });
   await page.click(".modal button:has-text('Run OCR')");
   await page.waitForSelector(".toast:has-text('Text recognition queued')");
   await page.waitForSelector(".detail-pane >> text=OCR: Needs review", { timeout: 90000 });
@@ -93,7 +94,7 @@ await step("Overview shows the date, holidays and the recent document", async ()
   await page.waitForSelector(".ov-grid [data-widget=date] .ov-hijri");
   await page.waitForSelector(".ov-grid [data-widget=calendar] .ov-cal-grid");
   await page.waitForSelector(".ov-grid >> text=Son1 Passport");
-  await page.screenshot({ path: `${SHOTS}/06-overview.png` });
+  await cleanShot(page, { path: `${SHOTS}/06-overview.png` });
 });
 
 await step("three-panel folder browser with preview and suggested details", async () => {
@@ -102,33 +103,33 @@ await step("three-panel folder browser with preview and suggested details", asyn
   await page.click(".doc-card:has-text('Passport')");
   await page.waitForSelector(".detail-pane >> text=Details");
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/07-folders-three-panel.png` });
+  await cleanShot(page, { path: `${SHOTS}/07-folders-three-panel.png` });
 });
 
 await step("confirm suggested dates -> generated name with years", async () => {
   const btn = page.locator(".detail-pane button:has-text('Confirm all')");
   if (await btn.count()) await btn.click();
   await page.waitForSelector(".detail-pane h2:has-text('(2016–2026)')", { timeout: 15000 });
-  await page.screenshot({ path: `${SHOTS}/08-details-confirmed.png` });
+  await cleanShot(page, { path: `${SHOTS}/08-details-confirmed.png` });
 });
 
 await step("search with highlighted snippet", async () => {
   await page.fill("#global-search", "sample");
   await page.keyboard.press("Enter");
   await page.waitForSelector("text=Results for");
-  await page.screenshot({ path: `${SHOTS}/09-search.png` });
+  await cleanShot(page, { path: `${SHOTS}/09-search.png` });
 });
 
 await step("notifications settings (admin) render with reminder days", async () => {
   await page.goto(BASE + "/settings/notifications");
   await page.waitForSelector("text=Expiry reminder days");
-  await page.screenshot({ path: `${SHOTS}/10-settings-notifications.png` });
+  await cleanShot(page, { path: `${SHOTS}/10-settings-notifications.png` });
 });
 
 await step("family & access settings", async () => {
   await page.goto(BASE + "/settings/family");
   await page.waitForSelector("text=Family groups");
-  await page.screenshot({ path: `${SHOTS}/11-settings-family.png` });
+  await cleanShot(page, { path: `${SHOTS}/11-settings-family.png` });
 });
 
 await step("profile page and blue theme applies", async () => {
@@ -138,13 +139,13 @@ await step("profile page and blue theme applies", async () => {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "blue");
   await page.goto(BASE + "/settings/account");
   await page.waitForSelector("text=Profile information");
-  await page.screenshot({ path: `${SHOTS}/12-profile-blue-theme.png` });
+  await cleanShot(page, { path: `${SHOTS}/12-profile-blue-theme.png` });
 });
 
 await step("help guide renders bundled documentation", async () => {
   await page.goto(BASE + "/help/getting-started");
   await page.waitForSelector(".markdown h1");
-  await page.screenshot({ path: `${SHOTS}/13-help.png` });
+  await cleanShot(page, { path: `${SHOTS}/13-help.png` });
 });
 
 await step("another user keeps their own (green) theme and forced password change", async () => {
@@ -163,12 +164,12 @@ await step("another user keeps their own (green) theme and forced password chang
   await p2.waitForSelector("text=Good");
   const theme = await p2.evaluate(() => document.documentElement.dataset.theme);
   if (theme !== "green") throw new Error("expected green theme for son1, got " + theme);
-  await p2.screenshot({ path: `${SHOTS}/14-mobile-overview.png` });
+  await cleanShot(p2, { path: `${SHOTS}/14-mobile-overview.png` });
   const overflow = await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) throw new Error("horizontal overflow on mobile");
   await p2.goto(BASE + "/folders");
   await p2.waitForSelector(".doc-card, .empty");
-  await p2.screenshot({ path: `${SHOTS}/15-mobile-folders.png` });
+  await cleanShot(p2, { path: `${SHOTS}/15-mobile-folders.png` });
   const manifest = await p2.evaluate(async () => (await fetch("/manifest.webmanifest")).json());
   if (!manifest.icons?.length || manifest.display !== "standalone") throw new Error("manifest incomplete");
   await c2.close();

@@ -34,10 +34,29 @@ FAKE_WA=$!
 for _ in $(seq 1 20); do [ -s "$LOGDIR/wa.port" ] && break; sleep 0.5; done
 WA_BRIDGE="http://127.0.0.1:$(cat "$LOGDIR/wa.port")"
 (cd backend && ../$PY manage.py shell -c "from apps.core import config; config.set_value('whatsapp.bridge_url', '$WA_BRIDGE')" >/dev/null)
+# Demo instance with its connections set up, so the guide screenshots show a configured system rather than
+# "not configured" warnings: a local SMTP sink (nothing leaves the machine) and a local authentik stand-in.
+$PY tests/fake_smtp.py "$LOGDIR/smtp.port" >"$LOGDIR/smtp.log" 2>&1 &
+FAKE_SMTP=$!
+$PY tests/fake_oidc.py "$LOGDIR/oidc.issuer" >"$LOGDIR/oidc.log" 2>&1 &
+FAKE_OIDC=$!
+for _ in $(seq 1 20); do [ -s "$LOGDIR/smtp.port" ] && [ -s "$LOGDIR/oidc.issuer" ] && break; sleep 0.5; done
+export AUTHENTIK_ISSUER; AUTHENTIK_ISSUER=$(cat "$LOGDIR/oidc.issuer")
+(cd backend && ../$PY manage.py shell -c "
+from apps.core import config
+config.set_value('smtp.host', '127.0.0.1'); config.set_value('smtp.port', $(cat "$LOGDIR/smtp.port"))
+config.set_value('smtp.security', 'none'); config.set_value('smtp.from_address', 'personal-dm@family.example')
+config.set_value('smtp.enabled', True)
+# the demo family does not use Telegram, so critical notifications go in-app and by email
+config.set_value('notifications.critical_channels', ['in_app', 'email'])" >/dev/null)
 MAINT=""
-trap 'kill $WEB $WORKER $FAKE_CLAMD $FAKE_WA $MAINT 2>/dev/null || true; rm -rf "$LOGDIR/backup-destination"' EXIT
+trap 'kill $WEB $WORKER $FAKE_CLAMD $FAKE_WA $FAKE_SMTP $FAKE_OIDC $MAINT 2>/dev/null || true; rm -rf "$LOGDIR/backup-destination"' EXIT
 for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health >/dev/null 2>&1 && break; sleep 1; done
 BASE=http://localhost:8000 SETUP_TOKEN="$TOKEN" FIXTURE="$FIXTURE" node tests/e2e/flow.mjs
+# the demo family's (example-domain) email addresses, so email notifications are deliverable to the local SMTP sink
+(cd backend && ../$PY manage.py shell -c "
+from django.contrib.auth import get_user_model
+for u in get_user_model().objects.filter(email=''): u.email = f'{u.username}@family.example'; u.save(update_fields=['email'])" >/dev/null)
 BASE=http://localhost:8000 node tests/e2e/a11y.mjs
 $PY tests/e2e/make_parity_fixtures.py "$LOGDIR/parity" >/dev/null
 BASE=http://localhost:8000 PARITY="$LOGDIR/parity" node tests/e2e/parity.mjs

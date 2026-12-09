@@ -102,3 +102,13 @@ class FakeOIDC:
                                         "id_token": fake.id_token(entry["claims"], entry["nonce"], **entry["override"])})
 
         return H
+
+
+if __name__ == "__main__":
+    # Standalone for the browser tests and screenshots: a reachable authentik stand-in on 127.0.0.1.
+    # Usage: python tests/fake_oidc.py ISSUER_FILE
+    import sys
+    fake = FakeOIDC()
+    with open(sys.argv[1], "w") as f:
+        f.write(fake.issuer)
+    threading.Event().wait()

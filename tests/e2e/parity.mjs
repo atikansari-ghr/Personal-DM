@@ -4,6 +4,7 @@
 // Usage: BASE=http://localhost:8000 PARITY=/tmp/parity node tests/e2e/parity.mjs
 import { chromium } from "playwright";
 import fs from "node:fs";
+import { cleanShot } from "./shotguard.mjs";
 import path from "node:path";
 
 const BASE = process.env.BASE || "http://localhost:8000";
@@ -81,7 +82,7 @@ async function snap(p, opts) {
     const m = text.match(re);
     if (m) throw new Error(`${opts.path}: ${what} visible in a public screenshot: "${m[0].slice(0, 60)}"`);
   }
-  await p.screenshot(opts);
+  await cleanShot(p, opts);
   if (desktop && (vp.width !== 1440 || vp.height !== 900)) await p.setViewportSize(vp);
 }
 
@@ -823,7 +824,7 @@ await step("AT-176..186 rich notifications: TEST messages, Notification Center, 
 });
 
 await step("AT-146 authentik settings and sign-in button", async () => {
-  await api(page, "/api/settings", { method: "PUT", body: { values: { "authentik.enabled": true, "authentik.issuer": "https://auth.example.test/application/o/personal-dm/",
+  await api(page, "/api/settings", { method: "PUT", body: { values: { "authentik.enabled": true, "authentik.issuer": process.env.AUTHENTIK_ISSUER || "https://auth.example.test/application/o/personal-dm/",
     "authentik.client_id": "personal-dm-demo", "authentik.client_secret": "demo-secret-not-real" } } });
   await page.goto(BASE + "/settings/authentication");
   await page.waitForSelector("text=External identity providers — authentik");
