@@ -197,7 +197,7 @@ await step("AT-323/AT-325/AT-327 Trusted Zone, sign-in map and devices", async (
 await step("AT-334 Help: categories, breadcrumbs, TOC, callouts and contextual Learn more links", async () => {
   await page.goto(BASE + "/help");
   await page.waitForSelector(".help-cat h3:has-text('Backup & Recovery')");
-  await page.click("a:has-text('Backup & Recovery'):visible");
+  await page.click("main a:has-text('Backup & Recovery'):visible");
   await page.waitForSelector(".breadcrumbs:has-text('Backup & Recovery')");
   expect(await page.locator(".toc a").count() > 2, "table of contents");
   expect(await page.locator(".callout").count() > 0, "callouts rendered");
