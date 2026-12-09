@@ -74,13 +74,13 @@ they had until they choose otherwise.
 <!-- audience-section: main_admin -->
 ### Provider cards (main administrator) {#providers}
 
-**Settings → Connections** starts with a card per provider. Each card shows its real state, never a placeholder:
+**Admin Settings → Security & Access → Connections** starts with a card per provider. Each card shows its real state, never a placeholder:
 
 | Status | Meaning |
 | --- | --- |
 | **Connected** | Working: always for In-App; for WhatsApp, the bridge is running and compatible |
 | **Configured** | Set up (for example SMTP or a Telegram bot); people can choose it |
-| **Disabled by Admin** | Turned off in Settings → Connections; saved webhooks or links are kept |
+| **Disabled by Admin** | Turned off in Admin Settings → Security & Access → Connections; saved webhooks or links are kept |
 | **Available – not configured** | The feature exists but still needs its settings |
 | **Degraded** | Turned on, but not working right now (for example the WhatsApp bridge stopped). Other channels are not affected |
 | **Not installed** | The optional WhatsApp bridge is not installed on the server |
@@ -172,7 +172,8 @@ Rules:
   password reset email, whose single-use link is sent directly by email and never stored; see
   [security templates](#security-templates)); opening one still requires
   signing in and the normal permission checks, so a forwarded email gives nobody access.
-- **Releasing a file from quarantine is never offered in a message.** Release stays inside the app, in Settings →
+- **Releasing a file from quarantine is never offered in a message.** Release stays inside the app, in Admin Settings →
+  Security & Access →
   Security → Antivirus, for the main administrator only (see [quarantine](antivirus.md#quarantine)). Actions that
   would point at the API or at a release are refused, also in custom templates.
 - **Snooze 7 days** pauses expiry reminders for that document for you only, for seven days, and marks the card as
@@ -250,7 +251,7 @@ page inside the app; it never opens another site.
 <!-- audience-section: main_admin -->
 ## Template Manager (main administrator) {#templates}
 
-**Settings → Notifications → Templates** changes the presentation of a notification, per event and per channel (or
+**Admin Settings → Notifications → Templates** changes the presentation of a notification, per event and per channel (or
 for all channels at once). You can change:
 
 - **Title / subject** and **Heading**,
@@ -349,7 +350,7 @@ the only record is the audit entry `notifications.test_sent`.
 
 ## Delivery history {#delivery}
 
-**Settings → Notifications → Delivery history** (main administrator) lists external messages (email, Telegram,
+**Admin Settings → Notifications → Delivery history** (main administrator) lists external messages (email, Telegram,
 push) with the event, recipient, channel, state, number of attempts and time. Filter by channel and state; TEST
 messages are marked.
 
@@ -453,7 +454,7 @@ You only ever see your own messages.
 <!-- audience-section: main_admin -->
 ## Delivery health (administrators) {#delivery-health}
 
-**Settings → Notifications → Notification delivery health** shows, for the last 7 days:
+**Admin Settings → Notifications → Notification delivery health** shows, for the last 7 days:
 
 - the number of messages per channel and status;
 - messages waiting more than 6 hours;
@@ -468,7 +469,7 @@ It shows counts only: no message text, addresses or secrets.
 
 ## Test notifications {#test}
 
-- **Email and Telegram:** Settings → Connections → *Send test* (administrator).
+- **Email and Telegram:** Admin Settings → Security & Access → Connections → *Send test* (administrator).
 - **Discord and WhatsApp Personal:** *Send test* on their cards in My account → Notifications. Each is a clearly
   marked TEST message, sent only to your own webhook or your own WhatsApp. The test text cannot be changed.
 - **Templates:** Template Manager → *Send TEST* (see [Preview and TEST](#preview)).
@@ -494,7 +495,7 @@ Expiry reminders use the [document type](document-types.md#reminders) of the doc
 - the folder location.
 
 Severity: 7 days or less (or the expiry day itself) is **Critical**, up to 60 days **Warning**, otherwise
-**Information**. Dates use the installation time zone and the date format from Settings → General. Unconfirmed OCR
+**Information**. Dates use the installation time zone and the date format from Admin Settings → General. Unconfirmed OCR
 or Local AI values are never shown.
 
 The **document number** is complete with **Full Details** (the default) and left out with **Minimal Details**; it is
@@ -509,7 +510,7 @@ How much a notification shows. It changes **presentation only, never permissions
 | **Full Details** (default) | Complete names, document type, owner, expiry and status, the **complete document number**, and for security events the **complete IPv4/IPv6 address**, location, network and device, on every channel (in-app, email, Telegram, WhatsApp, Discord, push where it fits) |
 | **Minimal Details** | A short summary and a link to Personal DM; names, document numbers and IP addresses are left out |
 
-- The main administrator sets the system default in **Settings → Notifications → Notification policy → Notification
+- The main administrator sets the system default in **Admin Settings → Notifications → Notification policy → Notification
   Detail Level**.
 - Each person can choose **Use system default**, **Full Details** or **Minimal Details** under **My account →
   Notifications → Notification detail**.

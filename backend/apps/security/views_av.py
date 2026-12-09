@@ -66,7 +66,7 @@ def overview(request):
 def scan(request):
     """Scan one document (all its files), one folder tree, or the entire existing library."""
     if not config.get("antivirus.enabled"):
-        return _err("Antivirus scanning is turned off in Settings → Security → Antivirus.")
+        return _err("Antivirus scanning is turned off in Admin Settings → Security & Access → Security → Antivirus.")
     d = request.data
     if d.get("document"):
         doc = get_object_or_404(Document, pk=d["document"])
@@ -184,7 +184,7 @@ def diagnose(request):
 def selftest(request):
     """Clean file + EICAR test pattern through the upload scan path; temporary files are removed."""
     if not config.get("antivirus.enabled"):
-        return _err("Antivirus scanning is turned off in Settings → Security → Antivirus.")
+        return _err("Antivirus scanning is turned off in Admin Settings → Security & Access → Security → Antivirus.")
     return Response(av.self_test(actor=request.user))
 
 

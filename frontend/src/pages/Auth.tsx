@@ -12,13 +12,13 @@ import { Reauth } from "../components/Reauth";
 
 const GOOGLE_ERRORS: Record<string, string> = {
   google_disabled: "Google sign-in is not enabled.",
-  google_unlinked: "This Google account is not linked to a family account. Sign in with your password, then link Google in Settings → My account.",
+  google_unlinked: "This Google account is not linked to a family account. Sign in with your password, then link Google in My account.",
   google_denied: "Google sign-in was cancelled.",
   google_state: "The Google sign-in attempt expired or was tampered with. Please try again.",
   google_invalid: "Google's response could not be verified. Please try again or contact your administrator.",
   authentik_disabled: "Sign-in with authentik is not enabled.",
   authentik_unavailable: "authentik cannot be reached right now. Sign in with your password instead.",
-  authentik_unlinked: "This authentik account is not linked to a family account. Sign in with your password, then link authentik in Settings → My account → Password & security.",
+  authentik_unlinked: "This authentik account is not linked to a family account. Sign in with your password, then link authentik in My account → Password & security.",
   authentik_denied: "Sign-in with authentik was cancelled.",
   authentik_state: "The authentik sign-in attempt expired or was tampered with. Please try again.",
   authentik_invalid: "authentik's response could not be verified. Please try again or contact your administrator.",

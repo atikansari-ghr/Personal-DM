@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Root helper for host security operations requested from Settings → Security. Standard library only.
+"""Root helper for host security operations requested from Admin Settings → Security & Access → Security. Standard library only.
 
 Started by personaldocs-host.service (via `personaldocs host-apply`) when the web app writes
 <data-dir>/host/request.json. Only these fixed actions exist, so the web app cannot make root run anything else:
@@ -11,7 +11,7 @@ Started by personaldocs-host.service (via `personaldocs host-apply`) when the we
 * ``antivirus_repair`` — diagnose and repair the local ClamAV daemon/socket (clamav_check.py; fixed steps only).
 * ``reboot``           — drain the Personal DM services and reboot the host (once; duplicates are ignored).
 
-Change Set AB — WebGUI maintenance (Settings → System → Maintenance & Operations). Each runs one fixed
+Change Set AB — WebGUI maintenance (Admin Settings → System → Maintenance & Operations). Each runs one fixed
 ``personaldocs`` command; nothing from the request reaches a shell, only validated values become separate arguments:
 
 * ``app_check_updates`` — ``personaldocs check-updates --json`` (fetch from the configured source; never installs).

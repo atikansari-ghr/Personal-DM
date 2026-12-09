@@ -78,7 +78,7 @@ def validate_request(doc: Document, sources: list[dict], languages: list[str], *
         if doc.ocr_override == "disabled":
             raise OCRError("OCR is disabled for this document. Choose “Enable OCR for this document” first.")
         raise OCRError("Text recognition is disabled for this document type. An administrator can change this in "
-                       "Settings → OCR & processing.")
+                       "Admin Settings → Documents & OCR → OCR & processing.")
     if engine not in (None, "", *ocr_engines.ENGINES):
         raise OCRError("Unknown OCR engine.")
     profile = profile or ocr_engines.profile_for(doc)
@@ -86,7 +86,7 @@ def validate_request(doc: Document, sources: list[dict], languages: list[str], *
         raise OCRError("Unknown language profile.")
     if profile not in ocr_engines.offered_profiles() and profile != ocr_engines.profile_for(doc):
         raise OCRError(f"The language profile “{OCR_PROFILES[profile]}” is not offered. An administrator can add it in "
-                       "Settings → OCR & processing.")
+                       "Admin Settings → Documents & OCR → OCR & processing.")
     if not sources:
         raise OCRError("Choose at least one file to recognise.")
     versions = {str(v.id): v for v in DocumentVersion.objects.filter(document=doc)}
@@ -126,7 +126,7 @@ def validate_request(doc: Document, sources: list[dict], languages: list[str], *
         installed = set(ocr_policy.installed_languages())
         for code in langs:
             if code not in offered:
-                raise OCRError(f"The language “{code}” is not offered. An administrator can add it in Settings → OCR & processing.")
+                raise OCRError(f"The language “{code}” is not offered. An administrator can add it in Admin Settings → Documents & OCR → OCR & processing.")
             if engine == "tesseract" and code not in installed:
                 raise OCRError(f"The {ocr_policy.LANGUAGE_NAMES.get(code, code)} language pack is not installed on the server. "
                                "Ask the administrator to run `sudo personaldocs repair`.")

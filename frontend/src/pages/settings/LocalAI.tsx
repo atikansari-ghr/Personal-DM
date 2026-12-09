@@ -229,7 +229,7 @@ function AiJobsCard() {
 export default function LocalAIPanel() {
   return (
     <div className="stack">
-      <div className="card"><p>AI is optional and is <strong>not</strong> an OCR engine: OCR (Settings → OCR) always reads the document first and works the same without AI. AI only <strong>suggests</strong> — nothing changes until a person accepts it — and Ask AI only sees documents the asking person may open. <Link to="/help/local-ai">AI guide</Link></p>
+      <div className="card"><p>AI is optional and is <strong>not</strong> an OCR engine: OCR (Admin Settings → Documents & OCR → OCR & processing) always reads the document first and works the same without AI. AI only <strong>suggests</strong> — nothing changes until a person accepts it — and Ask AI only sees documents the asking person may open. <Link to="/help/local-ai">AI guide</Link></p>
         <p className="small muted">A 2-CPU / 4 GB container cannot run useful models itself: run LM Studio or Ollama on a PC or server on your LAN (Local), or add a cloud provider (Cloud) and choose exactly what it may receive.</p></div>
       <SettingsForm section="ai" title="Document Processing" />
       <ProfilesCard />

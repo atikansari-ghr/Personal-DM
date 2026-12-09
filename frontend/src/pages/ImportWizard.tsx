@@ -148,7 +148,7 @@ export default function ImportWizard() {
         {session?.user?.is_main_admin && (
           <div className="card stack">
             <h2>From the server or NAS</h2>
-            <p className="small muted">Files are copied into the library. The source folder is never changed, moved or deleted. Only folders listed under Settings → Documents & folders → Approved server import folders can be used.</p>
+            <p className="small muted">Files are copied into the library. The source folder is never changed, moved or deleted. Only folders listed under Admin Settings → Documents & OCR → Documents & folders → Approved server import folders can be used.</p>
             <div className="row"><input type="text" aria-label="Server folder path" placeholder="/mnt/nas/old-documents" value={serverRoot} onChange={(e) => setServerRoot(e.target.value)} className="grow" /><button className="btn primary" disabled={!serverRoot || busy} onClick={scanServer}>Scan</button></div>
           </div>
         )}

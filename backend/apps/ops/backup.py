@@ -42,7 +42,7 @@ def check_target() -> Path:
         pass
     raw = config.get("backup.target")
     if not raw:
-        raise BackupError("No backup destination is configured (Settings → Storage & Backup).")
+        raise BackupError("No backup destination is configured (Admin Settings → Backup & Recovery → Destinations).")
     target = Path(raw)
     if not target.is_dir():
         raise BackupError(f"Backup destination {target} is not reachable. Is the NAS share mounted?")

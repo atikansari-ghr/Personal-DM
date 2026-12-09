@@ -114,7 +114,7 @@ await step("AT-270 offline access screens (folder dialog, Offline page, phone)",
   await capture(D.page, "offline-access.png", "Offline access on this device: folders, documents, status, storage and Update all");
   await D.page.goto(BASE + "/settings/offline");
   await D.page.waitForSelector("text=People and devices");
-  await capture(D.page, "settings-offline-pwa.png", "Settings → Offline & PWA: policy, per-person access, devices and app icons");
+  await capture(D.page, "settings-offline-pwa.png", "Admin Settings → Offline & PWA: policy, per-person access, devices and app icons");
 });
 
 await step("AT-271 document, OCR text, viewer and notifications", async () => {
@@ -365,7 +365,7 @@ await step("AT-499 Change Set AB documentation screenshots (Maintenance & Operat
   const jobs = async (q) => (await api(p, `/api/maintenance/jobs?${q}`)).data.jobs;
   await p.goto(BASE + "/settings/system");
   await p.waitForSelector("[data-maintenance] [data-panel=storage]");
-  await capture(p, "maintenance-operations.png", "Settings → System → Maintenance & Operations: update check, Update Application, Doctor, Repair, restart and caches");
+  await capture(p, "maintenance-operations.png", "Admin Settings → System → Maintenance & Operations: update check, Update Application, Doctor, Repair, restart and caches");
   // a running upgrade: the live steps while it runs (scripted root command, see tests/e2e/maint_helper.py)
   fs.writeFileSync(SC, "slow");
   await api(p, "/api/backup/stepup", { body: { password: PW } });
@@ -410,7 +410,7 @@ await step("AT-499 Change Set AB documentation screenshots (Maintenance & Operat
   await capture(p, "active-sessions-tile.png", "The Active Sessions tile on the Overview: Active, Signed In and Untrusted counts and recent sessions");
   await p.goto(BASE + "/settings/security?view=sessions");
   await p.waitForSelector("[data-active-sessions] [data-session-table]");
-  await capture(p, "active-sessions.png", "Settings → Security → Active Sessions: state, address, trust, approximate location, device and risk, with filters");
+  await capture(p, "active-sessions.png", "Admin Settings → Security & Access → Security → Active Sessions: state, address, trust, approximate location, device and risk, with filters");
   await p.locator("[data-session-table] tbody tr").first().click();
   await p.waitForSelector(".modal [data-session-detail]");
   await capture(p, "active-sessions-detail.png", "Session details with Terminate Session (main administrator)");

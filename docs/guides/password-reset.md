@@ -60,8 +60,8 @@ a template. See [security templates](notifications.md#security-templates).
 
 | You are | You can reset |
 |---|---|
-| Main administrator (Settings → Family & access) | Every other account, including another main administrator |
-| Administrator role (Settings → Users) | Every other account **except a main administrator**: the row shows **Protected** |
+| Main administrator (Admin Settings → Family & Users) | Every other account, including another main administrator |
+| Administrator role (Admin Settings → Users) | Every other account **except a main administrator**: the row shows **Protected** |
 | Family member | Nobody |
 
 Nobody resets their own password here; use **My account → Password & security → Change password**. A disabled account
@@ -72,7 +72,7 @@ must be enabled first. If no main administrator can sign in, use the server cons
 
 ![Reset password dialog with the two methods (synthetic data)](../images/screenshots/admin-reset-password.png)
 
-Open **Settings → Family & access** (or **Settings → Users**), find the person's row and click **Reset password…**. If
+Open **Admin Settings → Family & Users** (or **Admin Settings → Users**), find the person's row and click **Reset password…**. If
 you have not confirmed it's you in the last few minutes, the **Confirm it's you** dialog asks for your password or a
 passkey first. The dialog offers two methods.
 
@@ -111,7 +111,7 @@ What happens:
   reset.
 - The audit log records `family.password_reset_email`.
 
-Requirements: SMTP must be configured (Settings → Notifications → Email) and the account needs an email address. When
+Requirements: SMTP must be configured (Admin Settings → Notifications → Email) and the account needs an email address. When
 **Deployment exposure** (`security.deployment`) is *Published on the Internet*, reset links are only sent when
 `PD_PUBLIC_ORIGIN` is an `https://` address. The self-service **Forgot password?** uses the same email and the same
 rules.

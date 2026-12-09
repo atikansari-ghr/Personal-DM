@@ -23,7 +23,7 @@ account has an authenticator app, the password also needs the code. A passkey mu
 that is only touched, without its PIN, is not enough.
 
 The folder stays open **on that device only** for a few minutes (5 by default; the administrator sets this in
-**Settings → Documents & folders → Protected folder unlock time**). It locks again earlier when the app or tab goes
+**Admin Settings → Documents & OCR → Documents & folders → Protected folder unlock time**). It locks again earlier when the app or tab goes
 to the background, when you choose **Lock now** in its menu, and when you sign out. Your other phones and browsers
 stay locked.
 

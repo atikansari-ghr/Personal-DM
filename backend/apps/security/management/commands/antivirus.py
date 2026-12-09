@@ -38,7 +38,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Application view: {h['state_label']} (socket {h.get('socket')}) {h.get('error') or ''}".rstrip())
             return
         if not config.get("antivirus.enabled"):
-            raise CommandError("Antivirus scanning is turned off in Settings → Security → Antivirus.")
+            raise CommandError("Antivirus scanning is turned off in Admin Settings → Security & Access → Security → Antivirus.")
         res = av.self_test()
         self.stdout.write(f"Application self-test via {res['socket']}: {'PASSED' if res['ok'] else 'FAILED'} — {res['detail']}"
                           f" (temporary files removed: {'yes' if res['artifacts_removed'] else 'NO'})")

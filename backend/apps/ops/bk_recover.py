@@ -456,7 +456,7 @@ def build_report(st: dict, mode: str, checks: list, integrations: dict, security
     v = st.get("verification", {})
     failed = [c for c in checks if not c["ok"]]
     follow = ["Review the Recovery & Security Report and keep the exported copy offline.",
-              "Run a Full backup now (Settings → Storage & backup → Backup & Recovery → Back up now).",
+              "Run a Full backup now (Admin Settings → Backup & Recovery → Back up now).",
               "Export a new Emergency Recovery Package if the key generation changed."]
     for i in integrations.get("items", []):
         if i["state"] != "verified":

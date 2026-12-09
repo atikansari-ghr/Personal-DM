@@ -161,7 +161,7 @@ test passes. A test never sends a message.
 | Email import accounts | Sign in and out. |
 | Google / authentik sign-in | Configuration restored; sign in once to confirm. |
 
-Expired or revoked credentials show **Action Required**. Fix them in Settings, then open **Settings → Backup & Recovery
+Expired or revoked credentials show **Action Required**. Fix them in Settings, then open **Admin Settings → Backup & Recovery
 → Overview → After the recovery** and click **Verify again**. Use **Accept as fixed** for an item you fixed another way.
 
 ## 8. Health checks and report {#report}
@@ -186,7 +186,7 @@ It writes the **Recovery & Security Report**:
 
 The report **never** contains passwords, the Recovery Key, emergency package contents, API tokens, OAuth secrets,
 webhook addresses or linked-device credentials. It is saved in `/var/lib/personaldocs/recovery/report-<id>.json` and
-listed under **Settings → Backup & Recovery → Restores & reports**, where **Export report (JSON)** downloads it.
+listed under **Admin Settings → Backup & Recovery → Restores & reports**, where **Export report (JSON)** downloads it.
 
 Only after the report is written does the application open again (the 503 page disappears).
 

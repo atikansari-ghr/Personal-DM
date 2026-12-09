@@ -6,7 +6,7 @@
 ## Setting it up {#setup}
 
 1. In authentik, create an **OAuth2/OpenID Provider** (confidential client, signing key set) and an **Application** for it.
-2. In Personal DM open **Settings → Authentication → External identity providers — authentik** and press **Test connection**. Copy the **Redirect URI** it shows (`https://<your address>/api/auth/authentik/callback`) into the provider's *Redirect URIs*.
+2. In Personal DM open **Admin Settings → Security & Access → Authentication → External identity providers — authentik** and press **Test connection**. Copy the **Redirect URI** it shows (`https://<your address>/api/auth/authentik/callback`) into the provider's *Redirect URIs*.
 3. Enter the provider's **Issuer** (for example `https://auth.example.com/application/o/personal-dm/`), the **Client ID** and **Client secret** (stored encrypted, never shown again), keep the scopes `openid profile email`, turn on **Sign in with authentik** and save.
 4. Press **Test connection** again: the discovery document, issuer, signing keys and PKCE support are checked.
 

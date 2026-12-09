@@ -14,7 +14,7 @@ class NotConfigured(Exception):
 class RegistryEmailBackend(EmailBackend):
     def __init__(self, **kwargs):
         if not config.get("smtp.enabled") or not config.get("smtp.host"):
-            raise NotConfigured("Email (SMTP) is not configured. Configure it in Settings → Connections.")
+            raise NotConfigured("Email (SMTP) is not configured. Configure it in Admin Settings → Security & Access → Connections.")
         security = config.get("smtp.security")
         super().__init__(
             host=config.get("smtp.host"),

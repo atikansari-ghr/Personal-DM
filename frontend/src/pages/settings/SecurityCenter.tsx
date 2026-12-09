@@ -8,7 +8,7 @@ import { SecurityPanel } from "./Security";
 import { IntegrityCard } from "./Admin";
 import ActiveSessions from "./ActiveSessions";
 
-/** Settings → Security: overview and score, antivirus, Internet security test, OS updates, firewall, records, storage. */
+/** Admin Settings → Security & Access → Security: overview and score, antivirus, Internet security test, OS updates, firewall, records, storage. */
 
 const SEV_CLASS: Record<string, string> = { critical: "danger", high: "danger", medium: "soon", low: "neutral", info: "neutral" };
 const STATUS_CLASS: Record<string, string> = { passed: "ok", warning: "soon", failed: "danger", error: "danger", running: "neutral" };

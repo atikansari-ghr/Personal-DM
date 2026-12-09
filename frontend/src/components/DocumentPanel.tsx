@@ -227,7 +227,7 @@ export default function DocumentPanel({ id, full, onChanged }: { id: string; ful
           <h2 className={`doc-title${full ? " full" : ""}`}>{doc.title}</h2>
           <div className="doc-badges"><StateBadge state={doc.state} />{doc.ocr && doc.ocr.state !== "not_processed" && <OcrStateBadge state={doc.ocr.state} />}<ExpiryBadge expiry={doc.expiry} /><AvBadge status={v?.antivirus?.status} /><OfflineBadge docId={doc.id} />{doc.archived && <span className="badge neutral">Archived</span>}</div>
           {v && <div className="doc-meta small muted"><span className="doc-file" title={v.original_name}>{v.original_name}</span><span>{formatBytes(v.size)}</span><span>v{v.number}</span></div>}
-          {v?.antivirus?.blocked && <div className="alert error" role="alert" style={{ marginTop: ".5rem" }}><strong>Quarantined by the antivirus ({v.antivirus.signature}).</strong> Preview, download, OCR and Local AI are blocked for this file. The main administrator can review it in Settings → Security → Antivirus.</div>}
+          {v?.antivirus?.blocked && <div className="alert error" role="alert" style={{ marginTop: ".5rem" }}><strong>Quarantined by the antivirus ({v.antivirus.signature}).</strong> Preview, download, OCR and Local AI are blocked for this file. The main administrator can review it in Admin Settings → Security & Access → Security → Antivirus.</div>}
           {v?.antivirus && ["not_scanned", "size_limit", "failed"].includes(v.antivirus.status) && <div className="small muted" style={{ marginTop: ".3rem" }}>Antivirus: {v.antivirus.detail || "not scanned"}</div>}
         </div>
         <div className="doc-actions">

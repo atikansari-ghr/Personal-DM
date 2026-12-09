@@ -316,7 +316,7 @@ def alert_incompatible() -> None:
         events.notify(admin, "whatsapp.incompatible", key=f"wa-incompat:{timezone.now():%Y%m%d}", cooldown_group="wa-incompatible",
                       title="WhatsApp Personal bridge needs a compatible update", icon="warning", severity="warning",
                       lines=["WhatsApp delivery is paused; people's fallback channels are used.",
-                             "Settings → Connections → WhatsApp Personal → Run Diagnostics, then: sudo personaldocs whatsapp-bridge update"],
+                             "Admin Settings → Security & Access → Connections → WhatsApp Personal → Run Diagnostics, then: sudo personaldocs whatsapp-bridge update"],
                       link="/settings/connections#conn-whatsapp")
 
 

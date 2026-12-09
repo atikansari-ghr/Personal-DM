@@ -17,4 +17,4 @@ class Command(BaseCommand):
         self.stdout.write(f"  with a pending suggestion: {r['with_suggestions']}")
         self.stdout.write(f"  in a folder that suggests a type: {r['folder_suggestions']}")
         self.stdout.write(f"values waiting for review after a type change: {r['unmapped_values']}")
-        self.stdout.write("Review suggestions in Settings → Documents & folders → Document types → Review untyped documents.")
+        self.stdout.write("Review suggestions in Admin Settings → Documents & OCR → Documents & folders → Document types → Review untyped documents.")

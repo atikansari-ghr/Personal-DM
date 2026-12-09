@@ -55,16 +55,16 @@ has tiles you choose the group they move to (General by default). Group names ha
 **Reset Layout** (in Edit Layout, after a confirmation) puts *your* Overview back to the default tiles, sizes and
 groups. It changes nothing else: no document, no setting and no other person's layout.
 
-The order and widget selection can also be changed in Settings → My account → Appearance → Overview widgets. Tiles
+The order and widget selection can also be changed in My account → Appearance → Overview widgets. Tiles
 added to Personal DM in a later release appear in your General group; tiles you removed stay removed.
 
 ## Hijri date {#hijri}
 
-The Hijri date is calculated with the open-source *hijridate* library, which implements the **Umm al-Qura** calendar used in Saudi Arabia (valid for 1343–1500 AH, that is 1924–2077). "Today" follows the **installation timezone** (Settings → General), not the browser, so everyone sees the same date. Because a local moon sighting can differ from the calculated calendar, the administrator can shift the Hijri date by up to two days (Settings → Overview & sign-in → *Hijri date adjustment*).
+The Hijri date is calculated with the open-source *hijridate* library, which implements the **Umm al-Qura** calendar used in Saudi Arabia (valid for 1343–1500 AH, that is 1924–2077). "Today" follows the **installation timezone** (Admin Settings → General), not the browser, so everyone sees the same date. Because a local moon sighting can differ from the calculated calendar, the administrator can shift the Hijri date by up to two days (Admin Settings → General → Overview & sign-in → *Hijri date adjustment*).
 
 ## Holidays {#holidays}
 
-Public holidays come from the bundled open-source **holidays** library; no dates are hard-coded. Saudi Arabia and India are selected by default. The administrator adds or removes countries in **Settings → Overview & sign-in → Holiday countries** with a searchable list of the supported countries (up to 12).
+Public holidays come from the bundled open-source **holidays** library; no dates are hard-coded. Saudi Arabia and India are selected by default. The administrator adds or removes countries in **Admin Settings → General → Overview & sign-in → Holiday countries** with a searchable list of the supported countries (up to 12).
 
 Each holiday shows its source and status:
 
@@ -75,7 +75,7 @@ Administrators correct the data under **Holiday corrections**: confirm or rename
 
 ## Weather {#weather}
 
-Weather is **off by default**. An administrator enables it in **Settings → Overview & sign-in**:
+Weather is **off by default**. An administrator enables it in **Admin Settings → General → Overview & sign-in**:
 
 - **Weather provider**: Open-Meteo, which needs no account. The forecast and city-search addresses can be changed for a commercial plan or a self-hosted mirror; an optional **API key** is stored encrypted and never shown again.
 - **Weather cache** (default 30 minutes): forecasts are reused for everyone who chose the same city, so the provider is asked rarely.

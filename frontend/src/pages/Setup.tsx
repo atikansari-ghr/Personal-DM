@@ -11,7 +11,7 @@ const suggestUsername = (name: string) => name.toLowerCase().normalize("NFKD").r
 
 /**
  * First-run setup. Only the main administrator is required; family members are optional, can be added here
- * (any number, or none) or later in Settings -> Family & access. Nothing is created from placeholder slots.
+ * (any number, or none) or later in Admin Settings -> Family & Users. Nothing is created from placeholder slots.
  */
 export default function Setup() {
   const [step, setStep] = useState(1);
@@ -93,7 +93,7 @@ export default function Setup() {
         {step === 3 && (
           <div>
             <h1>Add family members <span className="muted" style={{ fontWeight: 500 }}>(optional)</span></h1>
-            <p className="muted">Add as many people as you like now, or skip this step and add them later in <strong>Settings → Family &amp; access</strong>. No accounts are created for people you do not add.</p>
+            <p className="muted">Add as many people as you like now, or skip this step and add them later in <strong>Admin Settings → Family &amp; Users</strong>. No accounts are created for people you do not add.</p>
             {members.length === 0 && <div className="empty small" style={{ padding: "1rem" }}>No family members added yet.</div>}
             {members.map((m, i) => (
               <fieldset key={i} className="card" style={{ margin: "0.8rem 0" }}>
@@ -124,14 +124,14 @@ export default function Setup() {
             <div className="field"><label htmlFor="tz">Timezone</label><input id="tz" type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} /><div className="hint">Used for expiry reminders and the Overview date, e.g. Asia/Riyadh or Asia/Kolkata.</div></div>
             <label className="check field"><input type="checkbox" checked={shareView} onChange={(e) => setShareView(e.target.checked)} /> Let everyone in the family group view the "Shared family" folder</label>
             <label className="check field"><input type="checkbox" checked={applyTemplate} onChange={(e) => setApplyTemplate(e.target.checked)} /> Create the suggested folders for each person (Identity, Education, Medical, Travel…)</label>
-            <p className="muted small">Each person can see only their own folder until you grant more access. You can change all of this later in Settings → Family & access.</p>
+            <p className="muted small">Each person can see only their own folder until you grant more access. You can change all of this later in Admin Settings → Family & Users.</p>
             <div className="row"><button className="btn" onClick={() => setStep(3)}>Back</button><button className="btn primary" onClick={submit} disabled={busy}>{members.length ? `Create ${members.length + 1} accounts` : "Create my account"}</button></div>
           </div>
         )}
         {step === 5 && result && (
           <div>
             <h1>All set</h1>
-            <p>{members.length ? "Your account and the family accounts were created." : "Your administrator account was created. Add family members any time in Settings → Family & access."}</p>
+            <p>{members.length ? "Your account and the family accounts were created." : "Your administrator account was created. Add family members any time in Admin Settings → Family & Users."}</p>
             {Object.keys(result.issued_passwords).length > 0 && (
               <div className="alert warn">
                 <strong>Temporary passwords — shown only once.</strong> Hand them over privately; each person must change theirs at first sign-in.

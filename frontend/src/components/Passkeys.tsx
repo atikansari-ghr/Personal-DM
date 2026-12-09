@@ -5,7 +5,7 @@ import { createPasskey, passkeyErrorMessage, passkeysSupported } from "../webaut
 import { Reauth, withReauth } from "./Reauth";
 import { CopyButton, HelpTip, Icon, Skeleton, useAsync, useToast } from "./ui";
 
-/** Settings → My account → Security → Passkeys */
+/** My account → Security → Passkeys */
 export default function PasskeysCard() {
   const { refresh } = useSession();
   const toast = useToast();

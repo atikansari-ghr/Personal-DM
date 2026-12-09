@@ -23,7 +23,7 @@ person's data, or the whole system.
 Prerequisites: you are the main administrator, and you have a place to store backups. This can be a mounted NAS share,
 an S3 bucket, a Google Drive or OneDrive folder, or a local folder on another disk.
 
-1. Open **Settings → Backup & Recovery → Destinations** and click **Add destination**.
+1. Open **Admin Settings → Backup & Recovery → Destinations** and click **Add destination**.
 2. Choose the type, enter the details (see [Destinations](#destinations)) and click **Save**.
 3. Click **Test**. The health changes to **Healthy**.
 4. Personal DM creates the recommended policy, named **Default**. It makes a Full backup every Sunday at 02:30 and an
@@ -36,7 +36,7 @@ an S3 bucket, a Google Drive or OneDrive folder, or a local folder on another di
 > **Expected result:** the Overview shows **Backup & Recovery Health: Healthy**, a verified Full recovery point, and
 > **Recovery Readiness: Ready**.
 
-![Settings → Backup & Recovery overview with health, newest verified point, readiness and destinations](../images/screenshots/backup-overview.png)
+![Admin Settings → Backup & Recovery overview with health, newest verified point, readiness and destinations](../images/screenshots/backup-overview.png)
 
 ## What a recovery point contains {#contents}
 
@@ -69,7 +69,7 @@ Not included:
 
 ## Pre-upgrade backup {#pre-upgrade-backup}
 
-Every upgrade — from the command line or from **Settings → System → Maintenance & Operations** — makes a safety backup
+Every upgrade — from the command line or from **Admin Settings → System → Maintenance & Operations** — makes a safety backup
 first and checks it before anything changes:
 
 - with a backup destination configured, a **verified recovery point** (the same deep verification as any recovery
@@ -104,7 +104,7 @@ sees the **My Recovery** widget (see [My Recovery](#my-recovery)).
 
 ## Policies and schedule {#policies}
 
-**Settings → Backup & Recovery → Policies & schedule**
+**Admin Settings → Backup & Recovery → Policies & schedule**
 
 Every policy backs up the full system. There are no partial backup policies, because a partial backup could leave out
 something you need. You choose the scope when you restore.
@@ -153,7 +153,7 @@ and its next Full backup:
 Some operations first make a safety backup and deep-verify it, then continue:
 
 - application upgrades (`sudo personaldocs upgrade`);
-- OS security updates started from Settings → Security;
+- OS security updates started from Admin Settings → Security & Access → Security;
 - Recovery Key rotation.
 
 If the safety backup cannot be verified, the operation is blocked and a critical notification is sent. Only the main
@@ -161,7 +161,7 @@ administrator can override it, explicitly, and the override is audited.
 
 ## Destinations {#destinations}
 
-**Settings → Backup & Recovery → Destinations → Add destination**
+**Admin Settings → Backup & Recovery → Destinations → Add destination**
 
 | Type | What to enter |
 | --- | --- |
@@ -253,7 +253,7 @@ health is **Attention**.
 The NAS is configured only here, as a backup destination. (Settings → Storage & NAS no longer exists; see
 [Upgrading from Storage & NAS](#nas-migration).)
 
-**Settings → Backup & Recovery → Destinations → Add destination → NAS share**, then choose the **Connection**:
+**Admin Settings → Backup & Recovery → Destinations → Add destination → NAS share**, then choose the **Connection**:
 
 | Connection | When to use it |
 | --- | --- |
@@ -354,7 +354,7 @@ Delete them yourself once you have verified encrypted recovery points. The old s
 
 ### Identity {#identity}
 
-The installation identity (Settings → General) is recorded in every manifest and in legacy folder names.
+The installation identity (Admin Settings → General) is recorded in every manifest and in legacy folder names.
 
 ### Target (legacy setting) {#target}
 
@@ -419,7 +419,7 @@ backup and stored on the server only in encrypted form.
 
 To see the key:
 
-1. Open **Settings → Backup & Recovery → Recovery Key** and click **Reveal Recovery Key…**.
+1. Open **Admin Settings → Backup & Recovery → Recovery Key** and click **Reveal Recovery Key…**.
 2. Enter your password. If you have an authenticator app, also enter its code. If you have a passkey, click
    **Confirm with passkey** instead of entering a code. This step-up confirmation is valid for one action within
    5 minutes.
@@ -582,7 +582,7 @@ It never shows destinations, credentials, other people or administrative setting
 
 ## Integrity check {#integrity}
 
-Runs nightly (without checksums) and on demand (with checksums) from **Settings → Security Center → Storage**, or with
+Runs nightly (without checksums) and on demand (with checksums) from **Admin Settings → Security & Access → Security → Storage**, or with
 `personaldocs integrity`. It reports missing or changed originals, broken version references and orphaned files.
 
 Repairs never delete anything:

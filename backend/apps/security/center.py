@@ -246,7 +246,7 @@ def _check_access_control(f: _Findings):
               "At least one administrator signs in with a password only.", "Add a passkey or authenticator app (My account → Security).")
     if int(config.get("security.escalation_failures") or 0) == 0:
         f.add(cat, "Repeated failed sign-ins are blocked", "warn", "medium", "Automatic blocking is off.",
-              "Set 'Failed sign-ins before automatic block' in Settings → Security & access.")
+              "Set 'Failed sign-ins before automatic block' in Admin Settings → Security & Access → Security → Access policy.")
     else:
         f.add(cat, "Repeated failed sign-ins are blocked", "pass")
 
@@ -297,10 +297,10 @@ def _check_uploads(f: _Findings):
     h = antivirus.health(refresh=True)
     if h.get("status") == "disabled":
         f.add(cat, "Antivirus scanning of uploads", "warn", "high" if _internet() else "medium", "ClamAV scanning is turned off.",
-              "Turn on Settings → Security → Antivirus.")
+              "Turn on Admin Settings → Security & Access → Security → Antivirus.")
     elif h.get("status") in ("unavailable", "error"):
         f.add(cat, "Antivirus scanning of uploads", "fail", "high", h.get("error", ""),
-              "Settings → Security → Antivirus → Diagnose / Repair, or on the server: sudo personaldocs antivirus repair")
+              "Admin Settings → Security & Access → Security → Antivirus → Diagnose / Repair, or on the server: sudo personaldocs antivirus repair")
     elif h.get("critically_stale"):
         f.add(cat, "Antivirus scanning of uploads", "fail", "high", f"Signatures {h.get('signature_age_days')} days old.",
               "Use Update now; check clamav-freshclam.")

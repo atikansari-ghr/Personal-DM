@@ -2,7 +2,7 @@
 <!-- reviewed: 2026-10-25 -->
 # Active Sessions
 
-**Settings → Security → Active Sessions** shows every valid sign-in you are allowed to see — who, whether they are
+**Admin Settings → Security & Access → Security → Active Sessions** shows every valid sign-in you are allowed to see — who, whether they are
 active right now, from where, on which device and how risky it looks — and lets the main administrator end one
 session. The **Active Sessions** tile on the Overview summarises it. Family members see their own sessions in
 **My account → Sessions** ([Sessions](totp-recovery.md#sessions)).
@@ -15,7 +15,7 @@ session. The **Active Sessions** tile on the Overview summarises it. Family memb
   Active threshold.
 - **Signed In** — the session is still valid, but idle for longer than that.
 
-Set the threshold in **Settings → Security → Active Sessions → Sessions → Consider session Active when activity
+Set the threshold in **Admin Settings → Security & Access → Security → Active Sessions → Sessions → Consider session Active when activity
 occurred within: [5] minutes** (2–120 minutes). Activity is recorded with the requests people already make, at most
 every minute or two — there is no per-second heartbeat. Background refreshes (notification polling, offline sync,
 progress polling) keep a session alive without making it Active.

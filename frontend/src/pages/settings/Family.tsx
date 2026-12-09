@@ -89,7 +89,7 @@ function MemberDialog({ member, groups, onClose, onDone }: { member?: User; grou
           {member && !member.is_main_admin && (
             <label className="check"><input type="checkbox" checked={!!f.is_admin} onChange={(e) => setF({ ...f, is_admin: e.target.checked })} /> Administrator — can use the Security area (antivirus, security tests, OS updates, storage health). Does not give access to anyone's documents.</label>
           )}
-          {!member && <label className="check"><input type="checkbox" checked={!!f.apply_template} onChange={(e) => setF({ ...f, apply_template: e.target.checked })} /> Create template folders (Settings → Documents & folders)</label>}
+          {!member && <label className="check"><input type="checkbox" checked={!!f.apply_template} onChange={(e) => setF({ ...f, apply_template: e.target.checked })} /> Create template folders (Admin Settings → Documents & OCR → Documents & folders)</label>}
           <p className="small muted">Every person whose documents are managed gets their own account, even if they never sign in. A personal folder is created for them, visible only to them and the main administrator.</p>
           <button className="btn primary">{member ? "Save" : "Add member"}</button>
         </form>

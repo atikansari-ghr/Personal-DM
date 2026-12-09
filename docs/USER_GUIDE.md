@@ -5,6 +5,15 @@ Examples use the demo labels A. Ansari (administrator), Mom, Son1, Son2, Son3 an
 accounts added in the optional setup step for the screenshots; the app never creates them
 ([names in screenshots](guides/setup.md#demo-names)).
 
+## Finding your way {#menu}
+
+The sidebar is the main menu: Overview, Folders, Shared with me, OCR review, Offline access, Recovery,
+Notifications, Archive (main administrator), Ask AI (when enabled), **My account** and **Help & Guides**. The page
+you are on is highlighted with a soft fill and an outline; pages with several parts show highlighted sub-tabs at the
+top. On a phone, open the menu with the button at the top left. Administrators have a **Personal | Admin Settings**
+switch at the top of the sidebar; see the [Administrator guide](ADMIN_GUIDE.md#menus).
+([Navigation](guides/getting-started.md#navigation))
+
 ## 1. Signing in {#sign-in}
 
 1. Open your family's address, for example `https://docs.example.com`.
@@ -41,7 +50,7 @@ More: [authenticator app and recovery codes](guides/totp-recovery.md), [passkeys
 
 ## 2. Your account {#account}
 
-**Settings → My account**:
+**My account**:
 
 | Tab | What you can do |
 |---|---|
@@ -401,7 +410,7 @@ See [phone and tablet](guides/mobile-pwa.md) and [offline access and export](gui
 
 ## 14. Appearance {#appearance}
 
-In **Settings → My account → Appearance**, pick a theme from the preview cards: **Default Green**, **Blue**, **Dark**,
+In **My account → Appearance**, pick a theme from the preview cards: **Default Green**, **Blue**, **Dark**,
 **Glass Light**, **Glass Dark** or **Black & White**. **Reset to default** returns to Default Green. You can also pick
 the three-panel or full-page layout.
 

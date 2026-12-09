@@ -23,7 +23,7 @@ Then `systemctl restart personaldocs-web`.
 
 With an `https://` `PD_PUBLIC_ORIGIN` the app sends `Strict-Transport-Security` with one year (`PD_HSTS_SECONDS`, default 31536000; `0` turns it off; `PD_HSTS_INCLUDE_SUBDOMAINS=1` adds `includeSubDomains`). Django sends it only on requests it sees as HTTPS, so behind a proxy keep `PD_BEHIND_PROXY=1` and make the proxy send `X-Forwarded-Proto: https`. Lower the value while you are still testing a new domain: browsers remember HSTS for the whole period.
 
-Settings → Security → Overview checks this from outside as part of **Internet Ready**: valid certificate, HTTP→HTTPS redirect (*Force SSL* in NPM), Secure cookies, security headers and HSTS. See [Internet Ready](security-center.md#internet-ready).
+Admin Settings → Security & Access → Security → Overview checks this from outside as part of **Internet Ready**: valid certificate, HTTP→HTTPS redirect (*Force SSL* in NPM), Secure cookies, security headers and HSTS. See [Internet Ready](security-center.md#internet-ready).
 
 ## Opening the app by IP on the home network {#local}
 

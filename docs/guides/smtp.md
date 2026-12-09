@@ -3,7 +3,7 @@
 
 ## Setup {#setup}
 
-Settings → Connections → Email (SMTP):
+Admin Settings → Security & Access → Connections → Email (SMTP):
 
 | Setting | Example |
 |---|---|

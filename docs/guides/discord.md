@@ -7,7 +7,7 @@ webhook**. Each person adds their own webhook; the administrator only allows the
 <!-- audience-section: main_admin -->
 ## Allow Discord (administrator) {#setup}
 
-1. Open **Settings → Connections**. The **Discord** provider card shows **Disabled by Admin**.
+1. Open **Admin Settings → Security & Access → Connections**. The **Discord** provider card shows **Disabled by Admin**.
 2. In the **Discord** section, turn on **Discord webhooks** and click **Save settings**.
 
 **Expected result:** the card shows **Enabled** and how many people have connected a webhook (for example

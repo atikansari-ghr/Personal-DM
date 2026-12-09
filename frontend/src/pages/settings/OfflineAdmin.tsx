@@ -6,7 +6,7 @@ import { Icon, Skeleton, useToast } from "../../components/ui";
 interface Dev { id: string; label: string; platform: string; installed_app: boolean; last_sync_at: string | null; items: number; bytes: number; failures: number; wipe_pending: boolean }
 interface Row { id: string; display_name: string; offline_allowed: boolean; devices: Dev[] }
 
-/** Settings → Offline & PWA (main administrator): policy, per-person capability, devices, app identity. */
+/** Admin Settings → Offline & PWA (main administrator): policy, per-person capability, devices, app identity. */
 export default function OfflineAdminPanel() {
   const toast = useToast();
   const [rows, setRows] = useState<Row[] | null>(null);

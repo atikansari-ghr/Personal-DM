@@ -6,7 +6,7 @@ import SettingsForm from "../../components/SettingsForm";
 import { HealthBadge, STATE_CLASS } from "../../components/HealthBadge";
 import { HelpTip, Icon, Modal, Skeleton, useAsync, useToast } from "../../components/ui";
 
-// Settings → Backup & Recovery (main administrator). Every label here matches docs/guides/backup-restore.md.
+// Admin Settings → Backup & Recovery (main administrator). Every label here matches docs/guides/backup-restore.md.
 
 type Health = { state: "healthy" | "attention" | "critical"; label: string; warnings: string[]; latest: any; latest_verified: any; latest_full: any;
   destinations: any[]; readiness: any; validation: any };

@@ -48,7 +48,7 @@ The preview shows destinations, sizes and the final folder structure. Start the 
 
 ## From the server or NAS {#server}
 
-The main administrator can import from folders listed under **Settings → Documents & folders → Approved server import folders** (one absolute path per line, e.g. `/mnt/nas/old-documents`).
+The main administrator can import from folders listed under **Admin Settings → Documents & OCR → Documents & folders → Approved server import folders** (one absolute path per line, e.g. `/mnt/nas/old-documents`).
 
 - Files are **copied**; the source is opened read-only and never changed, moved, renamed or deleted.
 - Paths outside the approved folders, `..` traversal and symbolic links pointing outside are refused.
@@ -64,7 +64,7 @@ The maximum upload size per file is set in **Documents & folders → Maximum upl
 
 ## Folder templates {#templates}
 
-A template is an optional list of folders to create for a person, for example `Identity/Passport`, `Education`, `Medical` and `Travel`. The main administrator edits it in **Settings → Documents & folders → Folder template for new members** (one path per line, `/` for sub-folders).
+A template is an optional list of folders to create for a person, for example `Identity/Passport`, `Education`, `Medical` and `Travel`. The main administrator edits it in **Admin Settings → Documents & OCR → Documents & folders → Folder template for new members** (one path per line, `/` for sub-folders).
 
 Nothing is created automatically. You choose to apply the template:
 

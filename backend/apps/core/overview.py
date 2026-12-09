@@ -194,7 +194,7 @@ def effective_groups(user) -> dict:
         return {"groups": [{"id": GENERAL, "name": "General", "collapsed": False, "widgets": widgets}],
                 "known": list(WIDGETS), "customized": False}
     data = normalize_groups(stored)
-    # the widget selection (also editable in Settings → Appearance → Overview widgets) decides which tiles are shown;
+    # the widget selection (also editable in My account → Appearance → Overview widgets) decides which tiles are shown;
     # groups only arrange them: a tile chosen there but not in a group goes to General, a tile removed there leaves
     chosen = set(widgets)
     for g in data["groups"]:

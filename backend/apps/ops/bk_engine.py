@@ -262,7 +262,7 @@ def create_point(policy: BackupPolicy | None = None, *, kind: str = RecoveryPoin
         kind = RecoveryPoint.FULL
     dests = list(destinations if destinations is not None else (policy.destinations.filter(enabled=True) if policy else []))
     if not dests:
-        raise BackupError("No backup destination is configured (Settings → Backup & Recovery → Destinations).")
+        raise BackupError("No backup destination is configured (Admin Settings → Backup & Recovery → Destinations).")
     with _Lock():
         report("preparing")
         key = bk_keys.ensure_active()

@@ -76,7 +76,7 @@ def render_unit(snap: dict, uid: int, gid: int) -> str:
     if snap.get("version"):
         opts.append(f"vers={snap['version']}")
     return (
-        "# Managed by Personal Documents Management System (Settings -> Storage & backup). Changes here are overwritten.\n"
+        "# Managed by Personal Documents Management System (Admin Settings -> Backup & Recovery). Changes here are overwritten.\n"
         "[Unit]\nDescription=Personal Documents Management System NAS backup share\nAfter=network-online.target\nWants=network-online.target\n\n"
         f"[Mount]\nWhat={_escape_unit_path(what)}\nWhere={MOUNT_POINT}\nType={fstype}\nOptions={','.join(opts)}\nTimeoutSec=30\n\n"
         "[Install]\nWantedBy=multi-user.target\n"
@@ -158,7 +158,7 @@ class Helper:
         try:
             req = json.loads((self.dir / "request.json").read_text())
         except (OSError, ValueError):
-            return self.status("error", "No NAS request found. Use 'Connect NAS' in Settings → Storage & backup.")
+            return self.status("error", "No NAS request found. Add the NAS in Admin Settings → Backup & Recovery → Destinations.")
         password = ""
         if pw_file.exists():
             password = pw_file.read_text().rstrip("\n")

@@ -26,7 +26,7 @@ known, or *Unknown (earlier version)*. Old results are never relabelled.
 
 ## Engine order: Primary and Fallbacks {#engine-order}
 
-**Settings → OCR & processing → OCR engine order** (Main Admin): tick the engines to use and move them up or down.
+**Admin Settings → Documents & OCR → OCR & processing → OCR engine order** (Main Admin): tick the engines to use and move them up or down.
 The first is the **Primary**; the others are **Fallback 1, Fallback 2** in that order. The *OCR engines* card shows the
 current order and whether each engine is available right now, and why not.
 
@@ -37,7 +37,7 @@ current order and whether each engine is available right now, and why not.
 - Changing the order affects **new OCR runs only**. Existing results keep their engine and are never re-processed
   automatically. Use *Re-process with the OCR engine order* in [Existing OCR data](#existing-data) when you decide to
   upgrade older results.
-- AI never changes the order. AI priority (the AI profiles) is a separate setting under Settings → AI.
+- AI never changes the order. AI priority (the AI profiles) is a separate setting under Admin Settings → Documents & OCR → AI.
 
 ### OCR mode {#mode}
 
@@ -59,7 +59,7 @@ engine (Run OCR → OCR engine) uses that engine or fails visibly; it is never s
 *Healthy* means **real recognition worked**: the self-test generates a small image, recognises it with the
 installed engine (light-ocr, or PaddleOCR with the PP-OCRv5 models) and checks the text. A successful import or
 `--version` is not enough. The *OCR engines* card
-in **Settings → OCR & processing** shows:
+in **Admin Settings → Documents & OCR → OCR & processing** shows:
 
 - the versions, the CPU (AVX), the model variant, the threads and the memory limit;
 - missing models, the last self-test result and its duration;
@@ -179,7 +179,7 @@ same time.
 
 ## Existing OCR data (administrator) {#existing-data}
 
-**Settings → OCR & processing → Existing OCR data** lists every document with OCR, with counts by engine
+**Admin Settings → Documents & OCR → OCR & processing → Existing OCR data** lists every document with OCR, with counts by engine
 (PaddleOCR, Tesseract, unknown), searchable, disabled, failed and queued documents, and the storage used:
 
 - text;

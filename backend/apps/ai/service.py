@@ -77,7 +77,7 @@ def profile_for(feature: str, profile_id=None) -> AIProfile:
     else:
         profile = default_profile()
     if profile is None:
-        raise AIError("No default AI profile is configured (Settings → AI).", "disabled")
+        raise AIError("No default AI profile is configured (Admin Settings → Documents & OCR → AI).", "disabled")
     if profile.features and feature not in profile.features:
         raise AIError(f"The AI profile “{profile.name}” is not enabled for {feature.replace('_', ' ')}.", "disabled")
     return profile
@@ -138,7 +138,7 @@ def plan_payload(profile: AIProfile, wants: list[str], *, confirmed: bool = Fals
             continue
         if c not in allowed:
             raise AIError(f"Sending {CATEGORY_LABELS[c]} to the Cloud AI profile “{profile.name}” is switched off "
-                          "(Settings → AI → profile). Nothing was sent.", "privacy")
+                          "(Admin Settings → Documents & OCR → AI → profile). Nothing was sent.", "privacy")
         if c == "image" and not caps["vision"]:
             raise AIError(f"The AI profile “{profile.name}” has no vision model, so it cannot read page images. Nothing was sent.",
                           "unsupported")
@@ -512,7 +512,7 @@ def run_analysis(profile: AIProfile, text: str, *, keys: list[str], vocab: dict,
                  job: AIJob | None = None, metadata: bool = True, task: str = "analyze", extra: str = "",
                  provider=None, details: list[dict] | None = None) -> tuple[dict, dict]:
     """Stage 2 (AI): send the OCR text (never a file or image) to the profile's TEXT model and return validated data.
-    Shared by Analyze Document, the other AI Actions and Settings → Test AI analysis, so all use the same compatibility
+    Shared by Analyze Document, the other AI Actions and Admin Settings → Documents & OCR → AI → Test AI analysis, so all use the same compatibility
     path. ``metadata=False`` (a Cloud profile not allowed to receive metadata) leaves the family's titles, tags, issuers
     and folder names out of the prompt."""
     model = model_for(profile, "text")
@@ -900,7 +900,7 @@ def _validate_expiry(doc, data: dict, text: str, job) -> tuple[dict, list]:
     content = {"document_fact": {"expiry_date": exp, "issue_date": iss, "excerpt": excerpt,
                                  "status": "found" if exp else ("no_expiry_stated" if stated_none else "not_found")},
                "reminder_policy": {"days_before": days[::-1],
-                                   "note": "Personal DM reminder policy (Settings → Notifications), not a document fact."
+                                   "note": "Personal DM reminder policy (Admin Settings → Notifications), not a document fact."
                                    + (f" Reminders would start {max(days)} days before {exp}." if exp and days else "")},
                "current_expiry": doc.expiry_date.isoformat() if doc.expiry_date else None}
     made = []

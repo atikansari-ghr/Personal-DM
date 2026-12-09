@@ -14,8 +14,8 @@ Google sign-in is an optional extra way for **existing** accounts to sign in. It
 2. **Google Auth Platform / OAuth consent screen**: choose *External* (or *Internal* for Workspace), enter the app name and support email. Scopes: `openid`, `email`, `profile` only. While in *Testing*, add each family member's Google address as a test user; publishing may require verification depending on Google's current policy — check before relying on it.
 3. **Clients → Create client → Web application**.
    - *Authorised JavaScript origins*: your public origin, e.g. `https://docs.example.com`.
-   - *Authorised redirect URIs*: copy the exact URL shown in **Settings → Authentication → Google** (e.g. `https://docs.example.com/api/auth/google/callback`).
-4. Copy the client ID and secret into Settings → Authentication → Google. The secret is stored encrypted and never shown again.
+   - *Authorised redirect URIs*: copy the exact URL shown in **Admin Settings → Security & Access → Authentication → Google** (e.g. `https://docs.example.com/api/auth/google/callback`).
+4. Copy the client ID and secret into Admin Settings → Security & Access → Authentication → Google. The secret is stored encrypted and never shown again.
 
 ## Enable and test {#enable}
 
@@ -25,7 +25,7 @@ Disabling Google blocks new Google sign-ins immediately. Existing sessions conti
 
 ## Linking (each person) {#linking}
 
-Settings → My account → Linked accounts → **Connect Google account** → confirm your password → choose your Google account. One Google account can be linked to only one family account. **Disconnect** also requires confirmation; your password keeps working.
+My account → Linked accounts → **Connect Google account** → confirm your password → choose your Google account. One Google account can be linked to only one family account. **Disconnect** also requires confirmation; your password keeps working.
 
 ## Security {#security}
 

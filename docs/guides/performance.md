@@ -20,7 +20,7 @@ OCR, antivirus scans and backups run, where to look when it feels slow, and what
 | A typical request | 0.5 s or less (preferably) |
 
 The measurements behind these targets, and how to repeat them, are in `docs/PERFORMANCE.md` in the repository. Your
-own times depend on your server, your network and your library: use **Settings → Performance** to see them.
+own times depend on your server, your network and your library: use **Admin Settings → Activity & Health → Performance** to see them.
 
 ## How the app stays quick {#how}
 
@@ -65,9 +65,9 @@ When the server stays under **heavy load for about two minutes** (CPU, memory, s
 - A postponed job starts after at most **15 minutes** even if the load stays high, so nothing waits forever.
 - Short spikes are ignored. Every start and end is listed under **Recent performance events**.
 
-While it is active, **Settings → Performance** shows **Background processing throttled** with the reason.
+While it is active, **Admin Settings → Activity & Health → Performance** shows **Background processing throttled** with the reason.
 
-**Settings** (main administrator, Settings → Performance):
+**Settings** (main administrator, Admin Settings → Activity & Health → Performance):
 
 | Setting | Default |
 | --- | --- |
@@ -81,7 +81,7 @@ While it is active, **Settings → Performance** shows **Background processing t
 The defaults suit a 6 GB container. Lower the CPU value only if browsing feels slow while OCR runs; raise it if
 background work seems to wait too often.
 
-## Settings → Performance {#dashboard}
+## Admin Settings → Activity & Health → Performance {#dashboard}
 
 Administrators see:
 
@@ -102,7 +102,7 @@ Administrators see:
 
 Requests are listed by their type (for example `GET api/documents/<uuid:pk>`), never by address: no names,
 search words, document numbers, IP addresses or document contents are stored. Measurements are 10-minute summaries,
-kept for **14 days** (Settings → Performance → *Keep performance measurements*). Requests slower than 2 s (adjustable)
+kept for **14 days** (Admin Settings → Activity & Health → Performance → *Keep performance measurements*). Requests slower than 2 s (adjustable)
 are listed as slow.
 
 **Download Diagnostic Report** (main administrator) saves the same information plus the environment (versions, CPU
@@ -119,7 +119,8 @@ up everyone else. On the test server this answered about 48 % more requests per 
 App files carry a fingerprint in their name and are cached by browsers for a long time; a new release has new
 names, and the app page itself is always re-checked, so nobody keeps an old version after an upgrade.
 
-These are starting points measured on one server, not universal values. Change them only when Settings →
+These are starting points measured on one server, not universal values. Change them only when Admin Settings →
+Activity & Health →
 Performance shows a reason, and restart afterwards: `sudo systemctl restart personaldocs-web`.
 
 Memory on a 6 GB container, roughly: web service 2 × 130 MB, job worker up to 4 GB during OCR (systemd limit),
@@ -141,11 +142,11 @@ Nothing is deleted from your documents, history or settings. The result is liste
 
 ## When it feels slow {#troubleshooting}
 
-1. Open **Settings → Performance** and read the warnings.
+1. Open **Admin Settings → Activity & Health → Performance** and read the warnings.
 2. **Throttled for a long time?** The server is busy for longer than expected. Check what runs under **Background
    jobs**; a large import or a full library scan can take hours. Consider more CPU for the container.
 3. **Swap in use or little memory available?** Check `free -m`. Give the container more memory or lower
-   *Concurrent OCR/conversion jobs* (Settings → OCR & processing).
+   *Concurrent OCR/conversion jobs* (Admin Settings → Documents & OCR → OCR & processing).
 4. **Slow storage** (a 4 KB write over 200 ms)? The data disk or NAS is the bottleneck: check the Proxmox storage.
 5. **One request type is slow?** Download the Diagnostic Report and include it when asking for help.
 6. **Worker or scheduler not reporting?** `sudo systemctl status personaldocs-worker personaldocs-scheduler`.

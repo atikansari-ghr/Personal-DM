@@ -52,7 +52,7 @@ exactly one active account.
 
 ## Turning passkeys on (administrator) {#enable}
 
-**Settings → Authentication → Allow passkeys** (on by default). Passkeys only work on the app's **HTTPS address**
+**Admin Settings → Security & Access → Authentication → Allow passkeys** (on by default). Passkeys only work on the app's **HTTPS address**
 (`PD_PUBLIC_ORIGIN`), not on `http://<lan-ip>:8000`. See [relying party and domain](#rp-id).
 
 ## Adding, renaming and removing passkeys {#manage}
@@ -122,7 +122,7 @@ and also needed a per-person opt-in.
 <!-- audience-section: main_admin -->
 ## Authentication policy (administrator) {#policy}
 
-**Settings → Authentication**:
+**Admin Settings → Security & Access → Authentication**:
 
 | Setting | Effect |
 |---|---|
@@ -153,7 +153,7 @@ to Face ID instead of asking *"Choose how you'd like to sign in"*. The first tim
 the passkey you want; from then on it is used directly. The **Passkey** tab on the sign-in page always
 lists every passkey, because a shared family tablet has several people. To stop the question everywhere, keep one
 passkey per device (remove the other in **My account → Security → Passkeys**) or turn off the other password manager
-as a passkey provider (iPhone: **Settings → General → AutoFill & Passwords**).
+as a passkey provider (iPhone: **Admin Settings → General → AutoFill & Passwords**).
 
 For *Confirm it's you*, backup step-up, protected folders and the app lock the passkey must **verify you** (user
 verification: face, fingerprint or the device/security-key PIN). A security key that is only touched, without a PIN,

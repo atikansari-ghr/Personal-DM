@@ -2,7 +2,7 @@
 <!-- reviewed: 2026-10-25 -->
 # Maintenance & Operations
 
-**Settings → System → Maintenance & Operations** runs the everyday maintenance of Personal DM from the browser: check
+**Admin Settings → System → Maintenance & Operations** runs the everyday maintenance of Personal DM from the browser: check
 for updates, update the application, Doctor, Repair, health, restarting the services, clearing safe caches, system
 information and the history of every operation. The command line (`sudo personaldocs …`) keeps working exactly as
 before and is the emergency path when the web interface is unavailable ([Upgrades](upgrades.md)).

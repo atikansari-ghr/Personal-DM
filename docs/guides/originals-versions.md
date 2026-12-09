@@ -21,7 +21,7 @@ When a document has a type, its name is generated from **confirmed** details: `N
 
 ## Stored filenames {#naming}
 
-The administrator sets the storage path template in **Settings → Documents & folders → Stored filename template**. Placeholders: `{owner}`, `{type}`, `{title}`, `{year}`, `{month}`, `{original_name}`, `{document_id}`, `{version_id}` (required, so files never collide). The template applies to new uploads only; existing files keep their paths, and renaming a document never renames files on disk. Unsafe characters are replaced and paths cannot leave the storage folder.
+The administrator sets the storage path template in **Admin Settings → Documents & OCR → Documents & folders → Stored filename template**. Placeholders: `{owner}`, `{type}`, `{title}`, `{year}`, `{month}`, `{original_name}`, `{document_id}`, `{version_id}` (required, so files never collide). The template applies to new uploads only; existing files keep their paths, and renaming a document never renames files on disk. Unsafe characters are replaced and paths cannot leave the storage folder.
 
 ## Server administrator access {#server-access}
 

@@ -19,7 +19,7 @@ Administrators (the main administrator, the Administrator role and delegated fam
 | Offline & PWA | Offline & PWA |
 | System | System |
 
-Each person sees only the items and sub-tabs their role allows (the Administrator role: Users, Security, Performance and System). Page addresses are unchanged (`/settings/<section>`), so existing links and bookmarks still work; where this documentation says *Settings → Authentication*, open **Admin Settings → Security & Access → Authentication**.
+Each person sees only the items and sub-tabs their role allows (the Administrator role: Users, Security, Performance and System). Page addresses are unchanged (`/settings/<section>`), so existing links and bookmarks still work. Paths in this documentation read **Admin Settings → group → sub-tab**, for example **Admin Settings → Security & Access → Authentication**.
 
 ## General {#general}
 
@@ -76,7 +76,7 @@ Service and tool health, disk space, failed jobs, the audit log with filters, an
 
 ## Performance {#performance}
 
-**Settings → Performance** (administrators) shows response times, background jobs, server load, cache use and
+**Admin Settings → Activity & Health → Performance** (administrators) shows response times, background jobs, server load, cache use and
 recent performance events; the main administrator can download the **Performance Diagnostic Report** and set the
 adaptive throttling thresholds (CPU, available memory, swap, disk pressure, longest postponement), the slow-request
 warning and how long measurements are kept. See [Performance](performance.md#dashboard).
@@ -96,15 +96,15 @@ Nothing is listed here at the moment. Features that used to be listed are now av
 
 ## Security center {#security}
 
-**Settings → Security**, for the main administrator and Administrators: Overview with Security Health, Internet Ready and **Deployment exposure** (`security.deployment`, default LAN only), Security test, OS updates and reboot, Firewall (monitoring only), Security records (`security.log_retention_days`, default 365, minimum 365; cleanup analysis and purge), Storage (`storage.warn_percent` 80, `storage.critical_percent` 90; safe cleanup). See [Security center](security-center.md).
+**Admin Settings → Security & Access → Security**, for the main administrator and Administrators: Overview with Security Health, Internet Ready and **Deployment exposure** (`security.deployment`, default LAN only), Security test, OS updates and reboot, Firewall (monitoring only), Security records (`security.log_retention_days`, default 365, minimum 365; cleanup analysis and purge), Storage (`storage.warn_percent` 80, `storage.critical_percent` 90; safe cleanup). See [Security center](security-center.md).
 
 ### Antivirus {#antivirus}
 
-**Settings → Security → Antivirus**: the status (Healthy, Degraded, Unavailable, Error, Turned off), **Run self-test** and **Diagnose / Repair**, scanning on/off (`antivirus.enabled`), the clamd socket (`antivirus.socket`, `/run/clamav/clamd.ctl`; `personaldocs antivirus repair` sets it to the socket clamd really serves), maximum scan size (`antivirus.max_scan_mb`, default 50 MB), library re-scan schedule (Disabled, Daily, Weekly, Monthly; default Disabled), *Definitions out of date after* (2 days) and *critically stale* (7 days), the quarantine and **Update now**. See [Antivirus](antivirus.md).
+**Admin Settings → Security & Access → Security → Antivirus**: the status (Healthy, Degraded, Unavailable, Error, Turned off), **Run self-test** and **Diagnose / Repair**, scanning on/off (`antivirus.enabled`), the clamd socket (`antivirus.socket`, `/run/clamav/clamd.ctl`; `personaldocs antivirus repair` sets it to the socket clamd really serves), maximum scan size (`antivirus.max_scan_mb`, default 50 MB), library re-scan schedule (Disabled, Daily, Weekly, Monthly; default Disabled), *Definitions out of date after* (2 days) and *critically stale* (7 days), the quarantine and **Update now**. See [Antivirus](antivirus.md).
 
 ### Access policy {#access-policy}
 
-**Settings → Security → Access policy** (main administrator; formerly *Security & access*): login audit retention, failed-sign-in protection, GeoIP (MaxMind) credentials, traffic analytics and security alerts, plus the
+**Admin Settings → Security & Access → Security → Access policy** (main administrator; formerly *Security & access*): login audit retention, failed-sign-in protection, GeoIP (MaxMind) credentials, traffic analytics and security alerts, plus the
 country/IP access policy. See [Security & access](security-access.md).
 
 ## Local AI {#local-ai}

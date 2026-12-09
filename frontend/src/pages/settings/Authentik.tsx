@@ -3,7 +3,7 @@ import { api, formatDateTime } from "../../api";
 import SettingsForm from "../../components/SettingsForm";
 import { Avatar, Confirm, CopyButton, Icon, Skeleton, useAsync, useToast } from "../../components/ui";
 
-/** Settings → Authentication → External identity providers (authentik). */
+/** Admin Settings → Security & Access → Authentication → External identity providers (authentik). */
 
 function GroupMapping() {
   const toast = useToast();

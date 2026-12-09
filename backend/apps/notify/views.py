@@ -131,7 +131,7 @@ def delivery_history(request):
 @api_view(["GET"])
 @permission_classes([IsActiveAuthenticated])
 def template_preview(request):
-    """Plain-text preview of an expiry reminder with sample data (Settings → Notifications)."""
+    """Plain-text preview of an expiry reminder with sample data (Admin Settings → Notifications)."""
     from . import rich
 
     subject, body, _html = rich.render_email(rich.sample("expiry.reminder", request.user.display_name), request.user)
@@ -402,7 +402,7 @@ def my_deliveries(request):
 @api_view(["GET"])
 @permission_classes([IsMainAdmin])
 def admin_connections(request):
-    """Provider cards for Settings -> Connections: status of each notification channel, counts only (no addresses,
+    """Provider cards for Admin Settings -> Security & Access -> Connections: status of each notification channel, counts only (no addresses,
     webhooks, tokens or session material)."""
     from . import catalog, whatsapp
     from .models import DiscordWebhook, WhatsAppLink

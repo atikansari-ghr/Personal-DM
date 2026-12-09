@@ -16,7 +16,7 @@ If anything fails **before** migrations, the old release keeps running untouched
 
 ## Upgrade from the web interface {#webgui-upgrade}
 
-The main administrator can also upgrade from **Settings → System → Maintenance & Operations → Update Application**
+The main administrator can also upgrade from **Admin Settings → System → Maintenance & Operations → Update Application**
 ([Maintenance & Operations](maintenance.md#update-application)). It runs the same `personaldocs upgrade` with the same
 steps, lock, verified pre-upgrade backup and health checks, and shows each step live.
 
@@ -75,10 +75,10 @@ AT-(n+25).)
 
 ### After the upgrade (main administrator)
 
-1. Open **Settings → System**: the installed version, the root helper state, System Status and Job History.
+1. Open **Admin Settings → System**: the installed version, the root helper state, System Status and Job History.
 2. Run **Doctor** once and compare it with `sudo personaldocs doctor`.
 3. **Check for Updates** shows the installed and available versions without installing anything.
-4. Open **Settings → Security → Active Sessions** and adjust the Active threshold if you like.
+4. Open **Admin Settings → Security & Access → Security → Active Sessions** and adjust the Active threshold if you like.
 
 ### Rollback
 
@@ -119,15 +119,15 @@ sudo personaldocs doctor
 
 ### After the upgrade (main administrator)
 
-1. **Settings → AI → profile → Test Profile** on the Local profile you want to read originals (it needs a *vision
+1. **Admin Settings → Documents & OCR → AI → profile → Test Profile** on the Local profile you want to read originals (it needs a *vision
    model*, for example a Qwen2.5-VL / Gemma 3 / LLaVA model loaded in LM Studio or Ollama). *Last test* shows *Vision
    model reads a synthetic page* and how many pages it reads per request.
-2. **Settings → AI → Document Processing**: keep *Original Document — Local AI + OCR Fallback* (recommended) or choose
+2. **Admin Settings → Documents & OCR → AI → Document Processing**: keep *Original Document — Local AI + OCR Fallback* (recommended) or choose
    *OCR Text* to keep the previous behaviour; decide whether people may choose the source per action; adjust *pages
    sent at most* (default 4) and *largest file* (default 20 MB).
 3. Open a document → **AI Actions** → *Analyze Document*. **AI History** shows *Original document (Local AI)*, the file
    type and pages — or *OCR fallback* with the reason and the OCR engine used.
-4. **Settings → Documents & folders → Document types**: reorder fields by dragging the handle; remove fields with
+4. **Admin Settings → Documents & OCR → Documents & folders → Document types**: reorder fields by dragging the handle; remove fields with
    **Archive** (values are kept); check **Archived fields** for fields that were switched off before.
 5. `sudo personaldocs doctor` shows *AI default processing source*, *AI Local profile for original documents*, the
    default profile's document capabilities and *AI OCR fallback chain*.
@@ -174,15 +174,15 @@ sudo personaldocs doctor
   adds the Cloud send controls: an external profile you had already acknowledged keeps sending OCR text and metadata
   as before; **original images and files are off**. It also adds the provenance fields of AI jobs and the AI outputs
   (summaries, OCR checks, expiry analysis, answers). Suggestions and OCR results stay as they are.
-- New in Settings → AI: the AI mode, Smart Auto conditions, cloud providers (OpenAI, Anthropic, Gemini, OpenRouter),
+- New in Admin Settings → Documents & OCR → AI: the AI mode, Smart Auto conditions, cloud providers (OpenAI, Anthropic, Gemini, OpenRouter),
   *Allow automatic AI with a Cloud profile* (off) and *Let people choose the AI profile per action* (off).
 
 ### After the upgrade (main administrator)
 
-1. **Settings → OCR & processing → OCR engines**: the card lists the engine order with *Available* / *Unavailable* and
+1. **Admin Settings → Documents & OCR → OCR & processing → OCR engines**: the card lists the engine order with *Available* / *Unavailable* and
    the reason. Press **Self-test light-ocr**. If it passes and you want it, tick *light-ocr* in **OCR engine order**,
    move it to the top and **Save settings** (or leave your order as it is).
-2. **Settings → AI**: check the **AI mode** (AI on Demand is recommended). For each profile press **Test Profile**;
+2. **Admin Settings → Documents & OCR → AI**: check the **AI mode** (AI on Demand is recommended). For each profile press **Test Profile**;
    *Last test* shows the checks that ran. For a Cloud profile, review *Data this Cloud profile may receive*.
 3. Open a document → **AI Actions**: run *Summarize* or *Verify OCR*, then open **AI History** to see the profile,
    Local/Cloud, the data sent and the status.
@@ -233,12 +233,12 @@ sudo personaldocs doctor
   else changes: AI profiles (including LM Studio profiles), suggestions and OCR results stay as they are. You do
   **not** need to recreate an AI profile.
 - **Analyze Document** now asks the AI server for JSON in a way LM Studio accepts (this was the cause of
-  *The AI server returned HTTP 400*). OCR always runs first with the engine chosen in Settings → OCR & processing;
+  *The AI server returned HTTP 400*). OCR always runs first with the engine chosen in Admin Settings → Documents & OCR → OCR & processing;
   only the recognised text goes to the profile's text model.
 
 ### After the upgrade (main administrator)
 
-1. **Settings → Local AI → your profile → Test connection**: every step shows ✓, including *Text model* and
+1. **Admin Settings → Documents & OCR → AI → your profile → Test connection**: every step shows ✓, including *Text model* and
    *Embedding model*.
 2. **Test AI analysis**: ✓ with the fields read back from the synthetic sample.
 3. **Test OCR — Tesseract** and **Test OCR — PaddleOCR** (for the engines you use): ✓ with a character count.
@@ -278,7 +278,7 @@ sudo personaldocs doctor
 ### After the upgrade (main administrator)
 
 1. Sign in, open a large folder and Settings: both should feel quicker.
-2. **Settings → Performance**: *Background processing normal*, no warnings; the worker and scheduler report.
+2. **Admin Settings → Activity & Health → Performance**: *Background processing normal*, no warnings; the worker and scheduler report.
 3. Optional: **Download Diagnostic Report** and keep it as your own baseline.
 4. Behind a reverse proxy that compresses responses itself, nothing needs to change: the app already sends
    compressed files (`Content-Encoding: br` or `gzip`) and the proxy passes them through.
@@ -319,11 +319,11 @@ sudo personaldocs doctor
 ### After the upgrade (main administrator)
 
 1. Open the sign-in page in a private window: it looks as before.
-2. **Settings → Overview & sign-in → Sign-in page design**: your designs are listed, the active one marked **In use**.
+2. **Admin Settings → General → Overview & sign-in → Sign-in page design**: your designs are listed, the active one marked **In use**.
    To make the panel match your wallpaper, select the design, click **Edit**, choose **Auto — Match wallpaper** and
    **Save design**.
 3. Optional: set up **Automatic Design Rotation** with at least two designs and click **Preview Rotation**.
-4. **Settings → Notifications → Notification Detail Level**: check Full or Minimal. Each person can override it in
+4. **Admin Settings → Notifications → Notification Detail Level**: check Full or Minimal. Each person can override it in
    **My account → Notifications**.
 5. `sudo personaldocs doctor` reports no errors.
 
@@ -384,7 +384,7 @@ sudo personaldocs doctor
    - `sudo personaldocs whatsapp-bridge update` installs bridge **1.1.0** with the maintained protocol library
      (Baileys 7.0.0-rc14). It archives the encrypted sessions first, self-tests, and rolls back by itself on failure.
      The command prints the diagnostics at the end.
-   - **Settings → Connections → WhatsApp Personal → Run Diagnostics**: DNS, network, system time and storage should
+   - **Admin Settings → Security & Access → Connections → WhatsApp Personal → Run Diagnostics**: DNS, network, system time and storage should
      all say OK.
    - People whose phone stayed on *Connecting* click **Generate new QR code** (or **Link WhatsApp**) and scan again.
      The card should end on **Linked & Verified**.
@@ -401,7 +401,7 @@ changes.
 The migrations only add data: the old `nas.*` settings are still there, so the previous release's Storage & NAS page
 works again unchanged, and the extra destination fields are ignored. To go back to bridge 1.0.0:
 `sudo personaldocs whatsapp-bridge rollback` (people then link again). To restore the old map labels, choose
-**OpenStreetMap standard** in Settings → Security → Access policy.
+**OpenStreetMap standard** in Admin Settings → Security & Access → Security → Access policy.
 
 ## Upgrading to Change Set U (folder tree, sign-in map provider, sign-in designs, WhatsApp and Discord) {#change-set-u}
 
@@ -423,19 +423,19 @@ sudo personaldocs doctor        # the map check now names the provider and warns
 
 ### After the upgrade (main administrator)
 
-1. **Sign-in map.** Open **Settings → Security → Access policy → Sign-in map provider**.
+1. **Sign-in map.** Open **Admin Settings → Security & Access → Security → Access policy → Sign-in map provider**.
    - Keep **OpenStreetMap** for an occasional look at a small family map, or choose **MapTiler** or **Stadia Maps**
      and paste your own API key (restrict the key to your site's address in the provider's dashboard), or **Custom**.
    - Click **Save settings**, then **Test Map Provider**. **Working** means the tiles load.
    - If it says **Failed**, the message names the reason (HTTP 401, 403 or 429, or network) and what to change.
-2. **WhatsApp Personal** (only if you installed the bridge). Open **Settings → Connections → WhatsApp Personal**.
+2. **WhatsApp Personal** (only if you installed the bridge). Open **Admin Settings → Security & Access → Connections → WhatsApp Personal**.
    - The **Bridge service** table should say *Installed and running – turned off*, version 1.0.0, protocol 1,
      *Compatible (tested version)*.
    - Turn **WhatsApp Personal** on and click **Save settings**. The status changes to **Running** (no restart).
    - Each person links their phone under **My account → Notifications → WhatsApp Personal → Link WhatsApp**.
-3. **Discord** (optional). Turn **Discord webhooks** on in **Settings → Connections**. Each person adds their own
+3. **Discord** (optional). Turn **Discord webhooks** on in **Admin Settings → Security & Access → Connections**. Each person adds their own
    webhook under **My account → Notifications**.
-4. **Sign-in design.** Open **Settings → Overview & sign-in**. Check the **Live sign-in preview**. Choosing a design
+4. **Sign-in design.** Open **Admin Settings → General → Overview & sign-in**. Check the **Live sign-in preview**. Choosing a design
    now previews it; click **Save design** to publish it.
 
 ### Behind a reverse proxy
@@ -477,7 +477,7 @@ for anyone.
 
 ### After the upgrade (main administrator)
 
-1. Open **Settings → Backup & Recovery → Overview**. Folder backups made by earlier releases are listed under *Legacy
+1. Open **Admin Settings → Backup & Recovery → Overview**. Folder backups made by earlier releases are listed under *Legacy
    folder backups* and can still be verified and restored.
 2. In **Policies & schedule**, edit *Default*:
    - Set **Incremental every** to `4` hours (recommended).
@@ -490,9 +490,9 @@ for anyone.
    - Click **Export Emergency Recovery Package** and keep the `.pdrp` file offline, together with its passphrase.
 
    *Recovery Readiness* then shows **Ready**.
-6. Optional, under **Settings → Activity & health → Sign-in map & Trusted Zones**: add a **Trusted Zone** for your home
+6. Optional, under **Admin Settings → Activity & Health → Sign-in map & Trusted Zones**: add a **Trusted Zone** for your home
    network (and VLANs, VPN), with a map pin.
-7. Optional, under **Settings → Connections**:
+7. Optional, under **Admin Settings → Security & Access → Connections**:
    - turn **Discord** on, so that people can add their own webhooks;
    - install the experimental WhatsApp bridge with `sudo personaldocs whatsapp-bridge install` (it needs Node.js 20 or
      newer), then turn **WhatsApp Personal** on.
@@ -502,7 +502,7 @@ for anyone.
 
 The sign-in map loads picture tiles from `https://tile.openstreetmap.org` by default. The app adds that origin to its
 own `img-src` Content-Security-Policy automatically. If your proxy sets its own CSP header, add the tile origin there
-too, or choose another provider in **Settings → Security → Access policy → Sign-in map provider** (see [Change Set U](#change-set-u)). To show only the list, turn **Sign-in
+too, or choose another provider in **Admin Settings → Security & Access → Security → Access policy → Sign-in map provider** (see [Change Set U](#change-set-u)). To show only the list, turn **Sign-in
 map** off.
 
 ### Rollback
@@ -551,10 +551,10 @@ After the upgrade:
 
 - **New** OCR runs use PaddleOCR (PP-OCRv5); results show their engine.
 - Existing OCR text stays as it was, labelled Tesseract (Legacy).
-- To upgrade old results deliberately, use **Settings → OCR & processing → Existing OCR data**: filter *Tesseract*,
+- To upgrade old results deliberately, use **Admin Settings → Documents & OCR → OCR & processing → Existing OCR data**: filter *Tesseract*,
   select documents (or all matching), then **Re-process with PP-OCRv5**, preview and confirm. Each document keeps its
   old text until the new result succeeds, and confirmed details are never overwritten.
-- Check **Settings → OCR & processing → OCR engines**. It should say *Healthy*; otherwise run
+- Check **Admin Settings → Documents & OCR → OCR & processing → OCR engines**. It should say *Healthy*; otherwise run
   `sudo personaldocs ocr status` and see [troubleshooting](troubleshooting.md).
 - If unwanted OCR text came back after removal in earlier releases, remove it again with **Remove OCR data…**. Tick
   *Also hide the text layer embedded in the file* if the words are in the PDF itself. Optionally disable OCR for that
@@ -617,7 +617,7 @@ What changes:
 - People can sign in with their **email address** instead of the username (when it belongs to exactly one active
   account).
 - **Administrators** (the Administrator role) can now reset the passwords of accounts that are not main
-  administrators, in Settings → Users. See [password reset](password-reset.md).
+  administrators, in Admin Settings → Users. See [password reset](password-reset.md).
 - A **temporary password reset always signs the person out** on every device.
 - New security notifications (password reset requested, administrator reset, temporary password issued, password
   reset completed, account locked, Google linked or removed) with [mandatory security text](notifications.md#security-templates).
@@ -626,13 +626,13 @@ What changes:
 
 Check by hand after upgrading:
 
-1. Settings → Security → Antivirus shows **Healthy** and **Run self-test** passes.
+1. Admin Settings → Security & Access → Security → Antivirus shows **Healthy** and **Run self-test** passes.
 2. **Reboot the LXC once** (or `pct reboot <id>` on the Proxmox host) and check the Antivirus page again; reboot
    persistence has not been tested on a real host yet.
 3. Sign in with **Sign in with Passkey** on each device and browser you use.
 4. Send a password reset email to yourself (Forgot password? on the sign-in page) and check that it arrives and the
    link works once.
-5. If you prefer passkeys only after the password, set Settings → Authentication → **Passkey sign-in mode** to
+5. If you prefer passkeys only after the password, set Admin Settings → Security & Access → Authentication → **Passkey sign-in mode** to
    *Password + Passkey*.
 
 To go back, restore the pre-upgrade backup: this release adds migrations, so `sudo personaldocs rollback` is refused
@@ -673,7 +673,7 @@ What changes and what stays:
 
 After upgrading (optional):
 
-1. **Settings → Notifications → Templates**: review the wording of the events you care about and use
+1. **Admin Settings → Notifications → Templates**: review the wording of the events you care about and use
    **Send a TEST message to yourself** to see the email, Telegram, in-app and push versions. See
    [templates](notifications.md#templates).
 2. Decide on **Include document numbers in email/Telegram** (off by default) and the **repeat cooldown** (24 hours).
@@ -716,7 +716,7 @@ After upgrading (optional):
    suggestions.
 2. Set a **suggested document type** on folders that hold one kind of document (folder ⋮ → *Suggested document
    type…*). It only affects new uploads. See [folder suggestions](document-types.md#folder-suggestions).
-3. **Settings → Documents & folders → Document types → Review untyped documents**: assign types to older untyped
+3. **Admin Settings → Documents & OCR → Documents & folders → Document types → Review untyped documents**: assign types to older untyped
    documents; nothing is applied until you confirm. See [review](document-types.md#review-untyped).
 4. Check the templates and reminder days of the types you use. See [managing types](document-types.md#manage).
 
@@ -751,18 +751,18 @@ After upgrading:
 
 - **Antivirus:** `clamav`, `clamav-daemon` and `clamav-freshclam` are installed and clamd listens only on the local
   socket `/run/clamav/clamd.ctl`. ClamAV needs about **1.2 GB of memory**; on a smaller machine use
-  `sudo personaldocs repair --without-antivirus` and turn scanning off in Settings → Security → Antivirus. The first
-  signature download can take a few minutes. Then run **Scan entire existing library** in Settings → Security →
+  `sudo personaldocs repair --without-antivirus` and turn scanning off in Admin Settings → Security & Access → Security → Antivirus. The first
+  signature download can take a few minutes. Then run **Scan entire existing library** in Admin Settings → Security & Access → Security →
   Antivirus so older files get a real status. See [antivirus](antivirus.md#install).
-- **Host helper:** `personaldocs-host.path` is installed, so Settings → Security can check and install Debian
+- **Host helper:** `personaldocs-host.path` is installed, so Admin Settings → Security & Access → Security can check and install Debian
   security updates, update ClamAV signatures, inspect the firewall and reboot. Nothing is installed automatically.
   See [OS updates](security-center.md#updates).
 - **HSTS:** for an `https://` public origin the app now sends `Strict-Transport-Security` (one year). Set
   `PD_HSTS_SECONDS=0` in `/etc/personaldocs/personaldocs.env` to turn it off, or a smaller value while testing. See
   [reverse proxy](reverse-proxy.md#hsts).
-- **Settings → Security reorganised:** it is now the security center (Overview, Antivirus, Security test, OS updates,
+- **Admin Settings → Security & Access → Security reorganised:** it is now the security center (Overview, Antivirus, Security test, OS updates,
   Firewall, Security records, Storage). The country/IP access policy, GeoIP, alerts and traffic analytics moved to
-  **Settings → Security → Access policy**; their values are unchanged.
+  **Admin Settings → Security & Access → Security → Access policy**; their values are unchanged.
 - **Deployment exposure** starts as *LAN only*. If the site is published on the Internet, change it and check
   **Internet Ready**. See [Internet Ready](security-center.md#internet-ready).
 - **authentik** stays off until you configure it. See [authentik](authentik.md#setup).
@@ -801,12 +801,12 @@ After upgrading:
 - **OCR language packs:** upgrade and repair install the Tesseract packs for the offered languages (English, Arabic
   and Hindi by default: `tesseract-ocr-ara`, `tesseract-ocr-hin`). If `doctor` lists a missing pack, run
   `sudo personaldocs repair`.
-- **OCR policy:** review **Settings → OCR & processing → OCR policy per document type** and switch types to *Manual*
+- **OCR policy:** review **Admin Settings → Documents & OCR → OCR & processing → OCR policy per document type** and switch types to *Manual*
   or *Disabled* where automatic OCR or AI is not wanted. See [selective OCR](ocr-corrections.md#selective).
 - **Overview:** people who had saved a widget choice keep it; they add the new widgets (Today, Weather, Month
   calendar, Upcoming holidays, Documents summary, Shared with me, Recent activity) with **Customize Overview**.
   People who never chose get the new default set. See [Overview](overview.md).
-- **Weather** is off until an administrator enables it in Settings → Overview & sign-in.
+- **Weather** is off until an administrator enables it in Admin Settings → General → Overview & sign-in.
 - **Sign-in page:** uses the *Minimal* design and the default title until you change it. See
   [sign-in page designs](login-designs.md).
 
@@ -848,10 +848,10 @@ Same commands as below — `sudo personaldocs upgrade`, then (once, if you never
 options are stored as settings. After upgrading:
 
 - **Notifications:** your earlier channel choices become the starting point of the new per-event table. Check
-  **Settings → Notifications → Critical notifications / Channels for critical notifications / Delivery problems**:
-  if email or Telegram are not configured yet, either configure them (Settings → Connections) or remove them from
+  **Admin Settings → Notifications → Critical notifications / Channels for critical notifications / Delivery problems**:
+  if email or Telegram are not configured yet, either configure them (Admin Settings → Security & Access → Connections) or remove them from
   the critical channels.
-- **Backups** keep running daily at the same time; choose weekly or monthly in Settings → Storage & backup if you
+- **Backups** keep running daily at the same time; choose weekly or monthly in Admin Settings → Backup & Recovery → Policies & schedule if you
   prefer.
 - **Dashboard** (now called Overview): your previous widget list is kept (sections that were always shown stay
   visible); use **Customize Overview** to change it.
@@ -881,9 +881,9 @@ Nothing changes for existing users until you switch features on:
 - passwordless sign-in is off
 
 Afterwards, optionally:
-1. Settings → Security & access (since Change Set M: Settings → Security → Access policy): enter MaxMind credentials and **Update now** for GeoIP; review alerts; enable traffic analytics.
-2. Settings → Authentication: decide on passkeys / passwordless / required two-step verification.
-3. Settings → Local AI: add a profile pointing at your LAN AI server.
+1. Admin Settings → Security & Access → Security → Access policy (formerly *Security & access*): enter MaxMind credentials and **Update now** for GeoIP; review alerts; enable traffic analytics.
+2. Admin Settings → Security & Access → Authentication: decide on passkeys / passwordless / required two-step verification.
+3. Admin Settings → Documents & OCR → AI: add a profile pointing at your LAN AI server.
 4. `sudo personaldocs doctor` to confirm the real client IP, GeoIP, passkey origin and AI checks.
 
 ## Rollback {#rollback}

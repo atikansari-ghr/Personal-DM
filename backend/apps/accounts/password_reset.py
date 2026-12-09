@@ -68,7 +68,7 @@ def send_reset_email(user: User, *, actor: User | None = None) -> None:
     if not user.email:
         raise ResetError("This account has no email address. Add one, or generate a temporary password instead.")
     if not config.get("smtp.enabled"):
-        raise ResetError("Email is not configured (Settings → Notifications → Email).")
+        raise ResetError("Email is not configured (Admin Settings → Notifications → Email).")
     if not https_ok():
         raise ResetError("Reset links of an internet-facing installation need the https:// address (PD_PUBLIC_ORIGIN).")
     minutes = int(config.get("auth.reset_token_minutes"))
@@ -100,7 +100,7 @@ def admin_send_reset_email(actor: User, target: User, request=None) -> None:
     except Exception as exc:  # noqa: BLE001 - SMTP problems: report without details that could contain secrets
         audit.record("family.password_reset_email", request=request, outcome="failure", target=target, subject_user=target,
                      reason="smtp_error")
-        raise ResetError(f"The email could not be sent ({exc.__class__.__name__}). Check Settings → Notifications → Email.", 502)
+        raise ResetError(f"The email could not be sent ({exc.__class__.__name__}). Check Admin Settings → Notifications → Email.", 502)
     audit.record("family.password_reset_email", request=request, target=target, subject_user=target)
     notify(target, "security.password_admin_reset", key=f"pwreset:{target.pk}:{timezone.now():%Y%m%d%H%M%S%f}",
            title="An administrator started a password reset",
