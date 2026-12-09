@@ -263,7 +263,10 @@ export function OcrTest() {
                 {r.ok ? <>
                   <div className="small">{r.model} · {r.seconds}s · {r.line_count} lines · {r.low_confidence_lines} low-confidence{r.mean_score != null ? ` · mean score ${r.mean_score}` : ""}{r.accuracy != null ? ` · accuracy ${r.accuracy}%` : ""}{r.has_geometry ? " · text positions" : ""}</div>
                   <pre className="preview-text" style={{ maxHeight: 300 }}>{r.text}</pre>
-                </> : <div className="alert error small">{r.error}</div>}
+                </> : /is not installed/i.test(r.error || "")
+                  // an engine that is not installed is skipped, not a failure: say how to add it
+                  ? <div className="alert warn small">Skipped: this engine is not installed on the server. Run <code>sudo personaldocs repair</code> to add it.</div>
+                  : <div className="alert error small">{r.error}</div>}
               </div>
             ))}
           </div>
