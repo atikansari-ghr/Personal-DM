@@ -242,3 +242,24 @@ def test_at160_antivirus_never_deletes_originals_automatically(family, clients, 
     assert clients["dad"].post(url, {"confirm_text": "DELETE"}, format="json").status_code == 204
     assert not qfile.exists() and not Document.objects.filter(pk=doc.pk).exists()
     assert AuditEvent.objects.filter(action="antivirus.quarantine_delete").exists()
+
+
+def test_diagnose_uses_the_application_socket_when_the_system_socket_is_absent(tmp_path):
+    """A working scanner on the configured (non-default) socket must not be diagnosed as 'not installed'."""
+    import socket as pysocket
+
+    from apps.ops.clamav_check import Clamav
+
+    sock_path = str(tmp_path / "clamd.sock")
+    srv = pysocket.socket(pysocket.AF_UNIX, pysocket.SOCK_STREAM)
+    srv.bind(sock_path)
+    try:
+        def no_systemd(*_a, **_k):
+            raise FileNotFoundError("systemctl")
+
+        c = Clamav(run=no_systemd, conf=tmp_path / "missing.conf", as_root=False, app_socket=sock_path)
+        assert c.effective_socket()["path"] == sock_path
+        # without an application socket the system default is reported, as before
+        assert Clamav(run=no_systemd, conf=tmp_path / "missing.conf", as_root=False).effective_socket()["path"] != sock_path
+    finally:
+        srv.close()

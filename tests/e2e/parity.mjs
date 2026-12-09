@@ -4,6 +4,7 @@
 // Usage: BASE=http://localhost:8000 PARITY=/tmp/parity node tests/e2e/parity.mjs
 import { chromium } from "playwright";
 import fs from "node:fs";
+import { cleanShot } from "./shotguard.mjs";
 import path from "node:path";
 
 const BASE = process.env.BASE || "http://localhost:8000";
@@ -81,7 +82,7 @@ async function snap(p, opts) {
     const m = text.match(re);
     if (m) throw new Error(`${opts.path}: ${what} visible in a public screenshot: "${m[0].slice(0, 60)}"`);
   }
-  await p.screenshot(opts);
+  await cleanShot(p, opts);
   if (desktop && (vp.width !== 1440 || vp.height !== 900)) await p.setViewportSize(vp);
 }
 
@@ -633,10 +634,6 @@ await step("AT-138/140/141 antivirus: background scan, quarantine and release (E
 });
 
 await step("AT-149/150/156/159 security center: health score, Internet test, storage", async () => {
-  await page.goto(BASE + "/settings/security");
-  await page.waitForSelector(".score-ring");
-  await page.waitForSelector("text=Internet exposure");
-  await snap(page, { path: `${SHOTS}/security-overview.png` });
   await page.goto(BASE + "/settings/security?view=test");
   await page.click("button:has-text('Run Security Test')");
   await page.waitForSelector(".toast:has-text('Security test started')");
@@ -649,6 +646,13 @@ await step("AT-149/150/156/159 security center: health score, Internet test, sto
   await page.waitForSelector("text=Latest result");
   expect(await page.locator(".finding-group").count() >= 6, "finding categories shown");
   await snap(page, { path: `${SHOTS}/security-test.png` });
+  // Security Health after the test has run (a fresh install scores "No security test run yet"); earlier demo alerts
+  // such as the released EICAR test file are dismissed so the picture shows the health card itself
+  await page.goto(BASE + "/settings/security");
+  await page.waitForSelector(".score-ring");
+  await page.waitForSelector("text=Internet exposure");
+  for (const b of await page.locator("button[aria-label='Dismiss banner']").all()) await b.click();
+  await snap(page, { path: `${SHOTS}/security-overview.png` });
   await page.goto(BASE + "/settings/security?view=storage");
   await page.waitForSelector("text=Storage Health");
   await page.waitForSelector("text=Documents (originals)");
@@ -823,7 +827,7 @@ await step("AT-176..186 rich notifications: TEST messages, Notification Center, 
 });
 
 await step("AT-146 authentik settings and sign-in button", async () => {
-  await api(page, "/api/settings", { method: "PUT", body: { values: { "authentik.enabled": true, "authentik.issuer": "https://auth.example.test/application/o/personal-dm/",
+  await api(page, "/api/settings", { method: "PUT", body: { values: { "authentik.enabled": true, "authentik.issuer": process.env.AUTHENTIK_ISSUER || "https://auth.example.test/application/o/personal-dm/",
     "authentik.client_id": "personal-dm-demo", "authentik.client_secret": "demo-secret-not-real" } } });
   await page.goto(BASE + "/settings/authentication");
   await page.waitForSelector("text=External identity providers — authentik");

@@ -181,7 +181,7 @@ export function JobDetail({ id, canManage, onClose, onStart }: { id: string; can
           <div className="row"><JobStatus status={job.status} /> <span className="small muted">Requested by {job.requested_by} · {formatDateTime(job.requested_at)}{job.finished_at ? ` · finished ${formatDateTime(job.finished_at)}` : ""}</span></div>
           {job.parent && <span className="small muted">Retry of an earlier attempt</span>}
         </div>
-        <div className={`alert ${failed ? "error" : job.status.startsWith("succeeded") ? "ok" : ""}`} role={failed ? "alert" : "status"} data-summary>
+        <div className={`alert ${failed ? "error" : job.status === "succeeded_warnings" ? "warn" : job.status === "succeeded" ? "ok" : ""}`} role={failed ? "alert" : "status"} data-summary>
           <strong>{job.summary || (job.active ? "In progress…" : STATUS_LABELS[job.status]?.[0])}</strong>
           {(job.version_from || job.version_to) && <div className="small">Previous version: {job.version_from || "—"} · Attempted version: {job.version_to || "—"}</div>}
           {job.backup_ref && <div className="small">Backup: {job.backup_ref}</div>}

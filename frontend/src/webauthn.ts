@@ -79,6 +79,7 @@ export function passkeyErrorMessage(e: any): string {
   if (e?.name === "NotAllowedError") return "The passkey request was cancelled or timed out.";
   if (e?.name === "InvalidStateError") return "This passkey is already registered.";
   if (e?.name === "SecurityError") return "Passkeys need the secure HTTPS address of this app.";
+  if (e?.name === "NotSupportedError") return "This browser cannot use a passkey without an account. Pick your account on the Passkey tab, or sign in with your password.";
   return e?.message || "The passkey could not be used.";
 }
 

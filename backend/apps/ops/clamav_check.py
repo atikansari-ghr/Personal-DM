@@ -111,8 +111,9 @@ class Clamav:
 
     def __init__(self, run=None, *, conf: Path = CONF, db_dir: Path = DB_DIR, run_dir: Path = RUN_DIR,
                  dropin: Path = DROPIN, tmpfiles: Path = TMPFILES, service_user: str = SERVICE_USER,
-                 sleep=time.sleep, as_root: bool | None = None):
+                 sleep=time.sleep, as_root: bool | None = None, app_socket: str = ""):
         self.run = run or _default_run
+        self.app_socket = app_socket  # the socket the application is configured to use (Admin Settings)
         self.conf, self.db_dir, self.run_dir, self.dropin, self.tmpfiles = Path(conf), Path(db_dir), Path(run_dir), Path(dropin), Path(tmpfiles)
         self.user, self.sleep = service_user, sleep
         self.as_root = (os.geteuid() == 0) if as_root is None else as_root
@@ -158,6 +159,10 @@ class Clamav:
         configured = conf.get("LocalSocket", "")
         unit_path = self.unit_socket()
         path = unit_path or configured or DEFAULT_SOCKET
+        if self.app_socket and self.app_socket != path and not os.path.exists(path) and os.path.exists(self.app_socket):
+            # clamd is not where the system configuration says, but the socket the application uses exists:
+            # diagnose that one, otherwise a working scanner would be reported as "not installed"
+            path = self.app_socket
         return {"path": path, "configured": configured, "unit": unit_path,
                 "mismatch": bool(unit_path and configured and configured != unit_path),
                 "tcp": bool(conf.get("TCPSocket"))}

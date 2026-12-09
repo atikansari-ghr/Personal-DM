@@ -184,7 +184,9 @@ export function Login() {
     } catch (err: any) {
       if (ctrl.signal.aborted || err?.name === "AbortError") return;
       setPhase("form");
-      setError(err instanceof ApiError ? err.message : passkeyErrorMessage(err));
+      // Autofill runs in the background before the person does anything: a browser that cannot offer it (for example
+      // no discoverable-passkey support) must not greet them with an error. Server answers are still shown.
+      if (err instanceof ApiError) setError(err.message);
     }
   };
   useEffect(() => { startAutofill(); return stopAutofill; }, [passwordless, step, activeTab]);

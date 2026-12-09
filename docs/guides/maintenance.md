@@ -83,7 +83,7 @@ added to your General group without changing anything you arranged ([Overview](o
 
 ## When an upgrade fails {#upgrade-failure}
 
-![A failed upgrade with Technical Details](../images/screenshots/maintenance-upgrade-failed.png)
+![Example of a failed upgrade (scripted demonstration) with Technical Details](../images/screenshots/maintenance-upgrade-failed.png)
 
 The result tells you exactly which situation you are in:
 
@@ -134,6 +134,10 @@ with its log. A retried upgrade needs a new step-up.
 ## Doctor {#doctor}
 
 ![Doctor results grouped by component](../images/screenshots/maintenance-doctor.png)
+
+*Taken on the documentation test machine, a container without the systemd services, the encryption key in
+`/etc/personaldocs`, the optional OCR engines or a verified backup, so those checks report **FAIL** there. That is the
+point of the picture: each FAIL names the component and what to do. A complete installation normally shows no FAIL.*
 
 **Run Doctor** runs the same read-only checks as `sudo personaldocs doctor` — one implementation used by both — and
 changes nothing. Results are grouped by component (Database, Filesystem, Required packages, Storage, HTTPS & security,

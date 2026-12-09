@@ -9,6 +9,7 @@
 import { chromium } from "playwright";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { assertNoErrorOnScreen } from "./shotguard.mjs";
 
 const BASE = process.env.BASE || "http://localhost:8000";
 const SHOTS = process.env.PUBLIC_SHOTS || "docs/images/screenshots";
@@ -78,6 +79,7 @@ async function capture(page, file, caption) {
     return { issues: issues.slice(0, 5), text: document.body.innerText };
   });
   expect(!q.issues.length, `${file}: ${q.issues.join("; ")}`);
+  await assertNoErrorOnScreen(page, file);
   for (const [re, what] of PRIVATE) {
     const m = q.text.match(re);
     expect(!m, `${file}: ${what} visible: "${m?.[0]?.slice(0, 60)}"`);
@@ -146,6 +148,7 @@ await step("AT-272 security, access, sign-in records and Local AI (previously st
     await D.page.goto(BASE + path);
     await D.page.waitForSelector(wait);
     await D.page.waitForLoadState("networkidle");
+    for (const b of await D.page.locator("button[aria-label='Dismiss banner']").all()) await b.click(); // earlier demo alerts
     await capture(D.page, file, caption);
   }
 });
@@ -383,13 +386,13 @@ await step("AT-499 Change Set AB documentation screenshots (Maintenance & Operat
   await p.waitForSelector(".modal [data-job][data-job-status=failed]", { timeout: 60000 });
   await p.click(".modal [data-technical]");
   await p.waitForSelector(".modal [data-technical-details]");
-  await capture(p, "maintenance-upgrade-failed.png", "Upgrade Failed — Existing Version Remains Operational, with Technical Details");
+  await capture(p, "maintenance-upgrade-failed.png", "Demonstration of a failed upgrade (scripted): Existing Version Remains Operational, with Technical Details");
   fs.writeFileSync(SC, "ok");
   // Doctor results
   const doc = (await jobs("operation=doctor"))[0] || (await api(p, "/api/maintenance/doctor", { method: "POST" })).data;
   await p.goto(`${BASE}/settings/system?job=${doc.id}`);
   await p.waitForSelector(".modal [data-doctor] [data-component]", { timeout: 120000 });
-  await capture(p, "maintenance-doctor.png", "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED");
+  await capture(p, "maintenance-doctor.png", "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED (test container: services and optional engines absent)");
   // Repair Plan waiting for confirmation (a missing data directory), then cancelled
   fs.rmSync(`${process.env.PD_DATA_DIR}/tmp`, { recursive: true, force: true });
   const rep = await api(p, "/api/maintenance/run/repair", { body: {} });

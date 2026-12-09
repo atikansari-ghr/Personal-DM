@@ -330,14 +330,14 @@
  },
  {
   "file": "maintenance-upgrade-failed.png",
-  "caption": "Upgrade Failed — Existing Version Remains Operational, with Technical Details",
+  "caption": "Demonstration of a failed upgrade (scripted): Existing Version Remains Operational, with Technical Details",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
  },
  {
   "file": "maintenance-doctor.png",
-  "caption": "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED",
+  "caption": "Doctor: read-only checks grouped by component, PASS / WARNING / FAIL / NOT CONFIGURED (test container: services and optional engines absent)",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2

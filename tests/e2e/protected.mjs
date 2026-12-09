@@ -6,6 +6,7 @@
 // Usage: BASE=http://localhost:8000 node tests/e2e/protected.mjs
 import { chromium } from "playwright";
 import fs from "node:fs";
+import { cleanShot } from "./shotguard.mjs";
 
 const BASE = process.env.BASE || "http://localhost:8000";
 const PW = "Sample-Passw0rd!";
@@ -97,7 +98,7 @@ await step("AT-AD remembered account: signed in with Remember me, it is listed o
   await page.waitForSelector("[role=tab]#tab-passkey[aria-selected=true]"); // Passkey first on this device
   await page.waitForSelector(".lx-account.on >> text=admin");
   expect(await page.isVisible(".lx-account >> text=Another account"), "Another account offered");
-  await page.screenshot({ path: `${OUT}/remembered-account.png` });
+  await cleanShot(page, { path: `${OUT}/remembered-account.png` });
   await page.click("button:has-text('Continue with Passkey')");
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 });
   await page.waitForSelector("text=Good");
@@ -115,7 +116,7 @@ await step("AT-AC2 protect a folder from its menu: it locks at once, contents hi
   const search = (await api(page, "/api/documents?q=statement")).data.documents.map((d) => d.title);
   expect(!search.some((t) => t.includes("Bank statement")), `search leaks ${search}`);
   await page.evaluate(() => document.querySelectorAll(".toast").forEach((t) => t.remove()));
-  await page.screenshot({ path: `${SHOTS}/protected-folder-locked.png` });
+  await cleanShot(page, { path: `${SHOTS}/protected-folder-locked.png` });
 });
 
 await step("AT-AC2 unlock with the password; Lock now locks it again", async () => {
@@ -131,7 +132,7 @@ await step("AT-AC2 unlock with the password; Lock now locks it again", async () 
 await step("AT-AC2 unlock with Face ID / fingerprint (passkey, user verification required)", async () => {
   await page.click("[data-unlock-passkey]");
   await page.waitForSelector("text=Bank statement March (sample)");
-  await page.screenshot({ path: `${OUT}/unlocked-folder.png` });
+  await cleanShot(page, { path: `${OUT}/unlocked-folder.png` });
 });
 
 await step("AT-AC2 the folder locks again when the app goes to the background", async () => {
@@ -200,7 +201,7 @@ await step("AT-AC4 offline: protected copies open only after Face ID / fingerpri
   await page.evaluate(() => document.querySelectorAll("img").forEach((i) => { const s = i.src; i.src = ""; i.src = s; }));
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `${SHOTS}/protected-offline.png` });
+  await cleanShot(page, { path: `${SHOTS}/protected-offline.png` });
 });
 async function offlineStep() {
   await page.evaluate(() => window.dispatchEvent(new Event("pd:sealed-locked")));
@@ -238,7 +239,7 @@ await step("AT-AC3 app lock: reopening the app after the lock time shows the loc
   await page.goto(`${BASE}/folders`);
   await page.waitForSelector("[data-app-lock]", { timeout: 20000 });
   expect((await api(page, "/api/folders")).status === 423, "the server refuses data while locked");
-  await page.screenshot({ path: `${SHOTS}/app-lock.png` });
+  await cleanShot(page, { path: `${SHOTS}/app-lock.png` });
   await page.click("[data-applock-passkey]");
   await page.waitForSelector("[data-app-lock]", { state: "detached", timeout: 20000 });
   expect((await api(page, "/api/folders")).status === 200, "unlocked");

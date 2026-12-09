@@ -298,7 +298,7 @@ def diagnose() -> dict:
     """Read-only diagnosis as the web service account (the identity that must reach the socket)."""
     from apps.ops.clamav_check import Clamav
 
-    return Clamav(as_root=False).diagnose(self_test=False)
+    return Clamav(as_root=False, app_socket=str(config.get("antivirus.socket") or "")).diagnose(self_test=False)
 
 
 def _alert(event: str, key: str, title: str, lines: list[str], link: str = "/settings/security?view=antivirus",
