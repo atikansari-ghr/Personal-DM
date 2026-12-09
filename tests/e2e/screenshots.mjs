@@ -385,7 +385,7 @@ await step("AT-499 Change Set AB documentation screenshots (Maintenance & Operat
   await p.waitForSelector(".modal [data-job][data-job-status=failed]", { timeout: 60000 });
   await p.click(".modal [data-technical]");
   await p.waitForSelector(".modal [data-technical-details]");
-  await capture(p, "maintenance-upgrade-failed.png", "Upgrade Failed — Existing Version Remains Operational, with Technical Details");
+  await capture(p, "maintenance-upgrade-failed.png", "Demonstration of a failed upgrade (scripted): Existing Version Remains Operational, with Technical Details");
   fs.writeFileSync(SC, "ok");
   // Doctor results
   const doc = (await jobs("operation=doctor"))[0] || (await api(p, "/api/maintenance/doctor", { method: "POST" })).data;

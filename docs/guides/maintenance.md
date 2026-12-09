@@ -83,7 +83,7 @@ added to your General group without changing anything you arranged ([Overview](o
 
 ## When an upgrade fails {#upgrade-failure}
 
-![A failed upgrade with Technical Details](../images/screenshots/maintenance-upgrade-failed.png)
+![Example of a failed upgrade (scripted demonstration) with Technical Details](../images/screenshots/maintenance-upgrade-failed.png)
 
 The result tells you exactly which situation you are in:
 

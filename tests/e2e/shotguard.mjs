@@ -2,7 +2,9 @@
 // banner and no raw technical error text may end up in a picture that documents how the app looks.
 
 // Screenshots that show an error state on purpose; their captions say so.
-export const SHOWS_ERROR_ON_PURPOSE = new Set([]);
+export const SHOWS_ERROR_ON_PURPOSE = new Set([
+  "maintenance-upgrade-failed.png", // the guide explains a failed upgrade (scripted demonstration, the version keeps running)
+]);
 
 const TECHNICAL_ERROR = [
   /allowCredentials/i,
