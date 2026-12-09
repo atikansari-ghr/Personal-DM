@@ -148,6 +148,7 @@ await step("AT-272 security, access, sign-in records and Local AI (previously st
     await D.page.goto(BASE + path);
     await D.page.waitForSelector(wait);
     await D.page.waitForLoadState("networkidle");
+    for (const b of await D.page.locator("button[aria-label='Dismiss banner']").all()) await b.click(); // earlier demo alerts
     await capture(D.page, file, caption);
   }
 });

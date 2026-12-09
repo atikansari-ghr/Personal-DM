@@ -634,10 +634,6 @@ await step("AT-138/140/141 antivirus: background scan, quarantine and release (E
 });
 
 await step("AT-149/150/156/159 security center: health score, Internet test, storage", async () => {
-  await page.goto(BASE + "/settings/security");
-  await page.waitForSelector(".score-ring");
-  await page.waitForSelector("text=Internet exposure");
-  await snap(page, { path: `${SHOTS}/security-overview.png` });
   await page.goto(BASE + "/settings/security?view=test");
   await page.click("button:has-text('Run Security Test')");
   await page.waitForSelector(".toast:has-text('Security test started')");
@@ -650,6 +646,13 @@ await step("AT-149/150/156/159 security center: health score, Internet test, sto
   await page.waitForSelector("text=Latest result");
   expect(await page.locator(".finding-group").count() >= 6, "finding categories shown");
   await snap(page, { path: `${SHOTS}/security-test.png` });
+  // Security Health after the test has run (a fresh install scores "No security test run yet"); earlier demo alerts
+  // such as the released EICAR test file are dismissed so the picture shows the health card itself
+  await page.goto(BASE + "/settings/security");
+  await page.waitForSelector(".score-ring");
+  await page.waitForSelector("text=Internet exposure");
+  for (const b of await page.locator("button[aria-label='Dismiss banner']").all()) await b.click();
+  await snap(page, { path: `${SHOTS}/security-overview.png` });
   await page.goto(BASE + "/settings/security?view=storage");
   await page.waitForSelector("text=Storage Health");
   await page.waitForSelector("text=Documents (originals)");
