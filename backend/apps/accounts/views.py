@@ -59,8 +59,6 @@ def user_json(u: User, *, full: bool = False) -> dict:
             "must_change_password": u.must_change_password,
             "totp_enabled": u.totp_enabled,
             "passkey_count": PK.active(u).count(),
-            # ids only (not secrets): a device that remembers this account asks for exactly these at sign-in
-            "passkey_ids": list(PK.active(u).values_list("credential_id", flat=True)),
             "passwordless_enabled": u.passwordless_enabled,
             "two_factor_setup_required": PK.requires_2fa(u) and not PK.has_second_factor(u),
             "last_login": u.last_login,
@@ -130,6 +128,9 @@ def session_state(request):
     }
     if u.is_authenticated and u.is_active:
         data["user"] = user_json(u, full=True)
+        # ids only (not secrets): a device that remembers this account asks for exactly these at sign-in.
+        # Session only, so member lists stay one query per page, not per row.
+        data["user"]["passkey_ids"] = list(PK.active(u).values_list("credential_id", flat=True))
         data["preferences"] = {
             "theme": config.get_user(u, "me.theme"),
             "layout": config.get_user(u, "me.layout"),
