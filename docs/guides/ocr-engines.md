@@ -12,11 +12,11 @@ queue and suggested details are described in [OCR, details and corrections](ocr-
 
 ## Engines {#engine}
 
-![OCR engines card: Tesseract available; light-ocr and PaddleOCR shown as not installed](../images/screenshots/settings-ocr-engines.png)
+![OCR engines card: light-ocr (Primary) and Tesseract available; PaddleOCR not installed](../images/screenshots/settings-ocr-engines.png)
 
-*Taken on the documentation test machine, where only Tesseract is installed. It shows what the card looks like before
-`sudo personaldocs repair` has installed light-ocr and PaddleOCR: each missing engine names the command that fixes it,
-and new OCR uses the Fallback (Tesseract) until then. On a complete installation all three engines read **Available**.*
+*Taken on the documentation test machine, where light-ocr and Tesseract are installed and the optional PaddleOCR runtime
+is not. It shows how a missing engine is reported: it names the command that installs it, and Auto mode skips it
+until then. With PaddleOCR installed (`sudo personaldocs repair`) all three engines read **Available**.*
 
 | Engine | Use | Notes |
 | --- | --- | --- |
