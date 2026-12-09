@@ -15,7 +15,7 @@
  },
  {
   "file": "settings-offline-pwa.png",
-  "caption": "Settings \u2192 Offline & PWA: policy, per-person access, devices and app icons",
+  "caption": "Admin Settings → Offline & PWA: policy, per-person access, devices and app icons",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
@@ -141,7 +141,7 @@
  },
  {
   "file": "backup-nas-destination.png",
-  "caption": "Add destination \u2192 NAS share: SMB connection, server, share, folder and account (password write-only)",
+  "caption": "Add destination → NAS share: SMB connection, server, share, folder and account (password write-only)",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
@@ -231,6 +231,27 @@
   "pixelRatio": 2
  },
  {
+  "file": "security-signin-map.png",
+  "caption": "Sign-in map: English place names, grouped sign-ins with a count, hover summary and the filters",
+  "source": "real application, synthetic demo data",
+  "viewport": "1440x900",
+  "pixelRatio": 2
+ },
+ {
+  "file": "security-signin-details.png",
+  "caption": "Sign-in details next to the map after selecting a sign-in (the list and map stay in sync)",
+  "source": "real application, synthetic demo data",
+  "viewport": "1440x900",
+  "pixelRatio": 2
+ },
+ {
+  "file": "security-devices.png",
+  "caption": "Mark Unrecognized: sessions end, follow-up actions are offered",
+  "source": "real application, synthetic demo data",
+  "viewport": "1440x900",
+  "pixelRatio": 2
+ },
+ {
   "file": "folders-tree.png",
   "caption": "Folder tree: expander, icon and name columns line up at every level; long names wrap",
   "source": "real application, synthetic demo data",
@@ -295,7 +316,7 @@
  },
  {
   "file": "maintenance-operations.png",
-  "caption": "Settings \u2192 System \u2192 Maintenance & Operations: update check, Update Application, Doctor, Repair, restart and caches",
+  "caption": "Admin Settings → System → Maintenance & Operations: update check, Update Application, Doctor, Repair, restart and caches",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
@@ -309,7 +330,7 @@
  },
  {
   "file": "maintenance-upgrade-failed.png",
-  "caption": "Upgrade Failed \u2014 Existing Version Remains Operational, with Technical Details",
+  "caption": "Upgrade Failed — Existing Version Remains Operational, with Technical Details",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
@@ -323,7 +344,7 @@
  },
  {
   "file": "maintenance-repair-plan.png",
-  "caption": "Repair Plan: problem, proposed repair, affected files and services, restart, backup and risk \u2014 before any change",
+  "caption": "Repair Plan: problem, proposed repair, affected files and services, restart, backup and risk — before any change",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2
@@ -344,7 +365,7 @@
  },
  {
   "file": "active-sessions.png",
-  "caption": "Settings \u2192 Security \u2192 Active Sessions: state, address, trust, approximate location, device and risk, with filters",
+  "caption": "Admin Settings → Security & Access → Security → Active Sessions: state, address, trust, approximate location, device and risk, with filters",
   "source": "real application, synthetic demo data",
   "viewport": "1440x900",
   "pixelRatio": 2

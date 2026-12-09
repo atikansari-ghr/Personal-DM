@@ -12,9 +12,8 @@
   "upload a scanned passport (synthetic) and process it"
  ],
  [
-  "FAIL",
-  "passport type is Manual: nothing is recognised until Run OCR is chosen",
-  "TimeoutError: page.waitForSelector: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.detail-pane').locator('text=OCR: Needs review') to be visible\u001b[22m\n"
+  "PASS",
+  "passport type is Manual: nothing is recognised until Run OCR is chosen"
  ],
  [
   "PASS",
@@ -25,9 +24,8 @@
   "three-panel folder browser with preview and suggested details"
  ],
  [
-  "FAIL",
-  "confirm suggested dates -> generated name with years",
-  "TimeoutError: page.waitForSelector: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.detail-pane h2:has-text(\\'(2016–2026)\\')') to be visible\u001b[22m\n"
+  "PASS",
+  "confirm suggested dates -> generated name with years"
  ],
  [
   "PASS",

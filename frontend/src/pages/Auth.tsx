@@ -48,7 +48,7 @@ export function paletteStyle(p?: Palette | null): React.CSSProperties {
 
 /** Sign-in layout: light wallpaper on the left, the sign-in panel on the right. On phones the wallpaper becomes a
  *  short banner so the form comes first. Sign-in behaves identically with every design. */
-/** Static picture of the sign-in panel, used by the previews in Settings (same layout as the real page). */
+/** Static picture of the sign-in panel, used by the previews in Admin Settings → General → Overview & sign-in (same layout as the real page). */
 export function SignInPanelPreview({ b, compact }: { b: LoginBranding; compact?: boolean }) {
   const { session } = useSession();
   return (
@@ -98,7 +98,7 @@ export function AuthWallpaper({ b, preview, device }: { b: LoginBranding; previe
 export const DEFAULT_BRANDING: LoginBranding = { design: "minimal", title: "Personal Documents Management System", tagline: "Your family documents, safely in one place.", overlay: 0, position: "center", wallpaper: null, logo: null };
 
 /** The sign-in pages always use this theme. A person's app theme (Dark, Glass…) is a signed-in preference and must not
- *  change the pre-authentication page or its previews in Settings (Change Set U). */
+ *  change the pre-authentication page or its previews in Admin Settings → General → Overview & sign-in (Change Set U). */
 export const SIGNIN_THEME = "green";
 
 export function AuthFrame({ children }: { children: ReactNode }) {

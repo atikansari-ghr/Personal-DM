@@ -98,6 +98,46 @@
   ],
   [
    "PASS",
+   "AT-237 zoom-50: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 zoom-67: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 zoom-125: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 zoom-150: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 zoom-200: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 zoom-300: every audited screen fits the page at this browser zoom"
+  ],
+  [
+   "PASS",
+   "AT-237 pwa-iphone-portrait: installed app keeps every screen inside the safe area (notch, corners, home indicator)"
+  ],
+  [
+   "PASS",
+   "AT-237 pwa-iphone-landscape: installed app keeps every screen inside the safe area (notch, corners, home indicator)"
+  ],
+  [
+   "PASS",
+   "AT-237 pwa-ipad-portrait: installed app keeps every screen inside the safe area (notch, corners, home indicator)"
+  ],
+  [
+   "PASS",
+   "AT-237 pwa-android: installed app keeps every screen inside the safe area (notch, corners, home indicator)"
+  ],
+  [
+   "PASS",
    "AT-238/239/240 geometry regression against the reviewed baseline (document header, all viewports)"
   ]
  ],

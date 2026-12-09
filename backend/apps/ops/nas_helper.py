@@ -7,7 +7,7 @@ validators as the settings registry; an SMB password is passed in a separate 060
 use. Only a fixed mount unit for /mnt/pdnas is written, so the web app cannot make root run anything else.
 
 Proxmox only lets *privileged* containers with the `mount=nfs;cifs` feature mount NFS/SMB. Unprivileged
-containers need the share bind-mounted by the Proxmox host instead ("Already mounted" in Settings).
+containers need the share bind-mounted by the Proxmox host instead ("Already mounted" in Admin Settings → Backup & Recovery → Destinations).
 """
 from __future__ import annotations
 

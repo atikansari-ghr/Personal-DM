@@ -91,7 +91,7 @@ export function WeatherWidget({ data, style }: WidgetProps) {
   const load = () => api<any>("overview/weather").then(setW).catch((e) => setW({ status: "unavailable", error: e.message }));
   useEffect(() => { if (data.weather_enabled) load(); }, [data.weather_enabled]);
   if (!data.weather_enabled) {
-    return <div className="ov-empty small"><WeatherIcon name="cloud-sun" /> {session?.user?.is_main_admin ? <span>Weather is off. <Link to="/settings/overview">Turn it on in Settings</Link>.</span> : "Weather is not set up on this installation."}</div>;
+    return <div className="ov-empty small"><WeatherIcon name="cloud-sun" /> {session?.user?.is_main_admin ? <span>Weather is off. <Link to="/settings/overview">Turn it on in Admin Settings</Link>.</span> : "Weather is not set up on this installation."}</div>;
   }
   if (!w) return <Skeleton lines={2} />;
   const picker = picking && <CityDialog onClose={() => setPicking(false)} onChosen={(x) => { setW(x); setPicking(false); }} />;
