@@ -9,6 +9,7 @@ import { useSession } from "../session";
 import { Avatar, Icon } from "./ui";
 import { useAiStatus } from "../ai";
 import NotificationBanners from "./NotificationBanners";
+import { groupOf, hasAdminMenu, isAdminPath, rolesOf, tabHref, visibleGroups } from "../adminMenu";
 
 const NAV = [
   ["/", "home", "Overview"],
@@ -19,8 +20,11 @@ const NAV = [
   ["/recovery", "refresh", "Recovery"],
   ["/notifications", "bell", "Notifications"],
   ["/archive", "archive", "Archive"],
-  ["/settings", "settings", "Settings"],
 ];
+const MODE_KEY = "pd-menu-mode";
+const LAST_KEY = { personal: "pd-menu-last-personal", admin: "pd-menu-last-admin" } as const;
+const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 export function SearchBox() {
   const nav = useNavigate();
@@ -79,6 +83,32 @@ export default function Layout({ children }: { children: ReactNode }) {
   const ai = useAiStatus();
 
   useEffect(() => setOpen(false), [loc.pathname]);
+  // Menu redesign: Personal | Admin Settings. The page decides the menu (an admin page shows Admin Settings); pages in
+  // both menus (Help) keep the one last used. Each menu remembers its last page so switching back returns there.
+  const roles = rolesOf(session);
+  const showSwitch = hasAdminMenu(roles);
+  const groups = visibleGroups(roles);
+  const onAdminPage = isAdminPath(loc.pathname);
+  const shared = loc.pathname === "/help" || loc.pathname.startsWith("/help/");
+  const [mode, setMode] = useState<"personal" | "admin">(() => (store.get(MODE_KEY) === "admin" ? "admin" : "personal"));
+  const side = !showSwitch ? "personal" : onAdminPage ? "admin" : shared ? mode : "personal";
+  useEffect(() => {
+    if (!showSwitch || shared) return;
+    setMode(side);
+    store.set(MODE_KEY, side);
+    store.set(LAST_KEY[side], loc.pathname + loc.search);
+  }, [side, showSwitch, shared, loc.pathname, loc.search]);
+  const switchTo = (m: "personal" | "admin") => {
+    if (m === side) return;
+    setMode(m);
+    store.set(MODE_KEY, m);
+    const last = store.get(LAST_KEY[m]) || "";
+    const path = last.split("?")[0];
+    // a remembered page is reused only while it still belongs to that menu and this person may open it
+    const ok = m === "admin" ? isAdminPath(path) && !!groupOf(path.split("/")[2], groups) : !!path && !isAdminPath(path);
+    nav(ok ? last : m === "admin" ? tabHref(groups[0].tabs[0]) : "/");
+  };
+  const activeSection = onAdminPage ? loc.pathname.split("/")[2] : "";
   useEffect(() => {
     const h = (e: Event) => setUnread((e as CustomEvent).detail);
     window.addEventListener("pd-notifications", h);
@@ -103,22 +133,47 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className={`sidebar ${open ? "open" : ""}`} aria-label="Main navigation">
         <Link to="/" className="brand"><img src="/icon.svg" alt="" width={30} height={30} className="brand-mark" /> {session?.app_name || "Personal Documents Management System"}</Link>
-        <nav className="nav">
-          {NAV.filter(([p]) => p !== "/archive" || user?.is_main_admin).map(([path, icon, label]) => (
-            <NavLink key={path} to={path} end={path === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              <Icon name={icon} /> {label}
-              {path === "/notifications" && unread > 0 && <span className="count" aria-label={`${unread} unread`}>{unread}</span>}
-            </NavLink>
-          ))}
-          {ai?.assistant && <NavLink to="/assistant" className={({ isActive }) => (isActive ? "active" : "")}><Icon name="sparkle" /> Ask AI</NavLink>}
-          {views.length > 0 && <div className="side-section">Saved views</div>}
-          {views.map((v) => (
-            <NavLink key={v.id} to={`/search?${new URLSearchParams(v.query).toString()}&view=${v.id}`}>
-              <Icon name="list" size={18} /> {v.name} <span className="muted small" style={{ marginLeft: "auto" }}>{v.count}</span>
-            </NavLink>
-          ))}
-          <NavLink to="/help"><Icon name="help" /> Help</NavLink>
-        </nav>
+        {showSwitch && (
+          <div className="menu-switch" role="group" aria-label="Menu">
+            <button type="button" aria-pressed={side === "personal"} onClick={() => switchTo("personal")}>Personal</button>
+            <button type="button" aria-pressed={side === "admin"} onClick={() => switchTo("admin")}>Admin Settings</button>
+          </div>
+        )}
+        {side === "admin" ? (
+          <nav className="nav" aria-label="Admin Settings">
+            <div className="side-section">Administration</div>
+            {groups.map((g) => {
+              const on = g.tabs.some((t) => t.section === activeSection);
+              return (
+                <Link key={g.id} to={tabHref(g.tabs[0])} className={on ? "active" : ""} aria-current={on ? "page" : undefined}>
+                  <Icon name={g.icon} /> {g.label}
+                </Link>
+              );
+            })}
+            <div className="side-section">Help</div>
+            <NavLink to="/help" className={({ isActive }) => (isActive ? "active" : "")}><Icon name="help" /> Help &amp; Guides</NavLink>
+          </nav>
+        ) : (
+          <nav className="nav" aria-label="Personal">
+            {NAV.filter(([p]) => p !== "/archive" || user?.is_main_admin).map(([path, icon, label]) => (
+              <NavLink key={path} to={path} end={path === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
+                <Icon name={icon} /> {label}
+                {path === "/notifications" && unread > 0 && <span className="count" aria-label={`${unread} unread`}>{unread}</span>}
+              </NavLink>
+            ))}
+            {ai?.assistant && <NavLink to="/assistant" className={({ isActive }) => (isActive ? "active" : "")}><Icon name="sparkle" /> Ask AI</NavLink>}
+            {views.length > 0 && <div className="side-section">Saved views</div>}
+            {views.map((v) => (
+              <NavLink key={v.id} to={`/search?${new URLSearchParams(v.query).toString()}&view=${v.id}`}>
+                <Icon name="list" size={18} /> {v.name} <span className="muted small" style={{ marginLeft: "auto" }}>{v.count}</span>
+              </NavLink>
+            ))}
+            <div className="side-section">Account</div>
+            <NavLink to="/settings/account" className={({ isActive }) => (isActive ? "active" : "")}><Icon name="settings" /> My account</NavLink>
+            <div className="side-section">Help</div>
+            <NavLink to="/help" className={({ isActive }) => (isActive ? "active" : "")}><Icon name="help" /> Help &amp; Guides</NavLink>
+          </nav>
+        )}
         {user && (
           <div className="side-user">
             <Avatar user={user as any} />

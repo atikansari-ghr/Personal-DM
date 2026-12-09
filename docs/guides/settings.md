@@ -3,6 +3,24 @@
 
 Every setting shows a description, default, allowed values, who can change it, and what changing it does. The full generated list is in `docs/SETTINGS_REFERENCE.md`.
 
+## Personal and Admin Settings menus {#menus}
+
+Administrators (the main administrator, the Administrator role and delegated family managers) see a **Personal | Admin Settings** switch at the top of the sidebar. **Personal** lists your own pages (Overview, Folders, Shared with me, OCR review, Offline access, Recovery, Notifications, Archive, Ask AI, saved views, **My account**, Help & Guides). **Admin Settings** lists the administration pages in groups; a group with several sections shows them as highlighted sub-tabs at the top of the page. The current page is highlighted in the menu and in the sub-tabs. Opening an administration page or link selects Admin Settings on its own, and each menu remembers the last page you used, so switching back returns you there. Family members see only the Personal menu.
+
+| Admin Settings item | Sub-tabs (sections below) |
+|---|---|
+| General | General · Overview & sign-in |
+| Family & Users | Family & access (labelled **Users** for the Administrator role) |
+| Security & Access | Security · Authentication · Connections |
+| Documents & OCR | Documents & folders · OCR & processing · AI |
+| Activity & Health | Health & audit log · Login audit · Sign-in map & Trusted Zones · Traffic analytics · Performance |
+| Notifications | Notifications |
+| Backup & Recovery | Backup & Recovery |
+| Offline & PWA | Offline & PWA |
+| System | System |
+
+Each person sees only the items and sub-tabs their role allows (the Administrator role: Users, Security, Performance and System). Page addresses are unchanged (`/settings/<section>`), so existing links and bookmarks still work; where this documentation says *Settings → Authentication*, open **Admin Settings → Security & Access → Authentication**.
+
 ## General {#general}
 
 Application name, installation timezone (used for reminders), date display format, and the installation identity used in backup names.
