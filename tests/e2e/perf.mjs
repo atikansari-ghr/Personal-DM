@@ -82,7 +82,7 @@ const flows = {
     await s.page.goto(BASE + "/settings/general");
     await usable(s.page, "main .setting-row");
     s.reset();
-    const ms = await timed(async () => { await s.page.click("nav.tabs a:has-text('Backup & Recovery')"); await usable(s.page, "main nav.tabs a.active[href='/settings/backup']"); await s.page.waitForTimeout(0); await usable(s.page, "main .card"); });
+    const ms = await timed(async () => { await s.page.click(".sidebar .nav a:has-text('Backup & Recovery')"); await usable(s.page, ".sidebar .nav a.active[href='/settings/backup']"); await s.page.waitForTimeout(0); await usable(s.page, "main .card"); });
     return { ms, ...s.stats, close: s.ctx };
   },
   "Settings section switch, previously loaded": async () => {
@@ -90,13 +90,13 @@ const flows = {
     await signIn(s);
     await s.page.goto(BASE + "/settings/general");
     await usable(s.page, "main .setting-row");
-    await s.page.click("nav.tabs a:has-text('Notifications')");
-    await usable(s.page, "main nav.tabs a.active[href='/settings/notifications']");
+    await s.page.click(".sidebar .nav a:has-text('Notifications')");
+    await usable(s.page, ".sidebar .nav a.active[href='/settings/notifications']");
     await usable(s.page, "main .card");
-    await s.page.click("nav.tabs a:has-text('General')");
+    await s.page.click(".sidebar .nav a:has-text('General')");
     await usable(s.page, "main .setting-row");
     s.reset();
-    const ms = await timed(async () => { await s.page.click("nav.tabs a:has-text('Notifications')"); await usable(s.page, "main nav.tabs a.active[href='/settings/notifications']"); await usable(s.page, "main .card"); });
+    const ms = await timed(async () => { await s.page.click(".sidebar .nav a:has-text('Notifications')"); await usable(s.page, ".sidebar .nav a.active[href='/settings/notifications']"); await usable(s.page, "main .card"); });
     return { ms, ...s.stats, close: s.ctx };
   },
   "Folder browse (large folder, first documents)": async () => {

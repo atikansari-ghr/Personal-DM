@@ -718,21 +718,21 @@ await step("AT-404/AT-405/AT-409 Settings loads only the open section; a section
   await s.page.waitForSelector("main .setting-row");
   expect(urls.length > 0 && urls.every((q) => q.includes("section=") || q.includes("keys=")), `settings requests: ${urls.join(" ")}`);
   expect(!chunks.some((c) => /^Backup-/.test(c)), "Backup & Recovery code loaded before it was opened");
-  await s.page.click("nav.tabs a:has-text('Backup & Recovery')");
-  await s.page.waitForSelector("nav.tabs a.active[href='/settings/backup']");
+  await s.page.click(".sidebar .nav a:has-text('Backup & Recovery')");
+  await s.page.waitForSelector(".sidebar .nav a.active[href='/settings/backup']");
   await s.page.waitForSelector("main .card");
   expect(chunks.some((c) => /^Backup-/.test(c)), "Backup & Recovery code loads when opened");
-  await s.page.click("nav.tabs a:has-text('General')");
+  await s.page.click(".sidebar .nav a:has-text('General')");
   const t = Date.now();
   await s.page.waitForSelector("main .setting-row");
   expect(Date.now() - t < 1500, `switching back to General took ${Date.now() - t} ms`);
   // direct link, Back and Forward
   await s.page.goto(BASE + "/settings/notifications");
-  await s.page.waitForSelector("nav.tabs a.active[href='/settings/notifications']");
+  await s.page.waitForSelector(".sidebar .nav a.active[href='/settings/notifications']");
   await s.page.goBack();
   await s.page.waitForSelector("main .setting-row");
   await s.page.goForward();
-  await s.page.waitForSelector("nav.tabs a.active[href='/settings/notifications']");
+  await s.page.waitForSelector(".sidebar .nav a.active[href='/settings/notifications']");
   await s.ctx.close();
 });
 
@@ -920,7 +920,7 @@ else await step("AT-481..AT-500 Change Set AB: Maintenance & Operations jobs, fa
   const son = await session("son1");
   expect((await api(son.page, "/api/maintenance")).status === 403, "family member reached maintenance");
   await son.page.goto(BASE + "/settings");
-  expect(!(await son.page.locator("nav.tabs a:has-text('System')").count()), "System tab shown to a family member");
+  expect(!(await son.page.locator(".sidebar a[href^='/settings/system'], .menu-switch").count()), "System tab shown to a family member");
   // the main administrator's page: cards, health panels, history
   await page.goto(BASE + "/settings/system");
   await page.waitForSelector("[data-maintenance] [data-health-panels] [data-panel=database]");
@@ -1049,7 +1049,7 @@ await step("AT-416/AT-417 Admin → Performance: metrics, throttle state, report
   const son = await session("son1");
   expect((await api(son.page, "/api/admin/performance")).status === 403, "family member reached Performance");
   await son.page.goto(BASE + "/settings");
-  expect(!(await son.page.locator("nav.tabs a:has-text('Performance')").count()), "Performance tab shown to a family member");
+  expect(!(await son.page.locator(".sidebar a[href^='/settings/performance'], .menu-switch").count()), "Performance tab shown to a family member");
   await son.ctx.close();
 });
 

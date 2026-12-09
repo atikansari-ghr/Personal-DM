@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { Skeleton } from "../components/ui";
 import { lazyPage } from "../lazy";
 import { useSession } from "../session";
+import { canOpen, groupOf, rolesOf, tabHref, visibleGroups } from "../adminMenu";
 
 // Change Set X: Settings loads only the section being shown. Each section is its own file and asks the server only
 // for its own data; sections already opened switch instantly (their files are loaded, their data is shown at once
@@ -29,28 +30,42 @@ const SigninAdmin = lazyPage(() => import("./settings/Signins").then((m) => ({ d
 const PerformancePanel = lazyPage(() => import("./settings/Performance"));
 const MaintenancePanel = lazyPage(() => import("./settings/Maintenance"));
 
-const ADMIN_TABS: [string, string][] = [
-  ["general", "General"], ["family", "Family & access"], ["documents", "Documents & folders"], ["processing", "OCR & processing"],
-  ["notifications", "Notifications"], ["connections", "Connections"], ["authentication", "Authentication"], ["backup", "Backup & Recovery"],
-  ["security", "Security"], ["activity", "Activity & health"], ["performance", "Performance"], ["system", "System"], ["ai", "AI"], ["offline", "Offline & PWA"], ["overview", "Overview & sign-in"],
-];
-
 export default function SettingsPage() {
   const { section } = useParams();
+  const [params] = useSearchParams();
   const { session } = useSession();
-  const admin = !!session?.user?.is_main_admin;
-  const delegate = (session?.delegations || []).length > 0;
-  const secAdmin = !admin && !!session?.user?.is_admin;  // Administrator role: security and operations only
-  const tabs: [string, string][] = [["account", "My account"], ...(admin ? ADMIN_TABS : [...(delegate || secAdmin ? [["family", secAdmin && !delegate ? "Users" : "Family & access"] as [string, string]] : []), ...(secAdmin ? [["security", "Security"] as [string, string], ["performance", "Performance"] as [string, string], ["system", "System"] as [string, string]] : [])]), ["help", "Help & documentation"]];
-  const active = section || (admin ? "general" : "account");
+  const roles = rolesOf(session);
+  const { admin, secAdmin, delegate } = roles;
+  // phones: keep the chosen sub-tab visible inside its scrolling bar
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => { tabsRef.current?.querySelector<HTMLElement>(".active")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [section, params]);
   // Change Set V: the former Storage & NAS page is now Backup & Recovery → Destinations (old links still arrive)
   if (section === "storage") return <Navigate to="/settings/backup?view=destinations" replace />;
+  // /settings opens the first page of the person's menu: General for the main administrator, My account otherwise
+  if (!section) return <Navigate to={admin ? "/settings/general" : "/settings/account"} replace />;
+  const active = section;
+  // Menu redesign: Admin Settings sections are listed in the sidebar; a group's sections are highlighted sub-tabs here
+  const groups = visibleGroups(roles);
+  const group = active === "account" ? undefined : groupOf(active, groups);
+  if (active !== "account" && (!group || !canOpen(active, roles))) return <Navigate to="/settings/account" replace />;
+  const view = params.get("view") || "";
+  const tabView = active === "activity" && view !== "health" ? view : "";  // only Activity's views are sub-tabs
+  const current = group?.tabs.find((t) => t.section === active && (t.view || "") === tabView) || group?.tabs.find((t) => t.section === active);
   return (
     <div>
-      <div className="page-head"><div><h1>Settings</h1><p className="muted">{admin ? "Manage your family workspace" : "Manage your account"}</p></div></div>
-      <nav className="tabs" aria-label="Settings sections">
-        {tabs.map(([k, l]) => <Link key={k} to={k === "help" ? "/help" : `/settings/${k}`} className={active === k ? "active" : ""} aria-current={active === k ? "page" : undefined}>{l}</Link>)}
-      </nav>
+      <div className="page-head"><div>
+        <div className="eyebrow">{group ? "Admin Settings" : "Personal"}</div>
+        <h1>{group ? group.label : "My account"}</h1>
+        <p className="muted">{group ? (admin ? "Manage your family workspace" : "Administration you are allowed to manage") : "Your profile, sign-in and appearance"}</p>
+      </div></div>
+      {group && group.tabs.length > 1 && (
+        <nav className="tabs" ref={tabsRef} aria-label={`${group.label} sections`}>
+          {group.tabs.map((t) => {
+            const on = t === current;
+            return <Link key={t.label} to={tabHref(t)} className={on ? "active" : ""} aria-current={on ? "page" : undefined}>{t.label}</Link>;
+          })}
+        </nav>
+      )}
       <Suspense fallback={<Skeleton />}>
       {active === "account" && <AccountSettings />}
       {active === "general" && admin && <SettingsForm section="general" title="General" />}
@@ -62,7 +77,7 @@ export default function SettingsPage() {
       {active === "authentication" && admin && <AuthPanel />}
       {active === "backup" && admin && <BackupPanel />}
       {active === "security" && (admin || secAdmin) && <SecurityCenter />}
-      {active === "activity" && admin && <ActivityTabs />}
+      {active === "activity" && admin && <ActivityViews view={view} />}
       {active === "ai" && admin && <LocalAIPanel />}
       {active === "offline" && admin && <OfflineAdminPanel />}
       {active === "overview" && admin && <OverviewAdminPanel />}
@@ -73,21 +88,14 @@ export default function SettingsPage() {
   );
 }
 
-function ActivityTabs() {
-  const [params, setParams] = useSearchParams();
-  const view = params.get("view") || "health";
-  const views: [string, string][] = [["health", "Health & audit log"], ["logins", "Login audit"], ["map", "Sign-in map & Trusted Zones"], ["traffic", "Traffic analytics"]];
+// Activity & Health: the views are sub-tabs of the group (Health & audit log, Login audit, Sign-in map, Traffic)
+function ActivityViews({ view }: { view: string }) {
   return (
-    <div className="stack">
-      <nav className="tabs sub" aria-label="Activity views">
-        {views.map(([k, l]) => <button key={k} type="button" className={view === k ? "active" : ""} aria-current={view === k ? "page" : undefined} onClick={() => setParams(k === "health" ? {} : { view: k })}>{l}</button>)}
-      </nav>
-      <Suspense fallback={<Skeleton />}>
-      {view === "health" && <ActivityPanel />}
-      {view === "logins" && <LoginAuditPanel />}
-      {view === "map" && <SigninAdmin />}
-      {view === "traffic" && <TrafficPanel />}
-      </Suspense>
-    </div>
+    <Suspense fallback={<Skeleton />}>
+    {(view === "" || view === "health") && <ActivityPanel />}
+    {view === "logins" && <LoginAuditPanel />}
+    {view === "map" && <SigninAdmin />}
+    {view === "traffic" && <TrafficPanel />}
+    </Suspense>
   );
 }

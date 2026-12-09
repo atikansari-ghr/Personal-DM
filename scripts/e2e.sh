@@ -59,6 +59,8 @@ MAINT=$!
 BASE=http://localhost:8000 WA_BRIDGE="$WA_BRIDGE" WA_TOKEN="$WA_TOKEN" node tests/e2e/corrective.mjs
 # repeatable public screenshots with quality and privacy gates; smaller files when pngquant is installed
 BASE=http://localhost:8000 WA_BRIDGE="$WA_BRIDGE" WA_TOKEN="$WA_TOKEN" node tests/e2e/screenshots.mjs
+# menu redesign: Personal | Admin Settings switch, grouped Admin Settings with sub-tabs, per-role menus
+BASE=http://localhost:8000 node tests/e2e/menu.mjs
 # Face ID / fingerprint passkeys, protected folders, app lock, sealed offline copies (Change Set AC). Last: it registers
 # (and removes again) a passkey on the administrator, which would change the sign-in of the suites above.
 BASE=http://localhost:8000 node tests/e2e/protected.mjs
