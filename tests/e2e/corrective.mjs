@@ -886,6 +886,8 @@ await step("AT-461..AT-480 Change Set AA: field drag/drop and archive, Overview 
   await son.page.click("button:has-text('Reset Layout…')");
   await son.page.click(".modal button:has-text('Reset my layout')");
   await son.page.waitForSelector(".toast:has-text('Layout reset')");
+  // the toast can show a frame before the reset layout renders: wait for the group to go, then check
+  await son.page.waitForSelector("[data-group=renewals]", { state: "detached", timeout: 5000 }).catch(() => {});
   expect(!(await son.page.locator("[data-group=renewals]").count()), "group still there after reset");
   await son.ctx.close();
   // Settings → AI → Document Processing: the processing source defaults to Original Document — Local AI + OCR Fallback
