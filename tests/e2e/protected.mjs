@@ -87,6 +87,22 @@ await step("AT-AC1 a Face ID / fingerprint passkey is registered on this device 
   expect(s.user.passkey_count >= 1, "passkey counted");
 });
 
+await step("AT-AD remembered account: signed in with Remember me, it is listed on the Passkey tab; tapping it signs in with Face ID", async () => {
+  await page.goto(`${BASE}/`); // loads the session: the remembered entry picks up the passkey just added
+  await page.waitForSelector("text=Good");
+  const known = await page.evaluate(() => JSON.parse(localStorage.getItem("pd-known-accounts") || "[]"));
+  expect(known.length === 1 && known[0].username === "admin" && known[0].passkeys.length >= 1, `remembered ${JSON.stringify(known).slice(0, 200)}`);
+  await api(page, "/api/auth/logout", { body: {} });
+  await page.goto(`${BASE}/login`);
+  await page.waitForSelector("[role=tab]#tab-passkey[aria-selected=true]"); // Passkey first on this device
+  await page.waitForSelector(".lx-account.on >> text=admin");
+  expect(await page.isVisible(".lx-account >> text=Another account"), "Another account offered");
+  await page.screenshot({ path: `${OUT}/remembered-account.png` });
+  await page.click("button:has-text('Continue with Passkey')");
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 });
+  await page.waitForSelector("text=Good");
+});
+
 await step("AT-AC2 protect a folder from its menu: it locks at once, contents hidden everywhere", async () => {
   await page.goto(`${BASE}/folders/${finance.id}`);
   await page.waitForSelector(`text=Bank statement March (sample)`);
@@ -150,7 +166,9 @@ await step("AT-AC4 protected folders offline: set up with Face ID (PRF), copies 
   await page.click("[role=menuitem]:has-text('Make available offline')");
   await page.click("[role=dialog] button:has-text('Make available offline')");
   await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 30000 }); // selection registered on the server
-  await page.goto(`${BASE}/offline`);
+  // move inside the app, as a person would: reloading the page counts as leaving it and locks protected folders
+  await page.click(".sidebar a[href='/offline']");
+  await page.waitForSelector("[data-protected-offline]");
   await page.waitForTimeout(1500);
   await page.click("button:has-text('Sync now')").catch(() => undefined);
   await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith("pd-offline-index-") && (localStorage.getItem(k) || "").includes("Protected document")

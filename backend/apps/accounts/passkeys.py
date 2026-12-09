@@ -131,7 +131,7 @@ def _descriptor(c) -> PublicKeyCredentialDescriptor:
     return PublicKeyCredentialDescriptor(id=base64url_to_bytes(c.credential_id), transports=_transports(c.transports))
 
 
-def authentication_options(session, *, user: User | None, purpose: str, prefer: str = "") -> dict:
+def authentication_options(session, *, user: User | None, purpose: str, prefer: str = "", credentials=None) -> dict:
     """purpose: '2fa' (after password), 'passwordless' (discoverable credential), 'reauth', 'stepup', 'unlock'
     (protected folder) or 'applock' (app lock); see UV_REQUIRED.
 
@@ -145,7 +145,15 @@ def authentication_options(session, *, user: User | None, purpose: str, prefer: 
             raise PasskeyError("No passkey is registered for this account.")
         mine = [c for c in creds if prefer and c.credential_id == prefer]
         allow = [_descriptor(c) for c in (mine or creds)]
-    # passwordless sign-in (no user yet) always lists every passkey: a shared family tablet has several people
+    elif credentials:
+        # passwordless sign-in for an account this device remembers: ask for that account's passkeys only (ids the
+        # device learnt when that person signed in here). Unknown or removed ids are ignored; none left -> every passkey.
+        rows = list(WebAuthnCredential.objects.filter(credential_id__in=[str(c)[:400] for c in credentials][:20],
+                                                      revoked_at__isnull=True, user__is_active=True))
+        mine = [r for r in rows if prefer and r.credential_id == prefer]
+        if rows:
+            allow = [_descriptor(r) for r in (mine or rows)]
+    # otherwise passwordless sign-in lists every passkey: a shared family tablet has several people
     uv = UserVerificationRequirement.REQUIRED if purpose in UV_REQUIRED else UserVerificationRequirement.PREFERRED
     opts = generate_authentication_options(rp_id=rp_id(), allow_credentials=allow, user_verification=uv)
     _store(session, f"webauthn_auth_{purpose}", opts.challenge, uid=str(user.pk) if user else "")

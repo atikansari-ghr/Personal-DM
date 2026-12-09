@@ -1300,3 +1300,14 @@ code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 @keyframes lx-pop { from { transform: scale(.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lx-pill, .lx-panel, .lx-ok { transition: none; animation: none; } .lx-spin::after { animation-duration: 3s; } }
 @media (max-width: 760px) { .lx-body { padding: 18px 16px 18px; } }
+/* remembered accounts on the Passkey tab */
+.lx-accounts { display: flex; flex-direction: column; gap: 8px; }
+.lx-account { display: flex; align-items: center; gap: 4px; border: 1px solid transparent; background: var(--input-bg); border-radius: 12px; padding-right: 4px; }
+.lx-account.on { border-color: var(--brand); background: var(--brand-softer); }
+.lx-account-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; margin: 0; font-weight: 400; }
+.lx-account-pick input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+.lx-account-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.lx-account-name strong { font-weight: 600; overflow-wrap: anywhere; }
+.lx-account-name span { color: var(--ink-soft); font-size: .85rem; overflow-wrap: anywhere; }
+.lx-plus { background: var(--line); color: var(--ink-soft); }
+.lx-account-forget { flex: none; color: var(--ink-soft); }

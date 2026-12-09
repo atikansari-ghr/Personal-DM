@@ -30,6 +30,13 @@ The sign-in card has a **Password | Passkey** switch at the top when passwordles
    browser that has never used a passkey here opens on this tab.
 3. **Sign in with authentik** and **Sign in with Google** on both tabs, only when the administrator has turned them on.
 
+**Remembered accounts.** When you sign in with **Remember me** ticked, this browser remembers your account for the
+sign-in page: your name, username, initials and the ids of your passkeys — never your password or any secret. The
+**Passkey** tab then lists the remembered accounts (and **Another account**); pick yours and **Continue with Passkey**
+asks only for *your* passkeys, so the phone goes straight to Face ID or your fingerprint even when several people or
+password managers keep passkeys on it. **✕** next to an account forgets it on this device, and signing in with
+**Remember me** unticked forgets your account here too. **Another account** lists every passkey, as on a new device.
+
 With passkeys only as the second step (Password + Passkey), the card shows the password form without the switch, and
 the second step (*Verification*) uses the same card with a back arrow to start over.
 
