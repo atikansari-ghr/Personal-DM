@@ -22,6 +22,7 @@ export interface User extends UserMini {
   google_linked?: boolean;
   authentik_linked?: boolean;
   passkey_count?: number;
+  passkey_ids?: string[];
   passwordless_enabled?: boolean;
   two_factor_setup_required?: boolean;
 }

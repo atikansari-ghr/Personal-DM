@@ -128,6 +128,9 @@ def session_state(request):
     }
     if u.is_authenticated and u.is_active:
         data["user"] = user_json(u, full=True)
+        # ids only (not secrets): a device that remembers this account asks for exactly these at sign-in.
+        # Session only, so member lists stay one query per page, not per row.
+        data["user"]["passkey_ids"] = list(PK.active(u).values_list("credential_id", flat=True))
         data["preferences"] = {
             "theme": config.get_user(u, "me.theme"),
             "layout": config.get_user(u, "me.layout"),
@@ -824,7 +827,9 @@ def passkey_login_options(request):
     if purpose == "passwordless":
         if not PK.passwordless_allowed():
             return _fail("Passwordless sign-in is not enabled.", 403)
-        return Response(PK.authentication_options(request.session, user=None, purpose="passwordless"))
+        ids = request.data.get("credentials")
+        return Response(PK.authentication_options(request.session, user=None, purpose="passwordless", prefer=PK.preferred(request),
+                                                  credentials=ids if isinstance(ids, list) else None))
     user, _pending = _pending_user(request)
     if user is None:
         return _fail("Sign in with your password first.", 400)

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError, safeNext } from "../api";
 import { Icon } from "../components/ui";
 import { useSession } from "../session";
+import { forgetAccount, knownAccounts, rememberAccount, type KnownAccount } from "../knownAccounts";
 import { biometricLabel, conditionalMediationAvailable, devicePasskey, getPasskey, passkeyErrorMessage, passkeysSupported } from "../webauthn";
 import PasskeysCard from "../components/Passkeys";
 import LoginArt from "../components/LoginArt";
@@ -144,8 +145,12 @@ export function Login() {
   const [step, setStep] = useState<"password" | "totp">(params.get("step") === "totp" || session?.pending_2fa ? "totp" : "password");
   const canPasskey = passkeysSupported();
   const passwordless = !!session?.passwordless_enabled;
-  // Passkey first on a device that already has one (it used or created a passkey here); otherwise Password
-  const [tab, setTab] = useState<LoginTab>(passwordless && canPasskey && devicePasskey() ? "passkey" : "password");
+  // accounts this browser remembers ("Remember me"): picked on the Passkey tab, so only their passkeys are asked for
+  const [accounts, setAccounts] = useState<KnownAccount[]>(() => knownAccounts());
+  const [picked, setPicked] = useState<string>(() => knownAccounts()[0]?.id || "other");
+  // Passkey first on a device that already has one (it used or created a passkey here, or remembers an account
+  // that has one); otherwise Password
+  const [tab, setTab] = useState<LoginTab>(passwordless && canPasskey && (devicePasskey() || knownAccounts().some((a) => a.passkeys.length)) ? "passkey" : "password");
   const [phase, setPhase] = useState<Phase>("form");
   const [switched, setSwitched] = useState(false); // fade the panel only after a tab switch
   const [username, setUsername] = useState("");
@@ -184,17 +189,17 @@ export function Login() {
   };
   useEffect(() => { startAutofill(); return stopAutofill; }, [passwordless, step, activeTab]);
 
-  const passkey = async (purpose: "2fa" | "passwordless") => {
+  const passkey = async (purpose: "2fa" | "passwordless", credentials?: string[]) => {
     stopAutofill();
     setError("");
     setPhase("signing");
     const ctrl = new AbortController();
     pending.current = ctrl;
     try {
-      const options = await api("auth/passkey/options", { body: { purpose } });
+      const options = await api("auth/passkey/options", { body: { purpose, ...(credentials?.length ? { credentials } : {}) } });
       const credential = await getPasskey(options, { signal: ctrl.signal });
       await api("auth/passkey/verify", { body: { purpose, credential } });
-      await done();
+      await done(purpose === "passwordless" ? true : remember);
     } catch (err: any) {
       setPhase("form");
       if (!ctrl.signal.aborted) setError(err instanceof ApiError ? err.message : passkeyErrorMessage(err));
@@ -204,11 +209,13 @@ export function Login() {
   };
   const cancel = () => { pending.current?.abort(); setPhase("form"); };
 
-  const done = async () => {
+  const done = async (keep: boolean = remember) => {
     setPhase("success");
-    await Promise.all([refresh(), new Promise((r) => setTimeout(r, 650))]); // let the check mark show
+    const [s] = await Promise.all([refresh(), new Promise((r) => setTimeout(r, 650))]); // let the check mark show
+    rememberAccount((s as any)?.user, keep, devicePasskey());
     nav(safeNext(params.get("next")), { replace: true });
   };
+  const account = accounts.find((a) => a.id === picked);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -278,7 +285,33 @@ export function Login() {
             <div className="lx-panel" role="tabpanel" id="panel-passkey" aria-labelledby="tab-passkey" key="passkey">
               <div className="lx-tile" aria-hidden="true"><Icon name="fingerprint" size={36} /></div>
               <p className="lx-center">Sign in quickly with a passkey —<br />Face ID, fingerprint or your device PIN.</p>
-              <button type="button" className="btn primary lx-wide" disabled={!canPasskey} onClick={() => passkey("passwordless")}>
+              {accounts.length > 0 && (
+                <div className="lx-accounts" role="radiogroup" aria-label="Account">
+                  {accounts.map((a) => (
+                    <div key={a.id} className={`lx-account ${picked === a.id ? "on" : ""}`}>
+                      <label className="lx-account-pick">
+                        <input type="radio" name="account" checked={picked === a.id} onChange={() => setPicked(a.id)} />
+                        <span className="avatar sm" style={{ background: a.avatar_color || "var(--brand)" }} aria-hidden="true">{a.initials}</span>
+                        <span className="lx-account-name"><strong>{a.display_name}</strong><span>{a.username}</span></span>
+                      </label>
+                      <button type="button" className="icon-btn lx-account-forget" aria-label={`Forget ${a.display_name} on this device`} title="Forget on this device"
+                        onClick={() => { forgetAccount(a.id); const left = knownAccounts(); setAccounts(left); if (picked === a.id) setPicked(left[0]?.id || "other"); }}>
+                        <Icon name="x" size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  <div className={`lx-account ${picked === "other" ? "on" : ""}`}>
+                    <label className="lx-account-pick">
+                      <input type="radio" name="account" checked={picked === "other"} onChange={() => setPicked("other")} />
+                      <span className="avatar sm lx-plus" aria-hidden="true">+</span>
+                      <span className="lx-account-name"><strong>Another account</strong></span>
+                    </label>
+                  </div>
+                </div>
+              )}
+              {account && !account.passkeys.length && <p className="lx-note">{account.display_name} has no passkey yet: sign in with the password, then add one in My account → Security.</p>}
+              <button type="button" className="btn primary lx-wide" disabled={!canPasskey || (!!account && !account.passkeys.length)}
+                onClick={() => passkey("passwordless", account?.passkeys)}>
                 <Icon name="key" /> Continue with Passkey
               </button>
               {!canPasskey && <p className="lx-note">Passkeys need the secure HTTPS address of this app.</p>}

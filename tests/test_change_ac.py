@@ -458,3 +458,34 @@ def test_ac_device_passkey_is_the_only_one_requested(family, clients, finance):
     config.set_value("auth.passkey_mode", "passwordless")
     r = APIClient().post("/api/auth/passkey/options", {"purpose": "passwordless"}, format="json", HTTP_X_PD_PASSKEY=mine)
     assert r.status_code != 200 or not r.json().get("allowCredentials")
+
+
+def test_ad_remembered_account_asks_for_its_own_passkeys_only(family, clients):
+    """The sign-in page lists accounts this browser remembers; Continue with Passkey for one of them sends that
+    account's passkey ids, and only those are requested. The session tells the signed-in person their ids."""
+    from rest_framework.test import APIClient
+    from soft_authenticator import b64u
+
+    mom_a, mom_b, dad_a = SoftAuthenticator(ORIGIN, RP), SoftAuthenticator(ORIGIN, RP), SoftAuthenticator(ORIGIN, RP)
+    register(clients["mom"], mom_a)
+    register(clients["mom"], mom_b)
+    register(clients["dad"], dad_a)
+    ids = clients["mom"].get("/api/session").json()["user"]["passkey_ids"]
+    assert set(ids) == {b64u(mom_a.cred_id), b64u(mom_b.cred_id)}
+    config.set_value("auth.passkey_mode", "passwordless")
+    anon = APIClient()
+    every = anon.post("/api/auth/passkey/options", {"purpose": "passwordless"}, format="json").json()
+    assert not every.get("allowCredentials")  # a fresh device: any passkey (shared family tablet)
+    mine = anon.post("/api/auth/passkey/options", {"purpose": "passwordless", "credentials": ids}, format="json").json()
+    assert {c["id"] for c in mine["allowCredentials"]} == set(ids)
+    # removed / unknown ids fall back to every passkey
+    gone = anon.post("/api/auth/passkey/options", {"purpose": "passwordless", "credentials": ["bm9wZQ"]}, format="json").json()
+    assert not gone.get("allowCredentials")
+    # this device's own passkey among them: just that one
+    one = anon.post("/api/auth/passkey/options", {"purpose": "passwordless", "credentials": ids}, format="json",
+                    HTTP_X_PD_PASSKEY=b64u(mom_b.cred_id)).json()
+    assert [c["id"] for c in one["allowCredentials"]] == [b64u(mom_b.cred_id)]
+    # and the requested passkey signs mom in
+    r = anon.post("/api/auth/passkey/verify", {"purpose": "passwordless", "credential": mom_b.assert_(one)}, format="json")
+    assert r.status_code == 200, r.content
+    assert anon.get("/api/session").json()["user"]["username"] == "mom"

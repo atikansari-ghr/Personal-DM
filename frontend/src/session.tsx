@@ -1,3 +1,5 @@
+import { refreshKnownAccount } from "./knownAccounts";
+import { devicePasskey } from "./webauthn";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, setDateFormat } from "./api";
 import type { Session } from "./types";
@@ -37,6 +39,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setDateFormat(s.date_format || "");
         try {
           localStorage.setItem("pd-last-user", JSON.stringify({ id: s.user.id, display_name: s.user.display_name }));
+          refreshKnownAccount(s.user, devicePasskey());
         } catch {
           /* ignore */
         }
