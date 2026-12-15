@@ -280,8 +280,12 @@ button.link { border: 0; background: none; padding: 0; color: var(--brand); text
 .suggest { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface-elevated); border: 1px solid var(--line); border-radius: 10px; margin-top: 4px; box-shadow: var(--shadow-lg); z-index: 30; }
 .suggest button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.55rem 0.8rem; font: inherit; cursor: pointer; }
 .suggest button:hover, .suggest button[aria-selected="true"] { background: var(--brand-softer); }
-.search.scoped input { padding-right: 7.2rem; }
-.search-scope { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line)); background: var(--brand-softer); color: var(--brand); border-radius: 999px; padding: 0.2rem 0.6rem; font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; }
+/* inside Settings the field and the scope chip sit side by side in one bordered box (no control drawn over another) */
+.search.scoped { display: flex; align-items: center; gap: 0.3rem; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); padding-right: 0.35rem; }
+.search.scoped:focus-within { border-color: var(--brand); box-shadow: var(--focus); background: var(--input-bg-focus); }
+.search.scoped input { flex: 1; min-width: 0; border: 0; background: transparent; box-shadow: none; }
+.search.scoped input:focus { box-shadow: none; background: transparent; }
+.search-scope { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line)); background: var(--brand-softer); color: var(--brand); border-radius: 999px; padding: 0.2rem 0.6rem; font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; }
 .search-scope:hover { background: var(--surface-elevated); }
 .suggest-head { padding: 0.45rem 0.8rem 0.2rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .suggest-empty { padding: 0.4rem 0.8rem; }
