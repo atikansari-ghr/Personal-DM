@@ -27,7 +27,7 @@ STYLES = ("rect", "compact", "circle", "compact_circle")
 # Width in columns of a 4-column desktop grid: (min, default, max). Tablets use 2 columns and phones 1, so a widget
 # never runs off-screen; CSS grid places widgets in order without overlap.
 SIZES = {
-    "date": (1, 1, 2), "weather": (1, 1, 2), "summary": (2, 2, 4), "calendar": (1, 2, 2), "holidays": (1, 2, 4),
+    "date": (1, 1, 3), "weather": (1, 1, 2), "summary": (2, 2, 4), "calendar": (1, 2, 3), "holidays": (1, 2, 4),
     "shared": (1, 2, 4), "activity": (1, 2, 4), "recent": (2, 2, 4), "upcoming": (1, 2, 4), "review_queue": (2, 4, 4),
     "backup": (2, 4, 4), "my_recovery": (1, 2, 4), "family": (2, 4, 4), "saved_views": (2, 4, 4),
     "security": (2, 2, 4), "sessions": (1, 2, 4), "documents": (1, 1, 2), "members": (1, 1, 2), "expiring": (1, 1, 2), "storage": (1, 1, 2), "review": (1, 1, 2),
@@ -35,7 +35,7 @@ SIZES = {
 # Lists, tables and calendars stay rectangular; a circle only fits a single value.
 CIRCLE_OK = {"date", "weather", "documents", "members", "expiring", "storage", "review"}
 WIDGET_OPTIONS = {
-    "date": {"show_hijri": bool, "arabic_month": bool},
+    "date": {"show_hijri": bool, "arabic_month": bool, "show_upcoming": bool, "count": int},
     "holidays": {"count": int, "countries": list},
     "calendar": {"countries": list},
     "recent": {"count": int},
@@ -43,6 +43,10 @@ WIDGET_OPTIONS = {
     "activity": {"count": int},
 }
 
+
+# Default width in columns of the 12-column grid, chosen so the default tiles fill whole rows in pairs
+# (Today + Documents summary, Month calendar + Upcoming holidays, Weather + Expiring soon). Others: 3 x default.
+DEFAULT_COLS = {"date": 5, "summary": 7, "calendar": 7, "holidays": 5, "weather": 4, "upcoming": 8}
 
 # Change Set AA: free resizing. Width in columns of a 12-column desktop grid ("cols"; the older "w" counts 4-column
 # steps, cols = 3 × w) and height in rows of 90 px ("h"; absent = fit the content). Limits keep every tile usable.
@@ -62,7 +66,8 @@ def layout_limits() -> dict:
         cmin, cmax = col_limits(k)
         hmin, hmax = HEIGHTS.get(k, DEFAULT_HEIGHT)
         out[k] = {"min": a, "default": b, "max": c, "circle": k in CIRCLE_OK, "options": list(WIDGET_OPTIONS.get(k, {})),
-                  "cols_min": cmin, "cols_max": cmax, "h_min": hmin, "h_max": hmax}
+                  "cols_min": cmin, "cols_max": cmax, "h_min": hmin, "h_max": hmax,
+                  "default_cols": max(cmin, min(cmax, DEFAULT_COLS.get(k, b * 3)))}
     return out
 
 
@@ -320,7 +325,7 @@ def upcoming_holidays(days: int = 120, limit: int = 8, countries: list[str] | No
     return merged[:limit]
 
 
-def month_calendar(year: int, month: int, countries: list[str] | None = None) -> dict:
+def month_calendar(year: int, month: int, countries: list[str] | None = None, user=None) -> dict:
     import calendar as cal
 
     first = date(year, month, 1)
@@ -331,6 +336,12 @@ def month_calendar(year: int, month: int, countries: list[str] | None = None) ->
         d = date(year, month, n)
         days.append({"date": d.isoformat(), "day": n, "weekday": d.weekday(), "hijri": hijri_of(d).get("day"),
                      "holidays": [h for h in hols if h["date"] == d.isoformat()]})
+    chosen = [c for c in (countries if countries is not None else configured_countries()) if c in country_names()]
+    marks = {}
+    if user is not None:  # weekend, the person's calendars and the colour of each date
+        from . import calendars
+
+        marks = calendars.mark_days(user, days, chosen)
     h1, h2 = hijri_of(first), hijri_of(last)
     hijri_label = ""
     if h1 and h2:
@@ -338,8 +349,11 @@ def month_calendar(year: int, month: int, countries: list[str] | None = None) ->
                        else f"{h1['month_name']} – {h2['month_name']} {h2['year']}")
     return {"year": year, "month": month, "label": first.strftime("%B %Y"), "hijri_label": hijri_label,
             "today": local_today().isoformat(), "first_weekday": first.weekday(), "days": days,
-            "countries": [{"code": c, "name": country_names()[c], "flag": flag(c)}
-                          for c in (countries if countries is not None else configured_countries()) if c in country_names()]}
+            "countries": [{"code": c, "name": country_names()[c], "flag": flag(c), "color": HOL_COLORS[i % len(HOL_COLORS)]}
+                          for i, c in enumerate(chosen)], **marks}
+
+
+HOL_COLORS = ("green", "orange", "blue", "magenta")  # same order as calendars.HOLIDAY_COLORS
 
 
 # ------------------------------------------------------------------ weather

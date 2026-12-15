@@ -171,3 +171,47 @@ class PerfEvent(models.Model):
 
     class Meta:
         ordering = ["-at"]
+
+
+class FamilyCalendar(models.Model):
+    """A calendar shown with the public holidays (Overview month widget and the Calendar page).
+
+    Family calendars (``owner`` empty) are created by the main administrator and everyone sees them; personal calendars
+    belong to one person and only that person sees them. Each calendar has one colour from a fixed soft palette, used to
+    fill its dates. A birthdays calendar repeats its entries every year and can include the members' dates of birth."""
+
+    EVENTS, BIRTHDAYS = "events", "birthdays"
+    KINDS = (EVENTS, BIRTHDAYS)
+
+    name = models.CharField(max_length=60)
+    kind = models.CharField(max_length=12, default=EVENTS)
+    color = models.CharField(max_length=12)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="calendars")
+    description = models.CharField(max_length=160, blank=True)
+    remind = models.JSONField(default=list, blank=True, help_text="Default reminder: days before (0 = on the day)")
+    member_birthdays = models.BooleanField(default=False, help_text="Birthdays calendar: include members' dates of birth")
+    sort_order = models.IntegerField(default=100)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "name", "id"]
+
+
+class CalendarEntry(models.Model):
+    """One day, a date range, or a date that repeats every year, in a calendar."""
+
+    NONE, YEARLY = "none", "yearly"
+
+    calendar = models.ForeignKey(FamilyCalendar, on_delete=models.CASCADE, related_name="entries")
+    title = models.CharField(max_length=120)
+    start = models.DateField()
+    end = models.DateField(null=True, blank=True, help_text="Last day of a range (empty = one day)")
+    repeat = models.CharField(max_length=8, default=NONE)
+    remind = models.JSONField(null=True, blank=True, help_text="Days before (empty = the calendar's default)")
+    note = models.CharField(max_length=200, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["start", "id"]

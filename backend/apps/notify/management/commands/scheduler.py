@@ -61,6 +61,14 @@ def tick() -> dict:
     if _due_daily("expiry_scan", config.get("notifications.send_time"), now_local):
         out["expiry"] = expiry.run_expiry_scan(now_local.date())
         _mark("expiry_scan", now_local)
+    if _due_daily("calendar_reminders", config.get("notifications.send_time"), now_local):
+        try:
+            from apps.core import calendars
+
+            out["calendar"] = calendars.run_reminders(now_local.date())
+        except Exception:  # noqa: BLE001 - calendar reminders must never stop expiry reminders or deliveries
+            log.exception("calendar reminders failed")
+        _mark("calendar_reminders", now_local)
     out["outbox"] = expiry.deliver_outbox()
     try:
         from apps.notify import routing

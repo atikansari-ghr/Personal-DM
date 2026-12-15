@@ -26,6 +26,7 @@ const SearchPage = lazyPage(load.search);
 const SettingsPage = lazyPage(load.settings);
 const NotificationsPage = lazyPage(load.notifications);
 const OcrReviewPage = lazyPage(() => import("./pages/OcrReview"));
+const CalendarPage = lazyPage(() => import("./pages/Calendar"));
 const ArchivePage = lazyPage(() => import("./pages/Archive"));
 const HelpPage = lazyPage(() => import("./pages/Help"));
 const ImportWizard = lazyPage(() => import("./pages/ImportWizard"));
@@ -72,6 +73,7 @@ export default function App() {
     <Suspense fallback={<Loading />}><Layout><Suspense fallback={<Skeleton />}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/folders" element={<FoldersPage />} />
         <Route path="/folders/:folderId" element={<FoldersPage />} />
         <Route path="/folders/:folderId/:docId" element={<FoldersPage />} />

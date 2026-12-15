@@ -12,6 +12,7 @@ from apps.core import design_views as designs
 from apps.security import views_av as avv
 from apps.security import views_center as sc
 from apps.core import overview_views as ov
+from apps.core import calendar_views as calv
 from apps.core import views as core
 from apps.core import perf_views as perfv
 from apps.library import offline as offl
@@ -159,6 +160,14 @@ api = [
     path("overview/weather/default-city", ov.weather_default_city),
     path("overview/holiday-overrides", ov.holiday_overrides),
     path("overview/holiday-overrides/<int:pk>", ov.holiday_override_detail),
+    path("calendar/days", calv.days),
+    path("calendar/upcoming", calv.upcoming),
+    path("calendar/calendars", calv.calendars),
+    path("calendar/calendars/<int:pk>", calv.calendar_detail),
+    path("calendar/entries", calv.entries),
+    path("calendar/entries/<int:pk>", calv.entry_detail),
+    path("calendar/prefs", calv.prefs),
+    path("calendar/family-weekend", calv.family_weekend),
     path("folders", lib.folders),
     path("folders/<uuid:pk>", lib.folder_detail),
     path("folders/<uuid:pk>/archive", lib.folder_archive),

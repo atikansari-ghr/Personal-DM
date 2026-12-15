@@ -88,7 +88,7 @@ def _settings(c, **values):
 
 def test_at116_widgets_have_labels_and_new_accounts_get_suggested_widgets(clients):
     r = clients["mom"].get("/api/session").json()
-    assert r["preferences"]["dashboard_widgets"][:5] == ["date", "weather", "summary", "calendar", "holidays"]
+    assert r["preferences"]["dashboard_widgets"][:5] == ["date", "summary", "calendar", "holidays", "weather"]
     defs = {s["key"]: s for s in clients["mom"].get("/api/settings").json()["settings"]}
     labels = defs["me.dashboard_widgets"]["choice_labels"]
     assert labels["date"].startswith("Today") and labels["calendar"] == "Month calendar with holidays"
@@ -113,7 +113,7 @@ def test_at118_at119_sizes_are_clamped_and_circles_only_for_simple_widgets(clien
               "weather": {"w": 2, "style": "circle"}}
     assert _settings(clients["mom"], **{"me.overview_layout": layout}).status_code == 200
     saved = clients["mom"].get("/api/session").json()["preferences"]["overview_layout"]
-    assert saved["calendar"] == {"w": 2, "style": "rect"}  # calendar max is 2 columns; lists never become circles
+    assert saved["calendar"] == {"w": 3, "style": "rect"}  # calendar max is 3 columns; lists never become circles
     assert saved["date"] == {"w": 1, "style": "compact_circle", "settings": {"show_hijri": False}}
     assert saved["holidays"] == {"w": 3, "style": "compact", "settings": {"count": 20, "countries": ["AE"]}}
     assert saved["weather"]["style"] == "circle"

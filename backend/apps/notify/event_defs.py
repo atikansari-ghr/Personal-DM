@@ -12,7 +12,7 @@ CHANNEL_LABELS = {"in_app": "In-app", "email": "Email", "telegram": "Telegram", 
 ROUTE_CATEGORIES = {
     "documents": "Documents & expiry", "sharing": "Sharing & new documents", "security": "Security & sign-in",
     "backup": "Backup & recovery", "ocr": "OCR & processing", "antivirus": "Antivirus", "system": "System & updates",
-    "storage": "Storage", "admin": "Import & administration",
+    "storage": "Storage", "admin": "Import & administration", "calendar": "Calendar reminders",
 }
 DIGEST_CHOICES = ("immediate", "daily", "weekly")
 CATEGORIES = ("documents", "expiry", "ocr", "security", "system", "sharing", "backup")
@@ -125,6 +125,7 @@ EVENTS: dict[str, Event] = {e.key: e for e in [
     Event("integrity.failed", "Integrity problems", "The storage integrity check found missing or changed files.", "system", admins_only=True, default_critical=True, category="system", severity="critical", icon="storage"),
     # documents
     Event("expiry.reminder", "Expiry reminders", "Reminders before a confirmed expiry date (90/60/30/7/0 days by default).", "documents", category="expiry", severity="warning", icon="calendar"),
+    Event("calendar.reminder", "Calendar reminders", "Reminders before birthdays, days off and your own calendar entries (chosen per calendar or entry).", "documents", default_channels=("in_app", "email"), category="expiry", severity="info", icon="calendar"),
     Event("document.added", "Documents added", "Documents added to your folders by someone else or by an import (one summary per action).", "documents", default_channels=("in_app", "email"), category="documents", severity="success", icon="upload"),
     Event("document.archived", "Documents archived or deleted", "Your documents were archived (restorable) or permanently deleted by someone else.", "documents", default_channels=("in_app", "email"), category="documents", severity="info", icon="document"),
     Event("document.shared", "Access given to you", "Someone gave you access to a folder or document.", "documents", default_channels=("in_app", "email"), category="sharing", severity="info", icon="user"),
@@ -140,7 +141,8 @@ LABELS = {k: e.label for k, e in EVENTS.items()}
 
 _ROUTE_OVERRIDES = {"document.added": "sharing", "document.shared": "sharing", "import.finished": "admin",
                     "integrity.failed": "storage", "security.operations": "system", "security.health": "system",
-                    "security.policy_change": "admin", "security.auth_policy": "admin"}
+                    "security.policy_change": "admin", "security.auth_policy": "admin",
+                    "calendar.reminder": "calendar"}
 
 
 def route_of(key: str) -> str:

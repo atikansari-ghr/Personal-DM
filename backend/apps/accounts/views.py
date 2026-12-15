@@ -38,7 +38,7 @@ def with_head_flag(qs):
     return qs.annotate(head_flag=Exists(FamilyGroup.objects.filter(head=OuterRef("pk"))))
 
 
-def user_json(u: User, *, full: bool = False) -> dict:
+def user_json(u: User, *, full: bool = False, dob: bool | None = None) -> dict:
     data = {
         "id": str(u.pk),
         "display_name": u.display_name,
@@ -67,6 +67,8 @@ def user_json(u: User, *, full: bool = False) -> dict:
             "google_linked": hasattr(u, "google_identity"),
             "authentik_linked": u.external_identities.filter(provider="authentik").exists(),
         })
+    if dob if dob is not None else full:  # the year of birth: the person and the main administrator only
+        data["birth_date"] = u.birth_date.isoformat() if u.birth_date else None
     return data
 
 
@@ -540,7 +542,8 @@ def members(request):
         ids = None if request.user.is_admin else _visible_member_ids(request.user)
         qs = User.objects.all() if ids is None else User.objects.filter(pk__in=ids, is_active=True)
         full = request.user.is_main_admin or request.user.is_admin  # administrators manage passwords
-        return Response({"members": [user_json(u, full=full or u.pk == request.user.pk) for u in with_head_flag(qs)]})
+        return Response({"members": [user_json(u, full=full or u.pk == request.user.pk,
+                                                    dob=request.user.is_main_admin or u.pk == request.user.pk) for u in with_head_flag(qs)]})
     if not request.user.is_main_admin:
         raise PermissionDenied("Only the main administrator can add family members.")
     d = request.data
@@ -607,6 +610,15 @@ def member_detail(request, pk):
             u.session_epoch += 1
     if "reminder_group" in d:
         u.reminder_group = FamilyGroup.objects.filter(pk=d["reminder_group"]).first() if d["reminder_group"] else None
+    if "birth_date" in d:  # optional; others only ever see the day and month (Family birthdays calendar)
+        from datetime import date as _date
+
+        try:
+            u.birth_date = _date.fromisoformat(d["birth_date"]) if d.get("birth_date") else None
+        except (TypeError, ValueError):
+            return _fail("Enter the date of birth as YYYY-MM-DD.")
+        if u.birth_date and not (_date(1900, 1, 1) <= u.birth_date <= timezone.localdate()):
+            return _fail("Enter a date of birth in the past.")
     u.save()
     audit.record("family.member_update", request=request, target=u, fields=list(d.keys()))
     return Response(user_json(u, full=True))

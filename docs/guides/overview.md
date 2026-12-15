@@ -6,17 +6,17 @@ The Overview is your start page. It only shows documents you are allowed to see.
 
 | Widget | What it shows |
 | --- | --- |
-| Today | Today's Gregorian date and the Hijri date (see below) |
+| Today | Today's Gregorian date, the Hijri date (see below) and your next birthdays and reminders ([Calendar](calendar.md#overview)) |
 | Weather | Current conditions and a five-day forecast for the city you choose (when the administrator enabled weather) |
 | Documents summary | Documents, expiring soon, expired, needs review, shared with you and storage used; each tile opens the matching list |
-| Month calendar | The month with holiday markers; previous / next month and **Today**; select a day for its holidays |
+| Month calendar | The month with holidays, weekends and your calendars filled in their colours ([Calendar](calendar.md#colours)); previous / next month and **Today**; select a day for what is on it |
 | Upcoming holidays | The next public holidays of the chosen countries, with the country flag and how many days away |
 | Expiring soon | Documents that expire in the next 90 days |
 | Shared with me | The latest documents owned by others that you may open |
 | Recent documents, Recent activity | What was added or changed lately |
 | Review queue, Backup status, Family library, Saved views and single counters | As before; backup status is for administrators only |
 
-New accounts start with the suggested widgets: Today, Weather, Documents summary, Month calendar, Upcoming holidays, Expiring soon, Shared with me, Recent documents and Recent activity. Accounts that had already chosen their widgets before an upgrade keep their choice; add the new widgets with **Customize Overview**.
+New accounts start with the suggested widgets: Today, Documents summary, Month calendar, Upcoming holidays, Weather, Expiring soon, Shared with me, Recent documents and Recent activity. Accounts that had already chosen their widgets before an upgrade keep their choice; add the new widgets with **Customize Overview**.
 
 ## Customize Overview {#customize}
 
@@ -34,7 +34,7 @@ device, and never changes anyone else's Overview.
   (*fit content* or a number of rows). Every tile has a minimum and maximum size, so it stays readable; tiles never
   overlap — the grid places them in order and reflows the rest.
 - **Style**: *Rectangular* (default), *Compact rectangular*, *Circular* or *Compact circular*. Circles are offered only for single-value widgets (Today, Weather and the counters); calendars, lists and tables stay rectangular so they remain readable.
-- **⚙ Widget settings**: show or hide the Hijri date and its Arabic month name; choose countries for the calendar and holidays; the number of items in lists.
+- **⚙ Widget settings**: show or hide the Hijri date and its Arabic month name, and the birthdays and reminders under today's date; choose countries for the calendar and holidays; the number of items in lists.
 - **Save layout** or **Cancel**. Nothing changes until you save.
 
 On a tablet the Overview uses two columns and on a phone (and in the installed app) one; tiles keep their groups and

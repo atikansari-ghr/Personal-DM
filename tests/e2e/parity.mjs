@@ -508,8 +508,12 @@ await step("AT-116..121/125/127 Overview: customize, weather city, calendar and 
   await page.click("button[aria-label='Move Weather later']");
   await page.click("button[aria-label='Remove Shared with me']");
   await page.selectOption("select[aria-label='Add widget']", "activity");
+  // the month calendar may grow a little (7 → 9 of 12 columns) and then stops at its maximum
   const wide = page.locator("button[aria-label='Make Month calendar wider']");
+  for (let i = 0; i < 6 && !(await wide.isDisabled()); i++) await wide.click();
   expect(await wide.isDisabled(), "calendar cannot grow past its maximum");
+  const calW = await page.evaluate(() => { const c = document.querySelector("[data-widget=calendar]"), g = document.querySelector(".ov-grid"); return c.getBoundingClientRect().width / g.getBoundingClientRect().width; });
+  expect(calW < 0.8, `calendar stops at about three quarters of the row (${calW.toFixed(2)})`);
   await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("main, .main, .content").forEach((m) => m.scrollTo?.(0, 0)); });
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);

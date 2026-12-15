@@ -50,7 +50,7 @@ export const WIDGET_LABELS: Record<string, string> = {
   expiring: "Expiring in 90 days (count)", storage: "Storage used", review: "Needs review (count)",
   security: "Security Health", sessions: "Active Sessions",
 };
-export const DEFAULT_WIDGETS = ["date", "weather", "summary", "calendar", "holidays", "upcoming", "shared", "recent", "activity", "review_queue", "backup", "my_recovery", "security", "sessions"];
+export const DEFAULT_WIDGETS = ["date", "summary", "calendar", "holidays", "weather", "upcoming", "shared", "recent", "activity", "review_queue", "backup", "my_recovery", "security", "sessions"];
 const STYLE_LABELS: Record<string, string> = { rect: "Rectangular", compact: "Compact rectangular", circle: "Circular", compact_circle: "Compact circular" };
 const WIDGET_ICON: Record<string, string> = {
   date: "calendar", weather: "cloud-sun", summary: "grid", calendar: "calendar", holidays: "gift", upcoming: "clock", shared: "share",
@@ -59,10 +59,10 @@ const WIDGET_ICON: Record<string, string> = {
 };
 const LINKS: Record<string, [string, string]> = {
   upcoming: ["/search?expiring_days=90", "View all"], recent: ["/search", "View all"], shared: ["/shared", "View all"],
-  holidays: ["", ""], review_queue: ["/ocr-review", "Open"], security: ["/settings/security", "Open"],
+  holidays: ["", ""], calendar: ["/calendar", "Full calendar"], review_queue: ["/ocr-review", "Open"], security: ["/settings/security", "Open"],
   sessions: ["/settings/security?view=sessions", "View all"],
 };
-type Limits = Record<string, { min: number; default: number; max: number; circle: boolean; options: string[]; cols_min: number; cols_max: number; h_min: number; h_max: number }>;
+type Limits = Record<string, { min: number; default: number; max: number; circle: boolean; options: string[]; cols_min: number; cols_max: number; h_min: number; h_max: number; default_cols?: number }>;
 interface LayoutPayload { groups: OvGroup[]; known: string[]; layout: Record<string, WidgetCfg>; limits: Limits; customized: boolean }
 const ROW_PX = 90, GAP_PX = 16;  // a height row; matches the 1rem grid gap
 
@@ -75,6 +75,8 @@ function WidgetSettingsDialog({ id, cfg, countries, onClose, onSave }: { id: str
         {id === "date" && <>
           <label className="check"><input type="checkbox" checked={s.show_hijri !== false} onChange={(e) => setS({ ...s, show_hijri: e.target.checked })} /> Show the Hijri date</label>
           <label className="check"><input type="checkbox" checked={!!s.arabic_month} onChange={(e) => setS({ ...s, arabic_month: e.target.checked })} /> Also show the Hijri month in Arabic</label>
+          <label className="check"><input type="checkbox" checked={s.show_upcoming !== false} onChange={(e) => setS({ ...s, show_upcoming: e.target.checked })} /> Show upcoming birthdays and reminders</label>
+          <div className="field"><label htmlFor="ws-ucount">Birthdays and reminders to show</label><input id="ws-ucount" type="number" min={1} max={8} value={s.count || 4} onChange={(e) => setS({ ...s, count: Number(e.target.value) })} style={{ maxWidth: 120 }} /></div>
         </>}
         {(id === "holidays" || id === "calendar") && (
           <fieldset className="field"><legend>Countries</legend>
@@ -121,7 +123,7 @@ export default function Dashboard() {
     const c = layout[id] || {};
     const l = lim(id);
     const style = c.style && (!c.style.endsWith("circle") || l.circle) ? c.style : "rect";
-    const cols = Math.max(l.cols_min, Math.min(l.cols_max, c.cols || (c.w || l.default) * 3));
+    const cols = Math.max(l.cols_min, Math.min(l.cols_max, c.cols || (c.w ? c.w * 3 : l.default_cols || l.default * 3)));
     const h = c.h ? Math.max(l.h_min, Math.min(l.h_max, c.h)) : 0;
     return { ...c, cols, h, w: Math.max(l.min, Math.min(l.max, Math.round(cols / 3) || 1)), style };
   };

@@ -21,6 +21,16 @@ Administrators (the main administrator, the Administrator role and delegated fam
 
 Each person sees only the items and sub-tabs their role allows (the Administrator role: Users, Security, Performance and System). Page addresses are unchanged (`/settings/<section>`), so existing links and bookmarks still work. Paths in this documentation read **Admin Settings → group → sub-tab**, for example **Admin Settings → Security & Access → Authentication**.
 
+## Searching settings {#search}
+
+On any Settings or My account page the search box at the top reads **Search settings…** and finds settings, cards and
+tabs by name or description. Each result shows where it lives (for example **General › Overview & sign-in**); choose
+one to open that page at the right place. The **Settings** chip, or **Tab** while the results are open, switches the
+box to **Documents** to search your documents instead; outside Settings the box always searches documents. You only
+find the settings your role can open.
+
+![Search settings with results and their paths](../images/screenshots/settings-search.png)
+
 ## General {#general}
 
 Application name, installation timezone (used for reminders), date display format, and the installation identity used in backup names.
