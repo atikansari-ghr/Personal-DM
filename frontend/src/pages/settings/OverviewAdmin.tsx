@@ -3,6 +3,7 @@ import { api, formatDate } from "../../api";
 import SettingsForm from "../../components/SettingsForm";
 import { CityDialog } from "../../components/OverviewWidgets";
 import SigninDesigns from "./SigninDesigns";
+import { FamilyCalendarsCard } from "./CalendarSettings";
 import { Confirm, Icon, Modal, Skeleton, useAsync, useToast } from "../../components/ui";
 
 /** Admin Settings → General → Overview & sign-in: holiday countries and corrections, weather provider, sign-in page design. */
@@ -110,6 +111,7 @@ export default function OverviewAdminPanel() {
         <WeatherTools />
       </SettingsForm>
       <HolidayCorrections />
+      <FamilyCalendarsCard />
       <SigninDesigns />
       <SettingsForm keys={["login.title", "login.tagline"]} title="Sign-in page text" />
     </div>

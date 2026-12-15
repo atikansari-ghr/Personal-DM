@@ -34,6 +34,7 @@ class User(AbstractUser):
     session_epoch = models.IntegerField(default=0, help_text="Incremented to invalidate all sessions")
     passwordless_enabled = models.BooleanField(default=False, help_text="Person opted in to passwordless passkey sign-in")
     offline_allowed = models.BooleanField(default=True, help_text="May keep offline copies on their devices (set by the administrator)")
+    birth_date = models.DateField(null=True, blank=True, help_text="Optional; shown to others as day and month only (family birthdays)")
 
     class Meta:
         ordering = ["sort_order", "display_name"]

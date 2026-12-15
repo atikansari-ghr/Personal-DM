@@ -5,6 +5,7 @@ import { useSession } from "../session";
 import FileTypeIcon from "./FileTypeIcon";
 import { Avatar, ExpiryBadge, Icon, Modal, Skeleton } from "./ui";
 import type { DocRow } from "../types";
+import { CalDay, DayDetail, Legend, daysAway, type CalDayData, type LegendItem } from "./Calendars";
 
 /** Overview widgets: date (Gregorian + Hijri), weather, documents summary, month calendar and upcoming holidays. */
 
@@ -33,7 +34,7 @@ export function DateWidget({ data, style, settings }: WidgetProps) {
     );
   }
   return (
-    <div className="ov-date">
+    <div className="ov-date-wrap"><div className="ov-date">
       <div className="ov-date-day" aria-hidden="true"><span>{d.toLocaleDateString(undefined, { month: "short" })}</span><strong>{d.getDate()}</strong></div>
       <div className="grow">
         <div className="ov-label">Today</div>
@@ -41,6 +42,28 @@ export function DateWidget({ data, style, settings }: WidgetProps) {
         {showHijri && hijri && <div className="ov-hijri">{hijri}{settings.arabic_month && <span lang="ar" dir="rtl"> · {h.month_name_ar}</span>}</div>}
         {!compact(style) && <div className="small muted">{t.timezone}{showHijri ? ` · Hijri: ${t.hijri_calendar}${t.hijri_adjust ? ` (${t.hijri_adjust > 0 ? "+" : ""}${t.hijri_adjust} day)` : ""}` : ""}</div>}
       </div>
+    </div>
+      {settings.show_upcoming !== false && <UpcomingList items={data.calendar_upcoming || []} count={settings.count || 4} style={style} />}
+    </div>
+  );
+}
+
+/** Birthdays and reminders under today's date: the person's next calendar occurrences. */
+export function UpcomingList({ items, count, style }: { items: any[]; count: number; style: string }) {
+  return (
+    <div className="ov-date-up">
+      <h3 className="ov-title"><Icon name="gift" size={16} /> Birthdays &amp; reminders<Link to="/calendar?view=upcoming" className="small">Calendar ›</Link></h3>
+      {items.length === 0 ? <div className="small muted">Nothing in the next 60 days. <Link to="/calendar">Add a reminder</Link></div> : (
+        <ul className={`ov-hols plain-list${compact(style) ? " compact" : ""}`}>
+          {items.slice(0, count).map((o, i) => (
+            <li key={i}>
+              <span className="cal-ico" data-cal={o.color} aria-hidden="true"><Icon name={o.kind === "birthdays" ? "gift" : "bell"} size={16} /></span>
+              <div className="grow"><div className="ov-hol-name">{o.title}</div>{!compact(style) && <div className="small muted">{formatDate(o.date)}{o.end ? ` – ${formatDate(o.end)}` : ""} · {o.calendar_name}</div>}</div>
+              <span className={`badge ${o.days_away === 0 ? "soon" : "neutral"}`}>{o.ongoing ? "Now" : daysAway(o.days_away)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -161,7 +184,6 @@ export function SummaryWidget({ data, style }: WidgetProps) {
   );
 }
 
-const DOT_CLASSES = ["c0", "c1", "c2", "c3", "c4", "c5"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function holidayRange(h: Holiday) {
@@ -186,8 +208,10 @@ export function CalendarWidget({ data, style, settings }: WidgetProps) {
   const shift = (n: number) => { const [y, m] = month.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); setMonth(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`); };
   if (!cal) return <Skeleton lines={5} />;
   const lead = (cal.first_weekday + 1) % 7; // Sunday-first grid; Python weekday(): Monday = 0
-  const order = cal.countries.map((c: any) => c.code);
-  const day = cal.days.find((d: any) => d.date === picked);
+  const legendItems: LegendItem[] = cal.legend || [];
+  const legend = new Map(legendItems.map((l) => [l.key, l.color]));
+  const weekend: number[] = cal.weekend || [];
+  const day = cal.days.find((d: CalDayData) => d.date === picked);
   return (
     <div className={`ov-cal${compact(style) ? " compact" : ""}`}>
       <div className="row between" style={{ flexWrap: "nowrap" }}>
@@ -199,30 +223,12 @@ export function CalendarWidget({ data, style, settings }: WidgetProps) {
         </div>
       </div>
       <div className="ov-cal-grid" role="group" aria-label={`${cal.label} calendar`}>
-        {WEEKDAYS.map((w) => <div key={w} className="ov-cal-wd" aria-hidden="true">{w.slice(0, compact(style) ? 1 : 3)}</div>)}
+        {WEEKDAYS.map((w, i) => <div key={w} className={`ov-cal-wd${weekend.includes((i + 6) % 7) ? " wk" : ""}`} aria-hidden="true">{w.slice(0, compact(style) ? 1 : 3)}</div>)}
         {Array.from({ length: lead }).map((_, i) => <div key={`e${i}`} />)}
-        {cal.days.map((d: any) => {
-          const isToday = d.date === cal.today;
-          const names = d.holidays.map((h: Holiday) => `${h.flag} ${h.name}${h.status === "provisional" ? " (provisional)" : ""}`).join(", ");
-          return (
-            <button key={d.date} type="button" aria-pressed={picked === d.date} aria-current={isToday ? "date" : undefined}
-              className={`ov-cal-day${isToday ? " today" : ""}${picked === d.date ? " picked" : ""}${d.holidays.length ? " has-hol" : ""}`}
-              aria-label={`${formatDate(d.date)}${names ? `: ${names}` : ""}`} title={names || undefined} onClick={() => setPicked(d.date)}>
-              <span>{d.day}</span>
-              {!compact(style) && d.hijri && <small className="ov-cal-hijri">{d.hijri}</small>}
-              {d.holidays.length > 0 && <span className="ov-dots">{[...new Set(d.holidays.map((h: Holiday) => h.country))].map((c: any) => <i key={c} className={DOT_CLASSES[order.indexOf(c) % DOT_CLASSES.length]} />)}</span>}
-            </button>
-          );
-        })}
+        {cal.days.map((d: CalDayData) => <CalDay key={d.date} d={d} today={cal.today} picked={picked === d.date} onPick={setPicked} legend={legend} hijri={!compact(style)} />)}
       </div>
-      {cal.countries.length > 0 && (
-        <div className="ov-legend small">{cal.countries.map((c: any, i: number) => <span key={c.code}><i className={DOT_CLASSES[i % DOT_CLASSES.length]} /> {c.flag} {c.name}</span>)}</div>
-      )}
-      {day && day.holidays.length > 0 && (
-        <div className="ov-cal-detail" aria-live="polite">
-          {day.holidays.map((h: Holiday, i: number) => <div key={i} className="row small"><span>{h.flag}</span><strong>{h.name}</strong><span className="muted">{h.country_name}</span><ProvisionalBadge h={h} /></div>)}
-        </div>
-      )}
+      <Legend items={legendItems} />
+      <DayDetail d={day} />
     </div>
   );
 }

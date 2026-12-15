@@ -1025,6 +1025,9 @@ def dashboard(request):
                         for h in DocumentHistory.objects.filter(document__in=docs).select_related("actor", "document").order_by("-at")[:8]]
     data["today"] = overview.today_info()
     data["holidays"] = overview.upcoming_holidays(limit=6)
+    from apps.core import calendars
+
+    data["calendar_upcoming"] = calendars.upcoming(request.user, days=60, limit=8)
     data["holiday_countries"] = [{"code": c, "name": overview.country_names()[c], "flag": overview.flag(c)} for c in overview.configured_countries()]
     data["weather_enabled"] = bool(cfg.get("weather.enabled"))
     data["layout_limits"] = overview.layout_limits()

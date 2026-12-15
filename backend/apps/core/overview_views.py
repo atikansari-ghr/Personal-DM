@@ -35,7 +35,7 @@ def calendar(request):
             raise ValueError
     except ValueError:
         return _err("Use a month like 2026-06.")
-    return Response(overview.month_calendar(y, m, _countries(request)))
+    return Response(overview.month_calendar(y, m, _countries(request), user=request.user))
 
 
 @api_view(["GET"])

@@ -13,8 +13,9 @@ import type { FolderNode } from "../../types";
 import { AuthentikLogo, ChangePassword } from "../Auth";
 import { DiscordCard, MyDeliveries, NotificationRouting, WhatsAppCard } from "../../components/NotificationRouting";
 import { SigninSecurity } from "./Signins";
+import { MyCalendarsTab } from "./CalendarSettings";
 
-const SUB: [string, string][] = [["profile", "Profile"], ["security", "Password & security"], ["linked", "Linked accounts"], ["appearance", "Appearance"], ["signins", "Sign-in security"], ["notifications", "Notifications"], ["email", "Email imports"]];
+const SUB: [string, string][] = [["profile", "Profile"], ["security", "Password & security"], ["linked", "Linked accounts"], ["appearance", "Appearance"], ["signins", "Sign-in security"], ["notifications", "Notifications"], ["calendar", "Calendar"], ["email", "Email imports"]];
 
 function Profile() {
   const { session, refresh } = useSession();
@@ -390,6 +391,7 @@ export default function AccountSettings() {
       {tab === "appearance" && <div className="stack"><ThemeGallery /><SettingsForm section="appearance" title="Layout and views" exclude={["me.theme"]} /></div>}
       {tab === "notifications" && <><Channels /><MyDeliveries /></>}
       {tab === "signins" && <SigninSecurity />}
+      {tab === "calendar" && <MyCalendarsTab />}
       {tab === "email" && <EmailImports />}
     </div>
   );

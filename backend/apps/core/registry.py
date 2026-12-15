@@ -109,7 +109,7 @@ WIDGETS = {
     "sessions": "Active Sessions (administrators)",
 }
 # What a new account sees first (existing accounts keep the widgets they chose).
-DEFAULT_WIDGETS = ["date", "weather", "summary", "calendar", "holidays", "upcoming", "shared", "recent", "activity",
+DEFAULT_WIDGETS = ["date", "summary", "calendar", "holidays", "weather", "upcoming", "shared", "recent", "activity",
                    "review_queue", "backup", "my_recovery", "security", "sessions"]
 STAT_WIDGETS = ("documents", "members", "expiring", "storage", "review")
 
@@ -124,6 +124,21 @@ def _validate_group_mapping(value):
             raise SettingError("Group names must be non-empty text.")
         if role not in ("member", "administrator"):
             raise SettingError("Groups can only map to the Member or Administrator role (never Main administrator).")
+
+
+WEEKDAY_KEYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def _validate_weekend(value):
+    if value is None:
+        return
+    if not isinstance(value, list) or len(value) > 7 or any(v not in WEEKDAY_KEYS for v in value):
+        raise SettingError("Choose weekend days from Monday to Sunday.")
+
+
+def _validate_id_list(value):
+    if not isinstance(value, list) or len(value) > 200 or any(not isinstance(v, int) or isinstance(v, bool) for v in value):
+        raise SettingError("Expected a list of calendar ids.")
 
 
 def normalize_widgets(value) -> list[str]:
@@ -735,6 +750,12 @@ SETTINGS: list[SettingDef] = [
     SettingDef("overview.hijri_adjust", "Hijri date adjustment (days)",
                "The Hijri date follows the Umm al-Qura calendar. If the local moon sighting differs, shift it by up to two days.",
                "int", 0, "overview", min=-2, max=2, help="overview#hijri"),
+    SettingDef("overview.weekend_days", "Weekend days",
+               "Days highlighted as the weekend in the Overview calendar and on the Calendar page. Each person can choose "
+               "their own weekend in My account → Calendar.", "choice_list", ["fri", "sat"], "overview_hidden",
+               choices=("mon", "tue", "wed", "thu", "fri", "sat", "sun"),
+               choice_labels={"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday",
+                              "sat": "Saturday", "sun": "Sunday"}, help="calendar#weekend"),
     SettingDef("weather.enabled", "Weather widget", "Fetch the weather for the city each person chooses. The provider "
                "only receives the city coordinates, never documents or names. Off by default.",
                "bool", False, "overview", help="overview#weather"),
@@ -937,6 +958,11 @@ SETTINGS: list[SettingDef] = [
                {}, "appearance_hidden", scope=USER, editable_by=SELF, help="overview#customize"),
     SettingDef("me.dashboard_groups", "Overview groups", "Your own groups of Overview tiles (Change Set AA).",
                "dashboard_groups", None, "appearance_hidden", scope=USER, editable_by=SELF, help="overview#groups"),
+    SettingDef("me.weekend_days", "My weekend", "Weekend days highlighted for you. Empty = the family default.", "json",
+               None, "appearance_hidden", scope=USER, editable_by=SELF, validator=lambda v: _validate_weekend(v),
+               help="calendar#weekend"),
+    SettingDef("me.hidden_calendars", "Hidden family calendars", "Family calendars you chose not to show.", "json", [],
+               "appearance_hidden", scope=USER, editable_by=SELF, validator=lambda v: _validate_id_list(v), help="calendar#mine"),
     SettingDef("me.weather_city", "Weather city", "City for your weather widget.", "json", None, "appearance_hidden",
                scope=USER, editable_by=SELF, help="overview#weather"),
     # Change Set T: routing, fallback, quiet hours and digests (per person)

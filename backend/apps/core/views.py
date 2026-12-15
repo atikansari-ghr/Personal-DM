@@ -212,7 +212,7 @@ def _guides_dir() -> Path:
 
 # Help navigation (Change Set T): categories in reading order. Guides not listed fall under "More guides".
 HELP_CATEGORIES = [
-    ("Getting started", ["getting-started", "setup", "overview", "ui-layout", "themes", "mobile-pwa"]),
+    ("Getting started", ["getting-started", "setup", "overview", "calendar", "ui-layout", "themes", "mobile-pwa"]),
     ("Documents", ["originals-versions", "search", "sharing", "archive", "folder-imports", "offline-export", "document-types",
                    "ocr-corrections", "ocr-engines", "office-dicom", "expiry-rules", "extended-family", "local-ai"]),
     ("Backup & Recovery", ["backup-restore", "disaster-recovery"]),

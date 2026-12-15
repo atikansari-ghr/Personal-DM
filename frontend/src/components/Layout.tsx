@@ -10,9 +10,11 @@ import { Avatar, Icon } from "./ui";
 import { useAiStatus } from "../ai";
 import NotificationBanners from "./NotificationBanners";
 import { groupOf, hasAdminMenu, isAdminPath, rolesOf, tabHref, visibleGroups } from "../adminMenu";
+import { buildIndex, isSettingsPath, searchIndex, type SettingHit } from "../settingsIndex";
 
 const NAV = [
   ["/", "home", "Overview"],
+  ["/calendar", "calendar", "Calendar"],
   ["/folders", "folder", "Folders"],
   ["/shared", "users", "Shared with me"],
   ["/ocr-review", "eye", "OCR review"],
@@ -29,38 +31,98 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
 export function SearchBox() {
   const nav = useNavigate();
   const loc = useLocation();
+  const { session } = useSession();
+  const inSettings = isSettingsPath(loc.pathname);
+  const [scope, setScope] = useState<"settings" | "documents">(inSettings ? "settings" : "documents");
   const [q, setQ] = useState(new URLSearchParams(loc.search).get("q") || "");
   const [sugs, setSugs] = useState<string[]>([]);
+  const [hits, setHits] = useState<SettingHit[]>([]);
+  const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(-1);
+  const index = useRef<SettingHit[] | null>(null);
   const timer = useRef<number>();
+  // Entering or leaving Settings picks the matching scope (the chip can still switch it)
+  useEffect(() => { setScope(inSettings ? "settings" : "documents"); setHits([]); setSugs([]); if (inSettings) setQ(""); }, [inSettings]);
+  const settingsMode = scope === "settings";
+  const loadIndex = async () => {
+    if (index.current) return index.current;
+    const groups = visibleGroups(rolesOf(session));
+    let defs: any[] = [];
+    try { defs = (await api<{ settings: any[] }>("settings")).settings; } catch { /* tabs and cards still searchable */ }
+    index.current = buildIndex(groups, defs);
+    return index.current;
+  };
+  useEffect(() => { index.current = null; }, [session?.user?.id]);
   useEffect(() => {
     window.clearTimeout(timer.current);
-    if (q.trim().length < 2) {
+    if (settingsMode) {
       setSugs([]);
+      if (!q.trim()) { setHits([]); return; }
+      loadIndex().then((ix) => { setHits(searchIndex(ix, q)); setOpen(true); });
       return;
     }
+    setHits([]);
+    if (q.trim().length < 2) { setSugs([]); return; }
     timer.current = window.setTimeout(() => {
-      api<{ suggestions: string[] }>("search/autocomplete", { query: { q } }).then((r) => setSugs(r.suggestions)).catch(() => setSugs([]));
+      api<{ suggestions: string[] }>("search/autocomplete", { query: { q } }).then((r) => { setSugs(r.suggestions); setOpen(true); }).catch(() => setSugs([]));
     }, 180);
-  }, [q]);
+  }, [q, settingsMode]);
   const go = (term: string) => {
     setSugs([]);
+    setOpen(false);
     nav(`/search?q=${encodeURIComponent(term)}`);
   };
+  const openHit = (h: SettingHit) => {
+    setOpen(false);
+    setHits([]);
+    nav(h.href);
+    const anchor = h.href.split("#")[1];
+    if (anchor) window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 600);
+  };
+  const toggle = () => { setScope(settingsMode ? "documents" : "settings"); setSel(-1); };
+  const count = settingsMode ? hits.length + (q.trim() ? 1 : 0) : sugs.length;
+  const label = settingsMode ? "Search settings" : "Search your documents";
   return (
-    <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); go(sel >= 0 ? sugs[sel] : q); }}>
+    <form className={`search${inSettings ? " scoped" : ""}`} role="search" data-scope={scope} onSubmit={(e) => {
+      e.preventDefault();
+      if (!settingsMode) { go(sel >= 0 ? sugs[sel] : q); return; }
+      if (sel === hits.length || (!hits.length && q.trim())) { go(q); return; }
+      const h = hits[sel >= 0 ? sel : 0];
+      if (h) openHit(h);
+    }}>
       <Icon name="search" className="lead" size={18} />
-      <label className="sr-only" htmlFor="global-search">Search your documents</label>
-      <input id="global-search" type="search" placeholder="Search your documents" value={q} autoComplete="off"
-        role="combobox" aria-expanded={sugs.length > 0} aria-controls="search-suggest" aria-autocomplete="list"
-        onChange={(e) => { setQ(e.target.value); setSel(-1); }}
-        onBlur={() => setTimeout(() => setSugs([]), 150)}
+      <label className="sr-only" htmlFor="global-search">{label}</label>
+      <input id="global-search" type="search" placeholder={settingsMode ? "Search settings…" : "Search your documents"} value={q} autoComplete="off"
+        role="combobox" aria-expanded={open && count > 0} aria-controls="search-suggest" aria-autocomplete="list"
+        onChange={(e) => { setQ(e.target.value); setSel(-1); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(sugs.length - 1, s + 1)); }
+          if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(count - 1, s + 1)); }
           if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(-1, s - 1)); }
-          if (e.key === "Escape") setSugs([]);
+          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Tab" && !e.shiftKey && inSettings && q.trim() && open) { e.preventDefault(); toggle(); }
         }} />
-      {sugs.length > 0 && (
+      {inSettings && (
+        <button type="button" className="search-scope" aria-label={`Searching ${scope}. Switch to ${settingsMode ? "documents" : "settings"}`} onClick={toggle}>
+          <Icon name={settingsMode ? "settings" : "file"} size={14} /> {settingsMode ? "Settings" : "Documents"}
+        </button>
+      )}
+      {open && settingsMode && q.trim() && (
+        <div className="suggest settings-suggest" id="search-suggest" role="listbox" aria-label="Settings results">
+          <div className="suggest-head">Settings</div>
+          {hits.length === 0 && <div className="suggest-empty small muted">No setting matches “{q}”.</div>}
+          {hits.map((h, i) => (
+            <button type="button" role="option" aria-selected={i === sel} key={`${h.href}|${h.title}`} onMouseDown={() => openHit(h)}>
+              <span className="sr-title">{h.title}</span><span className="sr-path">{h.path}</span>{h.desc && <span className="sr-desc">{h.desc}</span>}
+            </button>
+          ))}
+          <button type="button" role="option" aria-selected={sel === hits.length} className="sr-switch" onMouseDown={() => go(q)}>
+            <Icon name="search" size={14} /> Search documents for “{q}” instead <span className="muted small">(Tab switches)</span>
+          </button>
+        </div>
+      )}
+      {open && !settingsMode && sugs.length > 0 && (
         <div className="suggest" id="search-suggest" role="listbox">
           {sugs.map((s, i) => (
             <button type="button" role="option" aria-selected={i === sel} key={s} onMouseDown={() => go(s)}>{s}</button>

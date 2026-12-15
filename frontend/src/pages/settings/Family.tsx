@@ -64,7 +64,7 @@ const SCOPE_LABELS: Record<string, string> = {
 
 function MemberDialog({ member, groups, onClose, onDone }: { member?: User; groups: Group[]; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
-  const [f, setF] = useState<any>(member ? { display_name: member.display_name, full_name: member.full_name, email: member.email, role_label: member.role_label, username: member.username, reminder_group: member.reminder_group || "", is_admin: !!member.is_admin && !member.is_main_admin }
+  const [f, setF] = useState<any>(member ? { display_name: member.display_name, full_name: member.full_name, email: member.email, role_label: member.role_label, username: member.username, reminder_group: member.reminder_group || "", is_admin: !!member.is_admin && !member.is_main_admin, ...("birth_date" in member ? { birth_date: (member as any).birth_date || "" } : {}) }
     : { display_name: "", full_name: "", email: "", role_label: "", username: "", group: groups[0]?.id || "", apply_template: true });
   const [temp, setTemp] = useState("");
   return (
@@ -84,6 +84,8 @@ function MemberDialog({ member, groups, onClose, onDone }: { member?: User; grou
           {[["display_name", "Display name"], ["full_name", "Full name"], ["role_label", "Relationship label (e.g. Grandfather)"], ["username", "Username"], ["email", "Email (optional)"]].map(([k, l]) => (
             <div className="field" key={k}><label htmlFor={`m-${k}`}>{l}</label><input id={`m-${k}`} type={k === "email" ? "email" : "text"} value={f[k] || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
           ))}
+          {"birth_date" in f && <div className="field"><label htmlFor="m-birth_date">Date of birth (optional)</label><input id="m-birth_date" type="date" value={f.birth_date || ""} onChange={(e) => setF({ ...f, birth_date: e.target.value })} style={{ maxWidth: 220 }} />
+            <span className="small muted">Adds the birthday to the Family birthdays calendar. Other members see the day and month only.</span></div>}
           <div className="field"><label htmlFor="m-g">{member ? "Reminder group (whose head gets their expiry reminders)" : "Family group"}</label>
             <select id="m-g" value={member ? f.reminder_group : f.group} onChange={(e) => setF({ ...f, [member ? "reminder_group" : "group"]: e.target.value })}><option value="">None</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div>
           {member && !member.is_main_admin && (

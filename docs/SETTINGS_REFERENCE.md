@@ -493,7 +493,7 @@ Channels people cannot turn off for expiry reminders. In-app is always on.
 Events people cannot turn off. They always arrive in-app and on the critical channels below.
 
 - **Default:** `['security.password_reset_requested', 'security.password_admin_reset', 'security.temporary_password', 'security.password_changed', 'security.account_locked', 'security.passkey_added', 'security.passkey_removed', 'security.totp_enabled', 'security.totp_disabled', 'security.recovery_codes', 'security.passwordless', 'security.protected_folder_opened', 'security.protected_folder_changed', 'security.admin_recovery', 'security.new_country', 'security.risky_signin', 'security.device_unrecognized', 'security.failed_logins', 'security.authentik', 'security.google', 'security.policy_exception', 'security.policy_change', 'security.auth_policy', 'antivirus.threat', 'antivirus.released', 'antivirus.unavailable', 'antivirus.definitions', 'security.operations', 'backup.failed', 'backup.partial', 'backup.verification', 'backup.destination', 'backup.pre_change_blocked', 'backup.config_changed', 'backup.deleted', 'backup.downloaded', 'recovery.key_revealed', 'recovery.key_rotated', 'recovery.emergency', 'recovery.full', 'recovery.compromise', 'whatsapp.relink_required', 'whatsapp.incompatible', 'maintenance.upgrade_failed', 'maintenance.recovery_required', 'maintenance.rollback', 'maintenance.repair_failed', 'maintenance.doctor_critical', 'security.session_terminated', 'security.session_high_risk', 'integrity.failed']`
-- **Allowed values:** security.password_reset_requested, security.password_admin_reset, security.temporary_password, security.password_changed, security.account_locked, security.passkey_added, security.passkey_removed, security.totp_enabled, security.totp_disabled, security.recovery_codes, security.passwordless, security.protected_folder_opened, security.protected_folder_changed, security.admin_recovery, security.new_country, security.new_ip, security.risky_signin, security.device_unrecognized, account.login, security.failed_logins, security.authentik, security.google, security.policy_exception, security.policy_change, security.auth_policy, security.health, antivirus.threat, antivirus.released, antivirus.unavailable, antivirus.definitions, security.operations, backup.failed, backup.succeeded, backup.partial, backup.verification, backup.destination, backup.retention, backup.pre_change, backup.pre_change_blocked, backup.config_changed, backup.deleted, backup.downloaded, recovery.key_revealed, recovery.key_rotated, recovery.emergency, recovery.restore, recovery.full, recovery.compromise, recovery.validation, whatsapp.relink_required, whatsapp.incompatible, maintenance.upgrade_completed, maintenance.upgrade_failed, maintenance.recovery_required, maintenance.rollback, maintenance.repair_failed, maintenance.doctor_critical, security.session_terminated, security.session_high_risk, integrity.failed, expiry.reminder, document.added, document.archived, document.shared, document.changed, import.finished, processing.completed, processing.failed
+- **Allowed values:** security.password_reset_requested, security.password_admin_reset, security.temporary_password, security.password_changed, security.account_locked, security.passkey_added, security.passkey_removed, security.totp_enabled, security.totp_disabled, security.recovery_codes, security.passwordless, security.protected_folder_opened, security.protected_folder_changed, security.admin_recovery, security.new_country, security.new_ip, security.risky_signin, security.device_unrecognized, account.login, security.failed_logins, security.authentik, security.google, security.policy_exception, security.policy_change, security.auth_policy, security.health, antivirus.threat, antivirus.released, antivirus.unavailable, antivirus.definitions, security.operations, backup.failed, backup.succeeded, backup.partial, backup.verification, backup.destination, backup.retention, backup.pre_change, backup.pre_change_blocked, backup.config_changed, backup.deleted, backup.downloaded, recovery.key_revealed, recovery.key_rotated, recovery.emergency, recovery.restore, recovery.full, recovery.compromise, recovery.validation, whatsapp.relink_required, whatsapp.incompatible, maintenance.upgrade_completed, maintenance.upgrade_failed, maintenance.recovery_required, maintenance.rollback, maintenance.repair_failed, maintenance.doctor_critical, security.session_terminated, security.session_high_risk, integrity.failed, expiry.reminder, calendar.reminder, document.added, document.archived, document.shared, document.changed, import.finished, processing.completed, processing.failed
 - **Scope:** global · **Editable by:** main administrator
 - **Depends on:** nothing
 - **Effect of changing:** Applies to the next notification; people see these locked on.
@@ -1806,6 +1806,22 @@ The Hijri date follows the Umm al-Qura calendar. If the local moon sighting diff
 - **Restart needed:** no
 - **Learn more:** [overview#hijri](guides/overview.md#hijri)
 
+## Section: overview_hidden
+
+### Weekend days (`overview.weekend_days`)
+
+Days highlighted as the weekend in the Overview calendar and on the Calendar page. Each person can choose their own weekend in My account → Calendar.
+
+- **Default:** `['fri', 'sat']`
+- **Allowed values:** mon, tue, wed, thu, fri, sat, sun
+- **Scope:** global · **Editable by:** main administrator
+- **Depends on:** nothing
+- **Effect of changing:** Takes effect immediately.
+- **Restart needed:** no
+- **Learn more:** [calendar#weekend](guides/calendar.md#weekend)
+
+## Section: overview
+
 ### Weather widget (`weather.enabled`)
 
 Fetch the weather for the city each person chooses. The provider only receives the city coordinates, never documents or names. Off by default.
@@ -2600,7 +2616,7 @@ Also send access, import and (for administrators) backup and integrity alerts to
 
 Choose what your Overview shows and in which order. Saved to your account, so every device shows the same. Use Customize Overview for sizes and styles.
 
-- **Default:** `['date', 'weather', 'summary', 'calendar', 'holidays', 'upcoming', 'shared', 'recent', 'activity', 'review_queue', 'backup', 'my_recovery', 'security', 'sessions']`
+- **Default:** `['date', 'summary', 'calendar', 'holidays', 'weather', 'upcoming', 'shared', 'recent', 'activity', 'review_queue', 'backup', 'my_recovery', 'security', 'sessions']`
 - **Allowed values:** documents, members, expiring, storage, review, family, saved_views, recent, upcoming, review_queue, backup, my_recovery, date, weather, summary, calendar, holidays, shared, activity, security, sessions
 - **Scope:** user · **Editable by:** each user
 - **Depends on:** nothing
@@ -2633,6 +2649,30 @@ Your own groups of Overview tiles (Change Set AA).
 - **Effect of changing:** Takes effect immediately.
 - **Restart needed:** no
 - **Learn more:** [overview#groups](guides/overview.md#groups)
+
+### My weekend (`me.weekend_days`)
+
+Weekend days highlighted for you. Empty = the family default.
+
+- **Default:** `None`
+- **Allowed values:** json
+- **Scope:** user · **Editable by:** each user
+- **Depends on:** nothing
+- **Effect of changing:** Takes effect immediately.
+- **Restart needed:** no
+- **Learn more:** [calendar#weekend](guides/calendar.md#weekend)
+
+### Hidden family calendars (`me.hidden_calendars`)
+
+Family calendars you chose not to show.
+
+- **Default:** `[]`
+- **Allowed values:** json
+- **Scope:** user · **Editable by:** each user
+- **Depends on:** nothing
+- **Effect of changing:** Takes effect immediately.
+- **Restart needed:** no
+- **Learn more:** [calendar#mine](guides/calendar.md#mine)
 
 ### Weather city (`me.weather_city`)
 
